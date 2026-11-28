@@ -37,10 +37,10 @@
     <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; names = <span class="code-class">List</span>.of(<span class="code-string">"Alice"</span>, <span class="code-string">"Bob"</span>, <span class="code-string">"Charlie"</span>, <span class="code-string">"Alice"</span>);
     <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; list = names.stream().collect(<span class="code-class">Collectors</span>.toList()); <span class="code-comment">allows duplicates</span>
     <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; set = names.stream().collect(<span class="code-class">Collectors</span>.toSet()); <span class="code-comment">removes duplicates</span>
-    <span class="code-class">LinkedList</span>&lt;<span class="code-class">String</span>&gt; linkedList = names.stream().collect(<span class="code-class">Collectors</span>.toCollection(<span class="code-class">LinkedList</span>::<span class="code-keyword">new</span>)); <span class="code-comment">custom</span>
+    <span class="code-class">LinkedList</span>&lt;<span class="code-class">String</span>&gt; linked = names.stream().collect(<span class="code-class">Collectors</span>.toCollection(<span class="code-class">LinkedList</span>::<span class="code-keyword">new</span>));
     <span class="code-class">System</span>.out.println(list);
     <span class="code-class">System</span>.out.println(set);
-    <span class="code-class">System</span>.out.println(linkedList);
+    <span class="code-class">System</span>.out.println(linked);
 }</code></pre>
         </div>
     </div>
@@ -82,7 +82,7 @@
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; numbers = <span class="code-class">List</span>.of(<span class="code-number">1</span>, <span class="code-number">2</span>, <span class="code-number">3</span>, <span class="code-number">4</span>);
-<span class="code-keyword">int</span> sum = numbers.stream().collect(<span class="code-class">Collectors</span>.summingInt(<span class="code-class">Integer</span>::intValue)); <span class="code-comment">10</span></code></pre>
+<span class="code-keyword">int</span> sum = numbers.stream().collect(<span class="code-class">Collectors</span>.summingInt(<span class="code-class">Integer</span>::intValue));</code></pre>
         </div>
     </div>
 
@@ -93,7 +93,7 @@
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">double</span> avg = numbers.stream().collect(<span class="code-class">Collectors</span>.averagingInt(<span class="code-class">Integer</span>::intValue)); <span class="code-comment">2.5</span></code></pre>
+<pre><code><span class="code-keyword">double</span> avg = numbers.stream().collect(<span class="code-class">Collectors</span>.averagingInt(<span class="code-class">Integer</span>::intValue));</code></pre>
         </div>
     </div>
 
@@ -104,7 +104,7 @@
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-class">IntSummaryStatistics</span> stats = numbers.stream().collect(<span class="code-class">Collectors</span>.summarizingInt(<span class="code-class">Integer</span>::intValue));
+<pre><code><span class="code-class">IntSummaryStatistics</span> stat = numbers.stream().collect(<span class="code-class">Collectors</span>.summarizingInt(<span class="code-class">Integer</span>::intValue));
 <span class="code-class">System</span>.out.println(stats); <span class="code-comment">count=4, sum=10, min=1, average=2.5, max=4</span></code></pre>
         </div>
     </div>

@@ -97,9 +97,34 @@ const pred=k===0?null:ids[k-1],succ=k===ids.length?null:ids[k];if(op==='insert'&
 }else if(op==='search'){if($('val').value===''||!Number.isSafeInteger(v)){snap('Enter a valid integer to search.');sim.set(frames);return;}let found=false;for(let j=0;j<ids.length;j++){active=ids[j];if(find(active).v===v){snap(`Found ${v} at index ${j}.`);found=true;break;}snap(`Compare ${find(active).v} with ${v}: not equal. Follow next.`);}if(!found){active=null;snap('Reached null. Value not found.');}finish(found?'Search finished; list unchanged.':'Search finished; value not found.');
 }else{prev=null;cur=st.head;const oldHead=st.head;while(cur!==null){let n=find(cur);active=cur;next=n.next;snap(`Save next = ${next===null?'null':find(next).v}; cur = ${n.v}.`);n.next=prev;snap(`cur.next = ${prev===null?'null':find(prev).v}. Reverse one link.`);prev=cur;cur=next;next=null;snap('Advance prev and cur. The saved suffix remains accessible.');}st.head=prev;st.tail=oldHead;snap('head = prev; tail = oldHead.');finish('Reversal complete. The final diagram is arranged in the new logical order.');}sim.set(frames);}
 $('build').onclick=prepare;$('resetList').onclick=()=>{values=[10,20,30,40];prepare();};$('simCommit').onclick=()=>{const f=sim.current();if(f&&f.result){values=[...f.result];prepare();}};$('op').onchange=()=>{const op=$('op').value;$('val').disabled=!['front','back','insert','search'].includes(op);$('idx').disabled=!['insert','delete'].includes(op);};$('op').onchange();prepare();
-function drawCycle(f){const W=760,H=230,entry=f.entry;const X=i=>30+i*115;let out='<defs><marker id="cycleArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#555555"/></marker></defs>';const line=d=>`<path d="${d}" fill="none" stroke="#555555" stroke-width="1.8" marker-end="url(#cycleArrow)"/>`;for(let i=0;i<6;i++){const x=X(i);if(i<5)out+=line(`M${x+70} 104H${X(i+1)-4}`);else if(entry<0)out+=line(`M${x+70} 104H${x+93}`)+`<text x="${x+98}" y="126" class="svgsmall" text-anchor="middle">null</text>`;else if(entry===5)out+=line(`M${x+70} 104H${x+91}V153H${x+35}V133`);else out+=line(`M${x+70} 104H${x+95}V181H${X(entry)+35}V133`);}
-for(let i=0;i<6;i++){const x=X(i);out+=`<rect x="${x}" y="80" width="70" height="49" rx="3" class="${f.slow===i&&f.fast===i&&f.meet?'newNode':'data'}" stroke="#7c8fa1"/><text x="${x+35}" y="111" text-anchor="middle" class="svgvalue">${(i+1)*10}</text>`;if(f.slow===i)out+=`<g class="pulse"><circle cx="${x+22}" cy="51" r="12" fill="#222222"/><text x="${x+22}" y="55" text-anchor="middle" fill="white" font-size="11" font-weight="700">S</text></g>`;if(f.fast===i)out+=`<g class="pulse"><circle cx="${x+49}" cy="51" r="12" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/><text x="${x+49}" y="55" text-anchor="middle" fill="#222222" font-size="11" font-weight="700">F</text></g>`;if(entry===i)out+=`<text x="${x+35}" y="146" text-anchor="middle" class="svgsmall">entry</text>`;}
-out+=`<text x="380" y="216" text-anchor="middle" class="svgmuted">Slow: ${f.slow<0?'null':(f.slow+1)*10} · Fast: ${f.fast<0?'null':(f.fast+1)*10}</text>`;$('cycleSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('cycleSvg').innerHTML=out;$('cycleText').textContent=f.text;}
+function drawCycle(f){
+    const W=760,H=216,entry=f.entry,STEP=115,NW=82,DW=54,Y=80,NH=48,CY=Y+NH/2,LOOP=Y+NH+26;
+    const X0=(W-(5*STEP+NW+44))/2,X=i=>X0+i*STEP;
+    const path=d=>`<path d="${d}" fill="none" stroke="#555555" stroke-width="1.7" stroke-linejoin="round"/>`;
+    const tip=(px,py,dir)=>{const o={r:[[-7,-5],[-7,5]],u:[[-5,7],[5,7]]}[dir];return path(`M${px+o[0][0]} ${py+o[0][1]}L${px} ${py}L${px+o[1][0]} ${py+o[1][1]}`);};
+    const txt=(a,b,s,size=12,w=600,c='#222222',anchor='middle')=>`<text x="${a}" y="${b}" text-anchor="${anchor}" font-size="${size}" font-weight="${w}" fill="${c}" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif">${s}</text>`;
+    let out='';
+    /* links */
+    for(let i=0;i<6;i++){
+        const x=X(i),dx=x+DW+(NW-DW)/2;
+        if(i<5)out+=path(`M${dx} ${CY}H${X(i+1)-1}`)+tip(X(i+1)-1,CY,'r');
+        else if(entry<0)out+=path(`M${dx} ${CY}H${x+NW+26}`)+tip(x+NW+26,CY,'r')+txt(x+NW+31,CY+4.5,'null',13,600,'#555555','start');
+        else{const ex=X(entry)+DW/2;out+=path(`M${dx} ${CY}H${x+NW+18}V${LOOP}H${ex}V${Y+NH+1}`)+tip(ex,Y+NH+1,'u');}
+    }
+    /* nodes and pointers */
+    for(let i=0;i<6;i++){
+        const x=X(i),meet=f.meet&&f.slow===i&&f.fast===i,fill=meet?'#E6F4EA':'#FFFFFF',stroke=meet?'#34A853':'#222222';
+        out+=`<rect x="${x}" y="${Y}" width="${NW}" height="${NH}" rx="3" fill="${fill}"/>`
+            +`<path d="M${x+DW} ${Y}H${x+NW-3}A3 3 0 0 1 ${x+NW} ${Y+3}V${Y+NH-3}A3 3 0 0 1 ${x+NW-3} ${Y+NH}H${x+DW}Z" fill="#EDEDED"/>`
+            +`<rect x="${x}" y="${Y}" width="${NW}" height="${NH}" rx="3" fill="none" stroke="${stroke}" stroke-width="1.4"/>`
+            +`<path d="M${x+DW} ${Y}V${Y+NH}" stroke="${stroke}" stroke-width="1.2"/>`
+            +txt(x+DW/2,CY+6,(i+1)*10,18)+`<circle cx="${x+DW+(NW-DW)/2}" cy="${CY}" r="3.5" fill="#555555"/>`;
+        if(f.slow===i)out+=`<g class="pulse"><circle cx="${x+DW/2-13}" cy="${Y-26}" r="12" fill="#222222"/>${txt(x+DW/2-13,Y-22,'S',11,700,'#FFFFFF')}</g>`;
+        if(f.fast===i)out+=`<g class="pulse"><circle cx="${x+DW/2+13}" cy="${Y-26}" r="12" fill="#FFFFFF" stroke="#222222" stroke-width="1.5"/>${txt(x+DW/2+13,Y-22,'F',11,700)}</g>`;
+        if(entry===i)out+=txt(x+DW/2,LOOP+18,'entry',12,600,'#555555');
+    }
+    out+=txt(W/2,H-10,`Slow: ${f.slow<0?'null':(f.slow+1)*10} · Fast: ${f.fast<0?'null':(f.fast+1)*10}`,12,400,'#555555');
+    $('cycleSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('cycleSvg').innerHTML=out;$('cycleText').textContent=f.text;}
 const cycle=player('cycle',drawCycle);function buildCycle(){const entry=Number($('cycleEntry').value),frames=[];let slow=0,fast=0;const n=i=>i<0?-1:i<5?i+1:entry;const snap=(text,meet=false)=>frames.push({entry,slow,fast,text,meet});snap('Start both pointers at head. Initial equality does not prove a cycle.');let met=false;while(fast>=0&&n(fast)>=0){slow=n(slow);fast=n(n(fast));if(slow===fast){snap('The pointers meet at the same node. A cycle exists.',true);met=true;break;}snap('Move slow one link and fast two links. Compare their node identities.');}if(!met)snap('Fast is null or fast.next is null. No cycle exists.');else{slow=0;snap('Find entry: reset slow to head; leave fast at the meeting node.');while(slow!==fast){slow=n(slow);fast=n(fast);snap('Move both pointers one link.');}snap(`They meet at node ${(slow+1)*10}, the cycle entry.`,true);}cycle.set(frames);}$('cycleReset').onclick=buildCycle;$('cycleEntry').onchange=buildCycle;buildCycle();
 
 (function () {
@@ -516,70 +541,121 @@ victim.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">DoublyLinkedList</span>&lt;<span class="code-class">T</span>&gt; {
-    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; {
-        <span class="code-class">T</span> data;
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev, next;
-        <span class="code-class">Node</span>(<span class="code-class">T</span> data) { <span class="code-keyword">this</span>.data = data; }
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">LinkedList</span> {
+
+    <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+        <span class="code-keyword">public</span> <span class="code-class">Object</span> data;
+        <span class="code-keyword">public</span> <span class="code-class">Node</span> prev;
+        <span class="code-keyword">public</span> <span class="code-class">Node</span> next;
+        <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-class">Object</span> data) {<span class="code-keyword">this</span>.data = data;}
+        <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-class">Object</span> data, <span class="code-class">Node</span> prev, <span class="code-class">Node</span> next) {
+            <span class="code-keyword">this</span>.data = data;
+            <span class="code-keyword">this</span>.prev = prev;
+            <span class="code-keyword">this</span>.next = next;
+        }
     }
-    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; head, tail;
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> head;
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> tail;
     <span class="code-keyword">private</span> <span class="code-keyword">int</span> size;
 
-    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> size; }
-    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isEmpty() { <span class="code-keyword">return</span> size == <span class="code-number">0</span>; }
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteFirst() {
+        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
+        <span class="code-keyword">if</span> (head == tail) {
+            head = <span class="code-keyword">null</span>;
+            tail = <span class="code-keyword">null</span>;
+        } <span class="code-keyword">else</span> {
+            head = head.next;
+            head.prev = <span class="code-keyword">null</span>;
+        }
+        size--;
+    }
 
-    <span class="code-keyword">private</span> <span class="code-keyword">void</span> linkBetween(<span class="code-class">T</span> data, <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; left, <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; right) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(data);
-        n.prev = left; n.next = right;
-        <span class="code-keyword">if</span> (left == <span class="code-keyword">null</span>) head = n; <span class="code-keyword">else</span> left.next = n;
-        <span class="code-keyword">if</span> (right == <span class="code-keyword">null</span>) tail = n; <span class="code-keyword">else</span> right.prev = n;
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteLast() {
+        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
+        <span class="code-keyword">if</span> (head == tail) {
+            head = <span class="code-keyword">null</span>;
+            tail = <span class="code-keyword">null</span>;
+        } <span class="code-keyword">else</span> {
+            tail.prev.next = <span class="code-keyword">null</span>;
+            tail = tail.prev;
+        }
+        size--;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> linkBetween(<span class="code-class">Object</span> data, <span class="code-class">Node</span> left, <span class="code-class">Node</span> right) {
+        <span class="code-class">Node</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
+        node.prev = left;
+        node.next = right;
+        <span class="code-keyword">if</span> (left == <span class="code-keyword">null</span>) head = node; <span class="code-keyword">else</span> left.next = node;
+        <span class="code-keyword">if</span> (right == <span class="code-keyword">null</span>) tail = node; <span class="code-keyword">else</span> right.prev = node;
         size++;
     }
 
-    <span class="code-keyword">private</span> <span class="code-class">T</span> unlink(<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; left = n.prev, right = n.next;
+    <span class="code-keyword">public</span> <span class="code-class">Object</span> unlink(<span class="code-class">Node</span> node) {
+        <span class="code-class">Node</span> left = node.prev, right = node.next;
         <span class="code-keyword">if</span> (left == <span class="code-keyword">null</span>) head = right; <span class="code-keyword">else</span> left.next = right;
         <span class="code-keyword">if</span> (right == <span class="code-keyword">null</span>) tail = left; <span class="code-keyword">else</span> right.prev = left;
-        n.prev = n.next = <span class="code-keyword">null</span>;
+        node.prev = node.next = <span class="code-keyword">null</span>;
         size--;
-        <span class="code-keyword">return</span> n.data;
+        <span class="code-keyword">return</span> node.data;
     }
 
-    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; nodeAt(<span class="code-keyword">int</span> i) {
+    <span class="code-keyword">public</span> <span class="code-class">Node</span> nodeAt(<span class="code-keyword">int</span> i) {
         <span class="code-keyword">if</span> (i &lt; <span class="code-number">0</span> || i &gt;= size) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(i);
         <span class="code-keyword">if</span> (i &lt; size / <span class="code-number">2</span>) {
-            <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; cur = head;
+            <span class="code-class">Node</span> cur = head;
             <span class="code-keyword">for</span> (<span class="code-keyword">int</span> k = <span class="code-number">0</span>; k &lt; i; k++) cur = cur.next;
             <span class="code-keyword">return</span> cur;
         }
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; cur = tail;
+        <span class="code-class">Node</span> cur = tail;
         <span class="code-keyword">for</span> (<span class="code-keyword">int</span> k = size - <span class="code-number">1</span>; k &gt; i; k--) cur = cur.prev;
         <span class="code-keyword">return</span> cur;
     }
 
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addFirst(<span class="code-class">T</span> data) { linkBetween(data, <span class="code-keyword">null</span>, head); }
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addLast(<span class="code-class">T</span> data) { linkBetween(data, tail, <span class="code-keyword">null</span>); }
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> add(<span class="code-keyword">int</span> i, <span class="code-class">T</span> data) {
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addFirst(<span class="code-class">Object</span> data) { linkBetween(data, <span class="code-keyword">null</span>, head); }
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addLast(<span class="code-class">Object</span> data) { linkBetween(data, tail, <span class="code-keyword">null</span>); }
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> add(<span class="code-keyword">int</span> i, <span class="code-class">Object</span> data) {
         <span class="code-keyword">if</span> (i &lt; <span class="code-number">0</span> || i &gt; size) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(i);
         <span class="code-keyword">if</span> (i == size) { addLast(data); <span class="code-keyword">return</span>; }
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; right = nodeAt(i);
+        <span class="code-class">Node</span> right = nodeAt(i);
         linkBetween(data, right.prev, right);
     }
-    <span class="code-keyword">public</span> <span class="code-class">T</span> get(<span class="code-keyword">int</span> i) { <span class="code-keyword">return</span> nodeAt(i).data; }
-    <span class="code-keyword">public</span> <span class="code-class">T</span> remove(<span class="code-keyword">int</span> i) { <span class="code-keyword">return</span> unlink(nodeAt(i)); }
-    <span class="code-keyword">public</span> <span class="code-class">T</span> removeFirst() {
-        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">NoSuchElementException</span>();
+
+    <span class="code-keyword">public</span> <span class="code-class">Object</span> get(<span class="code-keyword">int</span> i) { <span class="code-keyword">return</span> nodeAt(i).data; }
+    <span class="code-keyword">public</span> <span class="code-class">Object</span> remove(<span class="code-keyword">int</span> i) { <span class="code-keyword">return</span> unlink(nodeAt(i)); }
+    <span class="code-keyword">public</span> <span class="code-class">Object</span> removeFirst() {
+        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
         <span class="code-keyword">return</span> unlink(head);
     }
-    <span class="code-keyword">public</span> <span class="code-class">T</span> removeLast() {
-        <span class="code-keyword">if</span> (tail == <span class="code-keyword">null</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">NoSuchElementException</span>();
+    <span class="code-keyword">public</span> <span class="code-class">Object</span> removeLast() {
+        <span class="code-keyword">if</span> (tail == <span class="code-keyword">null</span>) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
         <span class="code-keyword">return</span> unlink(tail);
     }
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> printBackward() {
-        <span class="code-keyword">for</span> (<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = tail; n != <span class="code-keyword">null</span>; n = n.prev)
-            <span class="code-class">System</span>.out.print(<span class="code-string">"{n.data} "</span>);
-        <span class="code-class">System</span>.out.println();
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> reverse() {
+        <span class="code-keyword">if</span> (head == tail) <span class="code-keyword">return</span>;
+        <span class="code-class">Node</span> curr = head;
+        <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span>) {
+            <span class="code-class">Node</span> next = curr.next;
+            curr.next = curr.prev;
+            curr.prev = next;
+            curr = next;
+        }
+        <span class="code-class">Node</span> temp = head;
+        head = tail;
+        tail = temp;
     }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> draw() {
+        <span class="code-keyword">if</span> (empty()) <span class="code-keyword">return</span>;
+        <span class="code-keyword">for</span> (<span class="code-class">Node</span> curr = head; curr != <span class="code-keyword">null</span>; curr = curr.next)
+            <span class="code-class">System</span>.out.printf(<span class="code-string">"%s-&gt;"</span>, curr.data);
+        <span class="code-class">System</span>.out.println(<span class="code-string">"null"</span>);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> size; }
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() { <span class="code-keyword">return</span> size == <span class="code-number">0</span>; }
 }</code></pre>
         </div>
     </div>
@@ -709,7 +785,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> reverse(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverse(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> prev = <span class="code-keyword">null</span>, cur = head;
     <span class="code-keyword">while</span> (cur != <span class="code-keyword">null</span>) {
         <span class="code-class">Node</span> next = cur.next;
@@ -731,7 +807,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> reverseRecursive(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseRecursive(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> newHead = reverseRecursive(head.next);
     head.next.next = head;
@@ -746,7 +822,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
         slow = slow.next;
@@ -763,7 +839,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     <div class="gw-card ll-lab"><p class="gw-title">Cycle detection animation</p><div class="controls"><div class="control"><label for="cycleEntry">Tail points to</label><select id="cycleEntry"><option value="-1">null (no cycle)</option><option value="0">Node 10</option><option value="1">Node 20</option><option value="2" selected>Node 30</option><option value="3">Node 40</option><option value="4">Node 50</option><option value="5">Node 60 (self-loop)</option></select></div><button id="cycleReset" class="gw-btn" type="button">Reset</button></div><div class="stage"><svg id="cycleSvg" role="img" aria-label="Floyd cycle detection animation"></svg></div><div id="cycleText" class="steptext" aria-live="polite"></div><div class="controls"><button id="cyclePrev" class="gw-btn" type="button">Previous</button><button id="cycleNext" class="gw-btn" type="button">Next step</button><button id="cyclePlay" class="gw-btn primary" type="button">Play</button><span id="cycleCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot slow"></i>Slow</span><span><i class="dot fast"></i>Fast</span></div></div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-keyword">boolean</span> hasCycle(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasCycle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
         slow = slow.next;
@@ -773,7 +849,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
 }
 
-<span class="code-keyword">static</span> <span class="code-class">Node</span> cycleStart(<span class="code-class">Node</span> head) {
+<span class="code-keyword">public</span> <span class="code-class">Node</span> cycleStart(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
         slow = slow.next;
@@ -798,7 +874,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> nthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> n) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> nthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> n) {
     <span class="code-keyword">if</span> (n &lt;= <span class="code-number">0</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>();
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; n; i++) {
@@ -819,7 +895,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> merge(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> merge(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
     <span class="code-class">Node</span> dummy = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>), tail = dummy;
     <span class="code-keyword">while</span> (a != <span class="code-keyword">null</span> &amp;&amp; b != <span class="code-keyword">null</span>) {
         <span class="code-keyword">if</span> (a.val &lt;= b.val) {
@@ -840,7 +916,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> mergeSort(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeSort(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> slow = head, fast = head.next;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
@@ -859,7 +935,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> intersection(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> intersection(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
     <span class="code-class">Node</span> p = a, q = b;
     <span class="code-keyword">while</span> (p != q) {
         p = p == <span class="code-keyword">null</span> ? b : p.next;
@@ -875,7 +951,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> deduplicateSorted(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deduplicateSorted(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> cur = head;
     <span class="code-keyword">while</span> (cur != <span class="code-keyword">null</span> &amp;&amp; cur.next != <span class="code-keyword">null</span>) {
         <span class="code-keyword">if</span> (cur.val == cur.next.val) cur.next = cur.next.next;
@@ -891,7 +967,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-keyword">boolean</span> isPalindrome(<span class="code-class">Node</span> head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isPalindrome(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast.next != <span class="code-keyword">null</span> &amp;&amp; fast.next.next != <span class="code-keyword">null</span>) {
@@ -917,7 +993,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">static</span> <span class="code-class">Node</span> removeNthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> n) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeNthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> n) {
     <span class="code-keyword">if</span> (n &lt;= <span class="code-number">0</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>();
     <span class="code-class">Node</span> dummy = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     dummy.next = head;
