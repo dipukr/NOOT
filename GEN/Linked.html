@@ -188,7 +188,7 @@ second.next = third;
         <img src="../static/ll-linked-memory.svg" alt="Linked list: independently allocated nodes at scattered conceptual addresses, connected by next references" style="width:100%;max-width:650px">
     </div>
     <div class="intro">
-        <p>The addresses are conceptual; Java&rsquo;s JVM manages actual object placement and may move objects during garbage collection.</p>
+        <p>The addresses are conceptual: JVM manages actual object placement and may move objects during garbage collection.</p>
         <div class="gpt-table-wrap"><table class="gpt-table">
             <thead><tr><th>Characteristic</th><th>Array</th><th>Linked list</th></tr></thead>
             <tbody>
@@ -260,7 +260,7 @@ second.next = third;
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; reverse(<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; head) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; reverseList(<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; head) {
     <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev = <span class="code-keyword">null</span>;
     <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; current = head;
     <span class="code-keyword">while</span> (current != <span class="code-keyword">null</span>) {
@@ -376,34 +376,34 @@ b.next = c;
         <p>One next link per node. Forward traversal only; inexpensive head operations.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-singly-linked-list.svg" alt="Singly linked list. Singly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-singly-linked-list.svg" alt="Singly linked list: head points to the first node, tail to the last node, and the last node's next is null." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Singly linked list. N = next; P = previous.</p>
+        <p>Singly linked list.</p>
         <p class="minor-heading"><strong>Doubly linked list</strong></p>
         <p>Both previous and next links. Bidirectional navigation and O(1) removal given the node itself.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list. Doubly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list: each node has prev and next references; the first node's prev and the last node's next are null." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Doubly linked list. N = next; P = previous.</p>
+        <p>Doubly linked list.</p>
         <p class="minor-heading"><strong>Circular Singly linked list</strong></p>
         <p>The last node links back to the head. Useful for round-robin processing; traversal must stop after returning to the start.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-circular-singly-linked-list.svg" alt="Circular singly linked list. Circular singly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-circular-singly-linked-list.svg" alt="Circular singly linked list: the last node's next points back to the head." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Circular singly linked list. N = next; P = previous.</p>
+        <p>Circular singly linked list.</p>
         <p class="minor-heading"><strong>Circular Doubly linked list</strong></p>
         <p>Both directions form a ring. Often implemented with a sentinel node to simplify boundaries.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-circular-doubly-linked-list.svg" alt="Circular doubly linked list. Circular doubly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-circular-doubly-linked-list.svg" alt="Circular doubly linked list: tail.next points to head and head.prev points to tail." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Circular doubly linked list. N = next; P = previous.</p>
+        <p>Circular doubly linked list.</p>
         <p class="minor-heading"><strong>Other variants</strong></p>
         <p><strong>Sentinel/dummy:</strong> an extra non-data node removes many head/tail special cases. <strong>Unrolled:</strong> each node stores a small array of elements to improve locality. <strong>Intrusive:</strong> the link fields live inside the object being stored. <strong>Skip list:</strong> extra levels of forward links give expected logarithmic search in sorted data.</p>
     </div>
@@ -624,10 +624,10 @@ victim.next = <span class="code-keyword">null</span>;    <span class="code-comme
         <p>A doubly linked list makes backward navigation possible. With the node already known, removal is O(1), including tail removal. For a middle insertion or removal, both adjacent links must be updated.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list. Doubly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list: each node has prev and next references; the first node's prev and the last node's next are null." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Doubly linked list. N = next; P = previous.</p>
+        <p>Doubly linked list.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
@@ -715,10 +715,10 @@ n.next = right;
         <p>A circular singly linked list can store only tail: head is <code>tail.next</code>. A one-element ring has <code>tail.next == tail</code>. Use a do-while traversal, bounded iteration or an explicit stopping condition; a null-based loop would never terminate.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/ll-circular-singly-linked-list.svg" alt="Circular singly linked list. Circular singly linked list. N = next; P = previous." style="width:100%;max-width:686px">
+        <img src="../static/ll-circular-singly-linked-list.svg" alt="Circular singly linked list: the last node's next points back to the head." style="width:100%;max-width:686px">
     </div>
     <div class="intro">
-        <p>Circular singly linked list. N = next; P = previous.</p>
+        <p>Circular singly linked list.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
