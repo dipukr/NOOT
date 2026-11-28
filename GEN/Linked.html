@@ -15,13 +15,11 @@
 .ll-lab .stage { background: #fff; border: 1px solid #e5e7eb; border-radius: 3px; padding: 8px; overflow: auto; }
 .ll-lab .stage svg { display: block; width: 100%; height: auto; min-width: 480px; overflow: visible; }
 .ll-lab .steptext { font-size: 14px; min-height: 52px; margin: 10px 0; }
-.ll-lab .meter { height: 5px; background: #e5e5e5; border-radius: 3px; overflow: hidden; }
-.ll-lab .meter span { display: block; background: #222; height: 100%; transition: width .3s; }
 .ll-lab .legend { font-size: 12px; color: #5d5d5d; display: flex; gap: 12px; flex-wrap: wrap; }
 .ll-lab .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1.5px solid #222; }
-.ll-lab .dot.cur { background: #ededed; border-width: 2px; }
-.ll-lab .dot.new { background: #fff; border-style: dashed; }
-.ll-lab .dot.rem { background: #cfcfcf; border-color: #888; border-style: dashed; }
+.ll-lab .dot.cur { background: #E3EEFE; border-color: #539AF8; }
+.ll-lab .dot.new { background: #E6F4EA; border-color: #34A853; }
+.ll-lab .dot.rem { background: #FDECEC; border-color: #D93025; }
 .ll-lab .dot.slow { background: #222; border-radius: 50%; }
 .ll-lab .dot.fast { background: #fff; border-radius: 50%; }
 .ll-lab .svgscroll { overflow: auto; }
@@ -36,7 +34,7 @@
 .ll-lab .removedNode { fill: #cfcfcf; stroke: #888; stroke-width: 2; stroke-dasharray: 3 3; }
 .ll-lab .pulse { animation: ll-pulse .55s ease-out; }
 @keyframes ll-pulse { from { opacity: .35; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .ll-lab .pulse { animation: none; } .ll-lab .meter span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ll-lab .pulse { animation: none; } }
 .ll-qa details { border-top: 1px solid #e5e7eb; padding: 10px 0; }
 .ll-qa details:last-child { border-bottom: 1px solid #e5e7eb; }
 .ll-qa summary { cursor: pointer; font-weight: 600; }
@@ -47,16 +45,48 @@ document.addEventListener("DOMContentLoaded", function () {
 "use strict";
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function player(prefix,render){let frames=[],i=0,timer=null;function stop(){if(timer!==null)clearInterval(timer);timer=null;$(prefix+'Play').textContent='Play';}function draw(){if(!frames.length)return;render(frames[i]);$(prefix+'Count').textContent=`Step ${i+1} / ${frames.length}`;$(prefix+'Meter').style.width=`${100*(i+1)/frames.length}%`;$(prefix+'Prev').disabled=i===0;$(prefix+'Next').disabled=i===frames.length-1;const commit=$(prefix+'Commit');if(commit)commit.disabled=i!==frames.length-1||!frames[i].result;}
+function player(prefix,render){let frames=[],i=0,timer=null;function stop(){if(timer!==null)clearInterval(timer);timer=null;$(prefix+'Play').textContent='Play';}function draw(){if(!frames.length)return;render(frames[i]);$(prefix+'Count').textContent=`Step ${i+1} / ${frames.length}`;$(prefix+'Prev').disabled=i===0;$(prefix+'Next').disabled=i===frames.length-1;const commit=$(prefix+'Commit');if(commit)commit.disabled=i!==frames.length-1||!frames[i].result;}
 $(prefix+'Prev').onclick=()=>{stop();i=Math.max(0,i-1);draw();};$(prefix+'Next').onclick=()=>{stop();i=Math.min(frames.length-1,i+1);draw();};$(prefix+'Play').onclick=()=>{if(timer!==null){stop();return;}if(i===frames.length-1)i=0;draw();if(frames.length<=1)return;$(prefix+'Play').textContent='Pause';timer=setInterval(()=>{if(i<frames.length-1){i++;draw();}if(i===frames.length-1)stop();},950);};return {set(f){stop();frames=f;i=0;draw();},current(){return frames[i];},stop};}
 let values=[10,20,30,40], serial=0;
 function initial(){const nodes=values.map(v=>({id:++serial,v,next:null}));nodes.forEach((n,i)=>n.next=nodes[i+1]?.id??null);return {nodes,head:nodes[0]?.id??null,tail:nodes.at(-1)?.id??null};}
-function drawSim(f){const {nodes,head,tail,active,added,removed,prev,cur,next}=f;const W=Math.max(570,60+nodes.length*125),H=225;let xmap=new Map(nodes.map((n,i)=>[n.id,34+i*125]));const x=id=>xmap.get(id);let out=`<defs><marker id="simArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#555555"/></marker></defs>`;const line=d=>`<path d="${d}" fill="none" stroke="#555555" stroke-width="1.8" marker-end="url(#simArrow)"/>`;const txt=(a,b,s,cls='svglabel')=>`<text x="${a}" y="${b}" text-anchor="middle" class="${cls}">${esc(s)}</text>`;
-if(!nodes.length)out+=txt(W/2,104,'Empty list: head = tail = null');
-for(const n of nodes){let a=x(n.id),b=n.next===null?null:x(n.next);if(b===null||b===undefined){out+=line(`M${a+83} 108H${a+101}`)+txt(a+108,128,'null','svgsmall');}else if(b>a){if(b-a===125)out+=line(`M${a+83} 108H${b-4}`);else out+=line(`M${a+83} 108H${a+91}V73H${b+41}V91`);}else if(b<a){out+=line(`M${a+41} 144V165H${b+41}V148`);}else{out+=line(`M${a+83} 108H${a+100}V72H${a+41}V91`);}}
-for(const n of nodes){const a=x(n.id);const cls=n.id===removed?'removedNode':n.id===active?'activeNode':n.id===added?'newNode':'data';out+=`<g class="pulse"><rect x="${a}" y="95" width="83" height="49" rx="3" class="${cls}" stroke="#7c8fa1"/><path d="M${a+59} 95V144" class="split"/>${txt(a+30,126,n.v,'svgvalue')}${txt(a+71,125,'N','svgsmall')}</g>`;let labs=[];if(n.id===head)labs.push('HEAD');if(n.id===tail)labs.push('TAIL');if(labs.length){out+=txt(a+41,26,labs.join(' / '));out+=line(`M${a+41} 32V91`);}let refs=[];if(n.id===prev)refs.push('prev');if(n.id===cur)refs.push('cur');if(n.id===next)refs.push('next');if(refs.length)out+=txt(a+41,192,refs.join(' / '));}
-if(nodes.length)out+=txt(W/2,217,`head = ${head===null?'null':nodes.find(n=>n.id===head)?.v??'?'}  ·  tail = ${tail===null?'null':nodes.find(n=>n.id===tail)?.v??'?'}`,'svgmuted');$('simSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('simSvg').innerHTML=out;$('simText').textContent=f.text;}
-const sim=player('sim',drawSim);
+function drawSim(f){
+    const {nodes,head,tail,active,added,removed,prev,cur,next}=f;
+    const STEP=125,NW=82,DW=54,Y=95,NH=48,CY=Y+NH/2;
+    const W=Math.max(570,60+(f.maxN||nodes.length)*STEP),H=f.H||222;
+    const X0=(W-(nodes.length*STEP-(STEP-NW)+60))/2;   /* centre the row; 60 = room for the trailing arrow and null */
+    const xmap=new Map(nodes.map((n,i)=>[n.id,X0+i*STEP]));const x=id=>xmap.get(id);
+    const ST={act:{fill:'#E3EEFE',stroke:'#539AF8'},add:{fill:'#E6F4EA',stroke:'#34A853'},rem:{fill:'#FDECEC',stroke:'#D93025'},none:{fill:'#FFFFFF',stroke:'#222222'}};
+    const path=d=>`<path d="${d}" fill="none" stroke="#555555" stroke-width="1.7" stroke-linejoin="round"/>`;
+    const tip=(px,py,dir)=>{const o={r:[[-7,-5],[-7,5]],l:[[7,-5],[7,5]],u:[[-5,7],[5,7]],d:[[-5,-7],[5,-7]]}[dir];return path(`M${px+o[0][0]} ${py+o[0][1]}L${px} ${py}L${px+o[1][0]} ${py+o[1][1]}`);};
+    const txt=(a,b,s,size=12,w=600,c='#222222',anchor='middle')=>`<text x="${a}" y="${b}" text-anchor="${anchor}" font-size="${size}" font-weight="${w}" fill="${c}" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif">${esc(s)}</text>`;
+    const box=(cx,y,label)=>{const w=Math.max(56,label.length*7+20);return `<rect x="${cx-w/2}" y="${y}" width="${w}" height="24" rx="3" fill="#FFFFFF" stroke="#222222" stroke-width="1.2"/>`+txt(cx,y+17,label);};
+    let out='';
+    if(!nodes.length)out+=txt(W/2,CY+4,'Empty list: head = tail = null',13,600,'#555555');
+    /* links */
+    for(const n of nodes){
+        const a=x(n.id),b=n.next===null?null:x(n.next),dx=a+DW+(NW-DW)/2;
+        if(b===null||b===undefined){const room=x(nodes.at(-1).id)===a?30:STEP-NW-31;out+=path(`M${dx} ${CY}H${a+NW+room}`)+tip(a+NW+room,CY,'r')+txt(a+NW+room+4,CY+4.5,'null',13,600,'#555555','start');} /* full-length arrow when nothing follows; otherwise as long as fits before the next node */
+        else if(b-a===STEP){out+=path(`M${dx} ${CY}H${b-1}`)+tip(b-1,CY,'r');}
+        else if(b>a){out+=path(`M${dx} ${CY}V${Y-14}H${b+14}V${Y-1}`)+tip(b+14,Y-1,'d');}
+        else if(b<a){const bx=b+NW-5;out+=path(`M${dx} ${CY}V${Y+NH+66}H${bx}V${Y+NH+1}`)+tip(bx,Y+NH+1,'u');}
+        else{out+=path(`M${dx} ${CY}H${a+NW+14}V${Y-14}H${a+14}V${Y-1}`)+tip(a+14,Y-1,'d');}
+    }
+    /* nodes */
+    for(const n of nodes){
+        const a=x(n.id),s=n.id===removed?ST.rem:n.id===active?ST.act:n.id===added?ST.add:ST.none;
+        out+=`<g class="pulse"><rect x="${a}" y="${Y}" width="${NW}" height="${NH}" rx="3" fill="${s.fill}"/>`
+            +`<path d="M${a+DW} ${Y}H${a+NW-3}A3 3 0 0 1 ${a+NW} ${Y+3}V${Y+NH-3}A3 3 0 0 1 ${a+NW-3} ${Y+NH}H${a+DW}Z" fill="#EDEDED"/>`
+            +`<rect x="${a}" y="${Y}" width="${NW}" height="${NH}" rx="3" fill="none" stroke="${s.stroke}" stroke-width="1.4"/>`
+            +`<path d="M${a+DW} ${Y}V${Y+NH}" stroke="${s.stroke}" stroke-width="1.2"/>`
+            +txt(a+DW/2,CY+6,n.v,18,600,n.id===removed?'#888888':'#222222')
+            +`<circle cx="${a+DW+(NW-DW)/2}" cy="${CY}" r="3.5" fill="#555555"/></g>`;
+        const labs=[];if(n.id===head)labs.push('head');if(n.id===tail)labs.push('tail');
+        if(labs.length)out+=box(a+DW/2,26,labs.join(' / '))+path(`M${a+DW/2} 50V${Y-1}`)+tip(a+DW/2,Y-1,'d');
+        const refs=[];if(n.id===prev)refs.push('prev');if(n.id===cur)refs.push('cur');if(n.id===next)refs.push('next');
+        if(refs.length)out+=path(`M${a+DW/2} ${Y+NH+1}V${Y+NH+28}`)+tip(a+DW/2,Y+NH+1,'u')+box(a+DW/2,Y+NH+28,refs.join(' / '));
+    }
+    $('simSvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('simSvg').innerHTML=out;$('simText').textContent=f.text;}
+const sim=player('sim',drawSim);{const set=sim.set;sim.set=fr=>{const m=Math.max(0,...fr.map(x=>x.nodes.length));const back=fr.some(x=>x.nodes.some((n,i)=>n.next!==null&&x.nodes.findIndex(o=>o.id===n.next)<i&&n.next!==n.id));const refs=fr.some(x=>x.prev!=null||x.cur!=null||x.next!=null);const h=back?230:refs?214:170;fr.forEach(x=>{x.maxN=m;x.H=h;});set(fr);};} /* one size for every step of an operation; height fits what is drawn below the nodes */
 function prepare(){const op=$('op').value, v=Number($('val').value),i=Number($('idx').value),st=initial(),frames=[];let active=null,added=null,removed=null,prev=null,cur=null,next=null;const find=id=>st.nodes.find(n=>n.id===id);const snap=(text,result)=>frames.push({nodes:st.nodes.map(n=>({...n})),head:st.head,tail:st.tail,active,added,removed,prev,cur,next,text,result});const ids=st.nodes.map(n=>n.id);const finish=(text)=>{let out=[],seen=new Set(),p=st.head;while(p!==null&&!seen.has(p)){seen.add(p);const n=find(p);if(!n)break;out.push(n.v);p=n.next;}st.nodes=st.nodes.filter(n=>seen.has(n.id)); // reorder nodes for final logical view
 let order=[],q=st.head;while(q!==null){const n=find(q);order.push(n);q=n.next;}st.nodes=order;active=added=removed=prev=cur=next=null;snap(text,out);};
 snap('Initial state. Follow next links from head to tail.');
@@ -81,7 +111,7 @@ const cycle=player('cycle',drawCycle);function buildCycle(){const entry=Number($
         var b = '<defs><marker id="ll-rev-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#555555"/></marker></defs>';
         [10, 20, 30, 40].forEach(function (n, i) {
             var x = 68 + i * 148, done = i < step, cur = i === step;
-            b += '<rect x="' + x + '" y="85" width="82" height="55" rx="3" fill="' + (done ? "#EDEDED" : "#FFFFFF") + '" stroke="#222222" stroke-width="' + (cur ? 2.6 : 1.4) + '"' + (cur ? ' stroke-dasharray="6 3"' : '') + '/>';
+            b += '<rect x="' + x + '" y="85" width="82" height="55" rx="3" fill="' + (cur ? "#E3EEFE" : done ? "#EDEDED" : "#FFFFFF") + '" stroke="' + (cur ? "#539AF8" : "#222222") + '" stroke-width="1.4"/>';
             b += t(x + 41, 119, n, {size: 22});
             b += done ? line("M" + x + " 113H" + (i === 0 ? 38 : 156 + (i - 1) * 148)) : line("M" + (150 + i * 148) + " 113H" + (i === 3 ? 616 : 210 + i * 148));
         });
@@ -91,15 +121,14 @@ const cycle=player('cycle',drawCycle);function buildCycle(){const entry=Number($
         else { var px = 109 + (Math.min(step, 4) - 1) * 148; b += t(px, 28, step === 5 ? "HEAD" : "prev") + line("M" + px + " 36V79"); }
         if (step < 4) { var cx = 109 + step * 148; b += t(cx, 185, "current") + line("M" + cx + " 169V146"); }
         else b += t(320, 185, "current = null", {w: 400});
-        b += t(320, 215, step === 5 ? "40 → 30 → 20 → 10 → null" : "Shaded nodes belong to the reversed portion", {size: 12, w: 400, c: "#555555"});
+        b += t(320, 215, step === 5 ? "40 → 30 → 20 → 10 → null" : "Grey nodes belong to the reversed portion; the blue node is current", {size: 12, w: 400, c: "#555555"});
         return '<svg viewBox="0 0 640 225" style="width:100%;max-width:760px;display:block;margin:8px auto" role="img">' + b + '</svg>';
     };
     var i = 0, q = function (k) { return box.querySelector('[data-o="' + k + '"]'); };
     var show = function () {
-        q("svg").innerHTML = draw(i); q("msg").textContent = msgs[i]; q("step").textContent = "Step " + (i + 1) + " of 6"; q("range").value = i;
+        q("svg").innerHTML = draw(i); q("msg").textContent = msgs[i]; q("step").textContent = "Step " + (i + 1) + " of 6";
         box.querySelector('[data-a="prev"]').disabled = i === 0; box.querySelector('[data-a="next"]').disabled = i === 5; box.querySelector('[data-a="reset"]').disabled = i === 0;
     };
-    q("range").addEventListener("input", function () { i = Number(q("range").value); show(); });
     box.addEventListener("click", function (e) {
         var a = e.target.closest("[data-a]"); if (!a) return;
         i = a.dataset.a === "next" ? Math.min(i + 1, 5) : a.dataset.a === "prev" ? Math.max(i - 1, 0) : 0; show();
@@ -115,6 +144,7 @@ const cycle=player('cycle',drawCycle);function buildCycle(){const entry=Number($
 
     <div class="intro">
         <p>A <strong>Linked List</strong> is a linear data structure consisting of a collection of elements called <strong>nodes</strong>, where each node contains data and one or more references to other nodes. Unlike array, a linked list does not require its elements to occupy contiguous memory locations. Instead, elements are logically connected through references (pointers).</p>
+		<p>A linked list is a sequence of independently allocated nodes connected by references. Each node holds a value and<br> at least one link.</p>
         <p>Linked lists are particularly useful for understanding dynamic memory allocation and pointer manipulation.</p>
 		<p>Linked list are used in stacks, queues, graph representation, hast tables and cache implementations.</p>
     </div>
@@ -187,6 +217,12 @@ second.next = third;
     <div class="svg-diagram">
         <img src="../static/ll-linked-memory.svg" alt="Linked list: independently allocated nodes at scattered conceptual addresses, connected by next references" style="width:100%;max-width:650px">
     </div>
+	<div class="intro">
+        <p class="minor-heading"><strong>Physical vs logical order</strong></p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-array-contiguous-slots-and-independently.svg" alt="Array contiguous slots and independently allocated linked nodes. Illustrative addresses only. Java does not expose raw object addresses; garbage collection may relocate objects." style="width:100%;max-width:720px">
+    </div>
     <div class="intro">
         <p>The addresses are conceptual: JVM manages actual object placement and may move objects during garbage collection.</p>
         <div class="gpt-table-wrap"><table class="gpt-table">
@@ -248,11 +284,10 @@ second.next = third;
         <p class="gw-small" data-o="step"></p>
         <div data-o="svg"></div>
         <div class="gw-log"><p data-o="msg"></p></div>
-        <input class="gw-range" type="range" min="0" max="5" step="1" value="0" data-o="range" aria-label="Step">
         <div class="gw-btns">
             <button class="gw-btn" type="button" data-a="reset">Reset</button>
             <button class="gw-btn" type="button" data-a="prev">Previous</button>
-            <button class="gw-btn primary" type="button" data-a="next">Next step</button>
+            <button class="gw-btn primary" type="button" data-a="next">Next</button>
         </div>
     </div>
     <div class="intro">
@@ -278,55 +313,6 @@ second.next = third;
             <li><strong>Time complexity:</strong> O(n)</li>
             <li><strong>Auxiliary space complexity:</strong> O(1)</li>
         </ul>
-    </div>
-
-    <div class="subheading">Complete interactive HTML learning document</div>
-    <div class="intro">
-        <p>The document contains comprehensive explanations of the following topics.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
-            <thead><tr><th>Chapter</th><th>Topics covered</th></tr></thead>
-            <tbody>
-                <tr><td>1. Fundamentals</td><td>Nodes, references, memory allocation, internal representation</td></tr>
-                <tr><td>2. Types</td><td>Singly, doubly, circular, sentinel, intrusive and unrolled lists</td></tr>
-                <tr><td>3. Operations</td><td>Insertion, deletion, searching, traversal and pointer manipulation</td></tr>
-                <tr><td>4. Singly linked list</td><td>Complete generic Java implementation from scratch</td></tr>
-                <tr><td>5. Doubly linked list</td><td>Complete generic Java implementation from scratch</td></tr>
-                <tr><td>6. Circular linked list</td><td>Java implementation and sentinel nodes</td></tr>
-                <tr><td>7. Complexity</td><td>Time complexity, space complexity and memory overhead</td></tr>
-                <tr><td>8. Algorithms</td><td>Eleven important linked-list algorithms with Java code</td></tr>
-                <tr><td>9. Java Collections</td><td>Internal behavior and usage of <code>java.util.LinkedList</code></td></tr>
-                <tr><td>10. Applications</td><td>LRU cache, stack, queue, scheduling, hashing and graphs</td></tr>
-                <tr><td>11. Implementation concerns</td><td>Concurrency, advantages, disadvantages and common mistakes</td></tr>
-                <tr><td>12. Practice</td><td>Interview questions, answers and exercises</td></tr>
-            </tbody>
-        </table></div>
-        <p class="minor-heading"><strong>Interactive animations included in the document</strong></p>
-        <p>The HTML document includes an interactive linked-list playground with customizable values and indices, automatic playback, previous/next controls and SVG pointer visualizations for:</p>
-        <ul>
-            <li>Insertion at the beginning, middle and end.</li>
-            <li>Deletion at a specified index.</li>
-            <li>Searching for an element.</li>
-            <li>Reversing a linked list.</li>
-            <li>Floyd&rsquo;s cycle detection algorithm.</li>
-            <li>Finding the starting node of a cycle.</li>
-        </ul>
-        <p class="minor-heading"><strong>Algorithms implemented</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
-            <thead><tr><th>Algorithm</th><th>Time</th><th>Auxiliary space</th></tr></thead>
-            <tbody>
-                <tr><td>Iterative reversal</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Recursive reversal</td><td>O(n)</td><td>O(n)</td></tr>
-                <tr><td>Find middle node</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Detect cycle</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Find cycle starting point</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Nth node from end</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Merge two sorted lists</td><td>O(m+n)</td><td>O(1)</td></tr>
-                <tr><td>Merge sort</td><td>O(n log n)</td><td>O(log n)</td></tr>
-                <tr><td>Find intersection</td><td>O(m+n)</td><td>O(1)</td></tr>
-                <tr><td>Remove sorted duplicates</td><td>O(n)</td><td>O(1)</td></tr>
-                <tr><td>Palindrome detection</td><td>O(n)</td><td>O(1)</td></tr>
-            </tbody>
-        </table></div>
     </div>
 
     <div class="subheading">Fundamentals and mental model</div>
@@ -355,11 +341,6 @@ b.next = c;
         </div>
     </div>
     <div class="intro">
-        <p>Node identity is different from data equality: two nodes containing 10 can be separate objects. Assigning <code>Node&lt;Integer&gt; x = a</code> copies a reference, not the node. A change to <code>x.next</code> is visible through <code>a.next</code>.</p>
-        <ul>
-            <li><strong>Empty list:</strong> <code>head = tail = null</code>, size 0.</li>
-            <li><strong>One-element list:</strong> <code>head == tail</code>, and <code>head.next == null</code> for a linear singly linked list.</li>
-        </ul>
         <p class="minor-heading"><strong>Physical vs logical order</strong></p>
     </div>
     <div class="svg-diagram">
@@ -404,15 +385,37 @@ b.next = c;
     </div>
     <div class="intro">
         <p>Circular doubly linked list.</p>
-        <p class="minor-heading"><strong>Other variants</strong></p>
-        <p><strong>Sentinel/dummy:</strong> an extra non-data node removes many head/tail special cases. <strong>Unrolled:</strong> each node stores a small array of elements to improve locality. <strong>Intrusive:</strong> the link fields live inside the object being stored. <strong>Skip list:</strong> extra levels of forward links give expected logarithmic search in sorted data.</p>
+        <p class="minor-heading"><strong>Unrolled linked list</strong></p>
+        <p>Each node stores a small array of elements. Fewer nodes means fewer references and better cache locality; an insert shifts elements within one block and splits the block when it is full. Trade-off: insert and delete are more complex, and blocks may be partly empty.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-unrolled.svg" alt="Unrolled linked list: each node holds an array of up to four elements; 10, 20, 30 in the first node and 40, 50 in the second" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p>Unrolled linked list.</p>
+        <p class="minor-heading"><strong>Intrusive linked list</strong></p>
+        <p>The link fields live inside the stored object instead of a separate <code>Node</code>. This saves one allocation per element and lets an object unlink itself in O(1); common in operating-system kernels and game engines. Trade-off: the data type is coupled to the list, and an object can be in only as many lists as it has link fields.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-intrusive.svg" alt="Intrusive list: each Order object has its own next field that points to the next Order; the last one points to null" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p>Intrusive linked list.</p>
+        <p class="minor-heading"><strong>Skip list</strong></p>
+        <p>Extra levels of forward links over a sorted list. A search starts on the top level and drops down when the next node is too large, giving expected O(log n) search, insert and delete; Java&rsquo;s <code>ConcurrentSkipListMap</code> is built this way. Trade-off: extra references per node, and the bound is expected, not guaranteed.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-skiplist.svg" alt="Skip list with three levels over 10, 20, 30, 40 and 50; a search for 40 goes head to 30 on the top level, drops down to level 0 and moves to 40" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p>Skip list. A search for 40 visits the grey cells.</p>
     </div>
 
     <div class="subheading">Interactive SVG lab: operations and pointer rewiring</div>
     <div class="intro">
         <p>Choose an operation and step through the actual link changes. The lab models a linear singly linked list with stable node identities. Its intermediate states intentionally show detached nodes or temporarily stale head/tail references.</p>
     </div>
-    <div class="gw-card ll-lab"><p class="gw-title">Pointer playground</p><div class="controls"><div class="control"><label for="op">Operation</label><select id="op"><option value="front">Insert at head</option><option value="back">Insert at tail</option><option value="insert">Insert at index</option><option value="delete">Delete at index</option><option value="search">Search value</option><option value="reverse">Reverse list</option></select></div><div class="control"><label for="val">Value</label><input id="val" type="number" value="25" step="1"></div><div class="control"><label for="idx">Index (0-based)</label><input id="idx" type="number" value="2" min="0" step="1"></div><button id="build" class="gw-btn primary" type="button">Prepare steps</button><button id="resetList" class="gw-btn" type="button">Reset list</button></div><div class="stage"><svg id="simSvg" role="img" aria-label="Animated linked list operation"></svg></div><div class="steptext" id="simText" aria-live="polite"></div><div class="meter"><span id="simMeter"></span></div><div class="controls"><button id="simPrev" class="gw-btn" type="button">Previous</button><button id="simNext" class="gw-btn" type="button">Next step</button><button id="simPlay" class="gw-btn primary" type="button">Play</button><button id="simCommit" class="gw-btn" type="button">Apply final list</button><span id="simCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot cur"></i>Current node</span><span><i class="dot new"></i>New node</span><span><i class="dot rem"></i>Removed node</span></div><p class="gw-small">Apply final list commits a completed operation and prepares the next one against that list. For readability, the playground limits lists to 8 nodes.</p></div>
+    <div class="gw-card ll-lab"><p class="gw-title">Pointer playground</p><div class="controls"><div class="control"><label for="op">Operation</label><select id="op"><option value="front">Insert at head</option><option value="back">Insert at tail</option><option value="insert">Insert at index</option><option value="delete">Delete at index</option><option value="search">Search value</option><option value="reverse">Reverse list</option></select></div><div class="control"><label for="val">Value</label><input id="val" type="number" value="25" step="1"></div><div class="control"><label for="idx">Index (0-based)</label><input id="idx" type="number" value="2" min="0" step="1"></div><button id="build" class="gw-btn primary" type="button">Prepare steps</button><button id="resetList" class="gw-btn" type="button">Reset list</button></div><div class="stage"><svg id="simSvg" role="img" aria-label="Animated linked list operation"></svg></div><div class="steptext" id="simText" aria-live="polite"></div><div class="controls"><button id="simPrev" class="gw-btn" type="button">Previous</button><button id="simNext" class="gw-btn" type="button">Next step</button><button id="simPlay" class="gw-btn primary" type="button">Play</button><button id="simCommit" class="gw-btn" type="button">Apply final list</button><span id="simCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot cur"></i>Current node</span><span><i class="dot new"></i>New node</span><span><i class="dot rem"></i>Removed node</span></div><p class="gw-small">Apply final list commits a completed operation and prepares the next one against that list. For readability, the playground limits lists to 8 nodes.</p></div>
     <div class="intro">
         <p class="minor-heading"><strong>Traversal and search</strong></p>
         <p>Start at head; follow next until null. Searching by value returns the first matching node/index or a failure indicator. Both are O(n) time and O(1) auxiliary space.</p>
@@ -463,155 +466,87 @@ victim.next = <span class="code-keyword">null</span>;    <span class="code-comme
 
     <div class="subheading">Complete singly linked list implementation</div>
     <div class="intro">
-        <p>Generic, null-tolerant, maintains head, tail and size. All index operations are bounds checked. Save as <code>SinglyLinkedList.java</code>.</p>
+        <p>A compact list of <code>Object</code> values that keeps <code>head</code> and <code>tail</code> references:</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SinglyLinkedList</span>&lt;<span class="code-class">T</span>&gt; {
-    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; {
-        <span class="code-class">T</span> data;
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; next;
-        <span class="code-class">Node</span>(<span class="code-class">T</span> data) { <span class="code-keyword">this</span>.data = data; }
-    }
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">List</span> {
 
-    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; head, tail;
-    <span class="code-keyword">private</span> <span class="code-keyword">int</span> size;
-
-    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> size; }
-    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isEmpty() { <span class="code-keyword">return</span> size == <span class="code-number">0</span>; }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addFirst(<span class="code-class">T</span> data) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(data);
-        n.next = head;
-        head = n;
-        <span class="code-keyword">if</span> (tail == <span class="code-keyword">null</span>) tail = n;
-        size++;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addLast(<span class="code-class">T</span> data) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(data);
-        <span class="code-keyword">if</span> (tail == <span class="code-keyword">null</span>) head = n;
-        <span class="code-keyword">else</span> tail.next = n;
-        tail = n;
-        size++;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> add(<span class="code-keyword">int</span> index, <span class="code-class">T</span> data) {
-        <span class="code-keyword">if</span> (index &lt; <span class="code-number">0</span> || index &gt; size)
-            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(index);
-        <span class="code-keyword">if</span> (index == <span class="code-number">0</span>) { addFirst(data); <span class="code-keyword">return</span>; }
-        <span class="code-keyword">if</span> (index == size) { addLast(data); <span class="code-keyword">return</span>; }
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev = nodeAt(index - <span class="code-number">1</span>);
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(data);
-        n.next = prev.next;
-        prev.next = n;
-        size++;
-    }
-
-    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; nodeAt(<span class="code-keyword">int</span> index) {
-        <span class="code-keyword">if</span> (index &lt; <span class="code-number">0</span> || index &gt;= size)
-            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(index);
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; cur = head;
-        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; index; i++) cur = cur.next;
-        <span class="code-keyword">return</span> cur;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-class">T</span> get(<span class="code-keyword">int</span> index) { <span class="code-keyword">return</span> nodeAt(index).data; }
-    <span class="code-keyword">public</span> <span class="code-class">T</span> set(<span class="code-keyword">int</span> index, <span class="code-class">T</span> data) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; n = nodeAt(index);
-        <span class="code-class">T</span> old = n.data;
-        n.data = data;
-        <span class="code-keyword">return</span> old;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-class">T</span> removeFirst() {
-        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">NoSuchElementException</span>();
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; old = head;
-        head = old.next;
-        old.next = <span class="code-keyword">null</span>;
-        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>) tail = <span class="code-keyword">null</span>;
-        size--;
-        <span class="code-keyword">return</span> old.data;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-class">T</span> removeLast() {
-        <span class="code-keyword">if</span> (size == <span class="code-number">0</span>) <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">NoSuchElementException</span>();
-        <span class="code-keyword">return</span> remove(size - <span class="code-number">1</span>);
-    }
-
-    <span class="code-keyword">public</span> <span class="code-class">T</span> remove(<span class="code-keyword">int</span> index) {
-        <span class="code-keyword">if</span> (index &lt; <span class="code-number">0</span> || index &gt;= size)
-            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(index);
-        <span class="code-keyword">if</span> (index == <span class="code-number">0</span>) <span class="code-keyword">return</span> removeFirst();
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev = nodeAt(index - <span class="code-number">1</span>);
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; victim = prev.next;
-        prev.next = victim.next;
-        <span class="code-keyword">if</span> (victim == tail) tail = prev;
-        victim.next = <span class="code-keyword">null</span>;
-        size--;
-        <span class="code-keyword">return</span> victim.data;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">int</span> indexOf(<span class="code-class">T</span> value) {
-        <span class="code-keyword">int</span> i = <span class="code-number">0</span>;
-        <span class="code-keyword">for</span> (<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; cur = head; cur != <span class="code-keyword">null</span>; cur = cur.next, i++)
-            <span class="code-keyword">if</span> (<span class="code-class">Objects</span>.equals(cur.data, value)) <span class="code-keyword">return</span> i;
-        <span class="code-keyword">return</span> -<span class="code-number">1</span>;
-    }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(<span class="code-class">T</span> value) { <span class="code-keyword">return</span> indexOf(value) &gt;= <span class="code-number">0</span>; }
-
-    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> removeValue(<span class="code-class">T</span> value) {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev = <span class="code-keyword">null</span>, cur = head;
-        <span class="code-keyword">while</span> (cur != <span class="code-keyword">null</span> &amp;&amp; !<span class="code-class">Objects</span>.equals(cur.data, value)) {
-            prev = cur;
-            cur = cur.next;
+    <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+        <span class="code-keyword">public</span> <span class="code-class">Object</span> data;
+        <span class="code-keyword">public</span> <span class="code-class">Node</span> next;
+        <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-class">Object</span> data) {<span class="code-keyword">this</span>.data = data;}
+        <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-class">Object</span> data, <span class="code-class">Node</span> next) {
+            <span class="code-keyword">this</span>.data = data;
+            <span class="code-keyword">this</span>.next = next;
         }
-        <span class="code-keyword">if</span> (cur == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
-        <span class="code-keyword">if</span> (prev == <span class="code-keyword">null</span>) { removeFirst(); <span class="code-keyword">return</span> <span class="code-keyword">true</span>; }
-        prev.next = cur.next;
-        <span class="code-keyword">if</span> (cur == tail) tail = prev;
-        cur.next = <span class="code-keyword">null</span>;
-        size--;
-        <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> head = <span class="code-keyword">null</span>;
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> tail = <span class="code-keyword">null</span>;
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addHead(<span class="code-class">Object</span> data) {
+        <span class="code-keyword">if</span> (empty()) head = tail = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
+        <span class="code-keyword">else</span> head = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data, head);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> addTail(<span class="code-class">Object</span> data) {
+        <span class="code-keyword">if</span> (empty()) {
+            head = tail = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
+        } <span class="code-keyword">else</span> {
+            <span class="code-class">Node</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
+            tail.next = node;
+            tail = node;
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteHead() {
+        <span class="code-keyword">if</span> (empty()) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
+        head = head.next;
+        <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
+            tail = <span class="code-keyword">null</span>;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteTail() {
+        <span class="code-keyword">if</span> (empty()) <span class="code-class">Error</span>.fatal(<span class="code-string">"List is empty"</span>);
+        <span class="code-keyword">if</span> (head.next == <span class="code-keyword">null</span>) {
+            head = tail = <span class="code-keyword">null</span>;
+        } <span class="code-keyword">else</span> {
+            <span class="code-class">Node</span> curr = head;
+            <span class="code-keyword">while</span> (curr.next.next != <span class="code-keyword">null</span>)
+                curr = curr.next;
+            curr.next = <span class="code-keyword">null</span>;
+            tail = curr;
+        }
     }
 
     <span class="code-keyword">public</span> <span class="code-keyword">void</span> reverse() {
-        <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; prev = <span class="code-keyword">null</span>, cur = head;
-        tail = head;
-        <span class="code-keyword">while</span> (cur != <span class="code-keyword">null</span>) {
-            <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; next = cur.next;
-            cur.next = prev;
-            prev = cur;
-            cur = next;
+        <span class="code-class">Node</span> prev = <span class="code-keyword">null</span>, curr = head;
+        <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span>) {
+            <span class="code-class">Node</span> next = curr.next;
+            curr.next = prev;
+            prev = curr;
+            curr = next;
         }
+        tail = head;
         head = prev;
     }
 
-    <span class="code-keyword">public</span> <span class="code-keyword">void</span> clear() { head = tail = <span class="code-keyword">null</span>; size = <span class="code-number">0</span>; }
-
-    <span class="code-annotation">@Override</span> <span class="code-keyword">public</span> <span class="code-class">String</span> toString() {
-        <span class="code-class">StringBuilder</span> out = <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>(<span class="code-string">"["</span>);
-        <span class="code-keyword">for</span> (<span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; cur = head; cur != <span class="code-keyword">null</span>; cur = cur.next) {
-            <span class="code-keyword">if</span> (cur != head) out.append(<span class="code-string">", "</span>);
-            out.append(cur.data);
-        }
-        <span class="code-keyword">return</span> out.append(<span class="code-string">"]"</span>).toString();
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> dump() {
+        <span class="code-keyword">if</span> (empty()) <span class="code-keyword">return</span>;
+        <span class="code-keyword">for</span> (<span class="code-class">Node</span> curr = head; curr != <span class="code-keyword">null</span>; curr = curr.next)
+            <span class="code-class">System</span>.out.printf(<span class="code-string">"%s-&gt;"</span>, curr.data);
+        <span class="code-class">System</span>.out.println(<span class="code-string">"null"</span>);
     }
 
-    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
-        <span class="code-class">SinglyLinkedList</span>&lt;<span class="code-class">Integer</span>&gt; list = <span class="code-keyword">new</span> <span class="code-class">SinglyLinkedList</span>&lt;&gt;();
-        list.addLast(<span class="code-number">10</span>);
-        list.addLast(<span class="code-number">20</span>);
-        list.addFirst(<span class="code-number">5</span>);
-        list.add(<span class="code-number">2</span>, <span class="code-number">15</span>);
-        <span class="code-class">System</span>.out.println(list);           <span class="code-comment">[5, 10, 15, 20]</span>
-        list.remove(<span class="code-number">1</span>);
-        list.reverse();
-        <span class="code-class">System</span>.out.println(list);           <span class="code-comment">[20, 15, 5]</span>
-        <span class="code-class">System</span>.out.println(list.get(<span class="code-number">1</span>));    <span class="code-comment">15</span>
-        <span class="code-class">System</span>.out.println(list.size());    <span class="code-comment">3</span>
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() {
+        <span class="code-keyword">int</span> nodeCount = <span class="code-number">0</span>;
+        <span class="code-keyword">for</span> (<span class="code-class">Node</span> curr = head; curr != <span class="code-keyword">null</span>; curr = curr.next)
+            nodeCount += <span class="code-number">1</span>;
+        <span class="code-keyword">return</span> nodeCount;
     }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() { <span class="code-keyword">return</span> size() == <span class="code-number">0</span>; }
 }</code></pre>
         </div>
     </div>
@@ -883,7 +818,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
         <p class="minor-heading"><strong>Floyd&rsquo;s cycle detection (tortoise and hare)</strong></p>
         <p>Inside a cycle of length λ, fast gains one position on slow each iteration modulo λ. Thus they must meet within at most λ iterations after both are in the cycle. If there is no cycle, fast reaches null. Compare references, not values.</p>
     </div>
-    <div class="gw-card ll-lab"><p class="gw-title">Cycle detection animation</p><div class="controls"><div class="control"><label for="cycleEntry">Tail points to</label><select id="cycleEntry"><option value="-1">null (no cycle)</option><option value="0">Node 10</option><option value="1">Node 20</option><option value="2" selected>Node 30</option><option value="3">Node 40</option><option value="4">Node 50</option><option value="5">Node 60 (self-loop)</option></select></div><button id="cycleReset" class="gw-btn" type="button">Reset</button></div><div class="stage"><svg id="cycleSvg" role="img" aria-label="Floyd cycle detection animation"></svg></div><div id="cycleText" class="steptext" aria-live="polite"></div><div class="meter"><span id="cycleMeter"></span></div><div class="controls"><button id="cyclePrev" class="gw-btn" type="button">Previous</button><button id="cycleNext" class="gw-btn" type="button">Next step</button><button id="cyclePlay" class="gw-btn primary" type="button">Play</button><span id="cycleCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot slow"></i>Slow</span><span><i class="dot fast"></i>Fast</span></div></div>
+    <div class="gw-card ll-lab"><p class="gw-title">Cycle detection animation</p><div class="controls"><div class="control"><label for="cycleEntry">Tail points to</label><select id="cycleEntry"><option value="-1">null (no cycle)</option><option value="0">Node 10</option><option value="1">Node 20</option><option value="2" selected>Node 30</option><option value="3">Node 40</option><option value="4">Node 50</option><option value="5">Node 60 (self-loop)</option></select></div><button id="cycleReset" class="gw-btn" type="button">Reset</button></div><div class="stage"><svg id="cycleSvg" role="img" aria-label="Floyd cycle detection animation"></svg></div><div id="cycleText" class="steptext" aria-live="polite"></div><div class="controls"><button id="cyclePrev" class="gw-btn" type="button">Previous</button><button id="cycleNext" class="gw-btn" type="button">Next step</button><button id="cyclePlay" class="gw-btn primary" type="button">Play</button><span id="cycleCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot slow"></i>Slow</span><span><i class="dot fast"></i>Fast</span></div></div>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">static</span> <span class="code-keyword">boolean</span> hasCycle(<span class="code-class">Node</span> head) {
