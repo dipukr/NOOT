@@ -1045,7 +1045,7 @@ br {
 .code-wrapper pre {
     margin: 0;
     color: #383a42;
-    font-family: Consolas, "Source Code Pro", "Courier New", monospace;
+    font-family: "Courier New", Consolas, "Source Code Pro", monospace;
     font-size: 17px;
     line-height: 1.65;
     word-spacing: normal;
@@ -1053,7 +1053,7 @@ br {
 }
 
 .code-wrapper code {
-    font-family: Consolas, "Source Code Pro", "Courier New", monospace;
+    font-family: "Courier New", Consolas, "Source Code Pro", monospace;
 }
 
 /* ChatGPT-style syntax colours */
