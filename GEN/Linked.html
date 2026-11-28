@@ -39,6 +39,7 @@
 .ll-qa details:last-child { border-bottom: 1px solid #e5e7eb; }
 .ll-qa summary { cursor: pointer; font-weight: 600; }
 .ll-qa details p { margin: 8px 0 0; }
+#build, #simPlay, #cyclePlay { background: #E3EEFE; border-color: #539AF8; color: #1D4ED8; }
 </style>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -106,20 +107,32 @@ const cycle=player('cycle',drawCycle);function buildCycle(){const entry=Number($
     var F = "system-ui, -apple-system, 'Segoe UI', Arial, sans-serif";
     var msgs = ["Initialize prev = null and current = head.", "Save next = 20. Reverse 10.next to null. Advance prev and current.", "Save next = 30. Reverse 20.next to 10. Advance prev and current.", "Save next = 40. Reverse 30.next to 20. Advance prev and current.", "Reverse 40.next to 30. Current becomes null.", "Set head = prev. Reversal is complete."];
     var t = function (x, y, s, o) { o = o || {}; return '<text x="' + x + '" y="' + y + '" text-anchor="' + (o.a || "middle") + '" font-family="' + F + '" font-size="' + (o.size || 13) + '" font-weight="' + (o.w || 600) + '" fill="' + (o.c || "#222222") + '">' + s + '</text>'; };
-    var line = function (d) { return '<path d="' + d + '" fill="none" stroke="#555555" stroke-width="1.8" marker-end="url(#ll-rev-a)"/>'; };
+    var line = function (d) { return '<path d="' + d + '" fill="none" stroke="#555555" stroke-width="1.7" stroke-linejoin="round"/>'; };
+    /* open arrowhead with its tip at (x, y), pointing r / l / u / d */
+    var tip = function (x, y, dir) {
+        var o = {r: [-7, -5, -7, 5], l: [7, -5, 7, 5], u: [-5, 7, 5, 7], d: [-5, -7, 5, -7]}[dir];
+        return line("M" + (x + o[0]) + " " + (y + o[1]) + "L" + x + " " + y + "L" + (x + o[2]) + " " + (y + o[3]));
+    };
+    var X = function (i) { return 60 + i * 140; }, NW = 82, CY = 112.5;
     var draw = function (step) {
-        var b = '<defs><marker id="ll-rev-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#555555"/></marker></defs>';
+        var b = "";
         [10, 20, 30, 40].forEach(function (n, i) {
-            var x = 68 + i * 148, done = i < step, cur = i === step;
-            b += '<rect x="' + x + '" y="85" width="82" height="55" rx="3" fill="' + (cur ? "#E3EEFE" : done ? "#EDEDED" : "#FFFFFF") + '" stroke="' + (cur ? "#539AF8" : "#222222") + '" stroke-width="1.4"/>';
-            b += t(x + 41, 119, n, {size: 22});
-            b += done ? line("M" + x + " 113H" + (i === 0 ? 38 : 156 + (i - 1) * 148)) : line("M" + (150 + i * 148) + " 113H" + (i === 3 ? 616 : 210 + i * 148));
+            var x = X(i), done = i < step, cur = i === step;
+            b += '<rect x="' + x + '" y="85" width="' + NW + '" height="55" rx="3" fill="' + (cur ? "#E3EEFE" : done ? "#EDEDED" : "#FFFFFF") + '" stroke="' + (cur ? "#539AF8" : "#222222") + '" stroke-width="1.4"/>';
+            b += t(x + NW / 2, 120, n, {size: 22});
+            if (done) {                                   /* reversed link: points to the previous node, or null */
+                var lx = i === 0 ? x - 26 : X(i - 1) + NW + 2;
+                b += line("M" + x + " " + CY + "H" + lx) + tip(lx, CY, "l");
+            } else {                                      /* original link: points to the next node, or null */
+                var rx = i === 3 ? x + NW + 26 : X(i + 1) - 2;
+                b += line("M" + (x + NW) + " " + CY + "H" + rx) + tip(rx, CY, "r");
+            }
         });
-        if (step > 0) b += t(18, 117, "null", {a: "start", size: 11, w: 400});
-        if (step < 4) b += t(622, 117, "∅", {a: "start", size: 11, w: 400});
+        if (step > 0) b += t(X(0) - 31, CY + 4.5, "null", {a: "end", c: "#555555"});
+        if (step < 4) b += t(X(3) + NW + 31, CY + 4.5, "null", {a: "start", c: "#555555"});
         if (step === 0) b += t(20, 34, "prev = null", {a: "start"});
-        else { var px = 109 + (Math.min(step, 4) - 1) * 148; b += t(px, 28, step === 5 ? "HEAD" : "prev") + line("M" + px + " 36V79"); }
-        if (step < 4) { var cx = 109 + step * 148; b += t(cx, 185, "current") + line("M" + cx + " 169V146"); }
+        else { var px = X(Math.min(step, 4) - 1) + NW / 2; b += t(px, 28, step === 5 ? "HEAD" : "prev") + line("M" + px + " 36V82") + tip(px, 82, "d"); }
+        if (step < 4) { var cx = X(step) + NW / 2; b += t(cx, 185, "current") + line("M" + cx + " 169V143") + tip(cx, 143, "u"); }
         else b += t(320, 185, "current = null", {w: 400});
         b += t(320, 215, step === 5 ? "40 → 30 → 20 → 10 → null" : "Grey nodes belong to the reversed portion; the blue node is current", {size: 12, w: 400, c: "#555555"});
         return '<svg viewBox="0 0 640 225" style="width:100%;max-width:760px;display:block;margin:8px auto" role="img">' + b + '</svg>';
@@ -245,34 +258,60 @@ second.next = third;
 
     <div class="subheading">Types of linked lists</div>
     <div class="intro">
-        <p class="minor-heading"><strong>Singly linked list (SLL)</strong></p>
+        <p class="minor-heading"><strong>Singly linked list</strong></p>
     </div>
     <div class="svg-diagram">
         <img src="../static/ll-type-singly.svg" alt="Singly linked list: each node has a next reference, and the last node points to null" style="width:100%;max-width:630px">
     </div>
     <div class="intro">
         <p>Each node contains a <code>next</code> reference. Traversal is possible only in the forward direction.</p>
-        <p class="minor-heading"><strong>Doubly linked list (DLL)</strong></p>
+        <p class="minor-heading"><strong>Doubly linked list</strong></p>
     </div>
     <div class="svg-diagram">
         <img src="../static/ll-type-doubly.svg" alt="Doubly linked list: each node has prev and next references" style="width:100%;max-width:630px">
     </div>
     <div class="intro">
         <p>Each node contains <code>prev</code> and <code>next</code> references, allowing traversal in both directions.</p>
-        <p class="minor-heading"><strong>Circular singly linked list (CSLL)</strong></p>
+        <p class="minor-heading"><strong>Circular singly linked list</strong></p>
     </div>
     <div class="svg-diagram">
         <img src="../static/ll-type-circular-singly.svg" alt="Circular singly linked list: the last node points back to the first node" style="width:100%;max-width:630px">
     </div>
     <div class="intro">
         <p>The last node points back to the first node instead of null.</p>
-        <p class="minor-heading"><strong>Circular doubly linked list (CDLL)</strong></p>
+        <p class="minor-heading"><strong>Circular doubly linked list</strong></p>
     </div>
     <div class="svg-diagram">
         <img src="../static/ll-type-circular-doubly.svg" alt="Circular doubly linked list: bidirectional links with the last node connected back to the first" style="width:100%;max-width:630px">
     </div>
     <div class="intro">
         <p>Combines bidirectional traversal with circular connectivity.</p>
+    </div>
+	<div class="intro">
+        <p class="minor-heading"><strong>Unrolled linked list</strong></p>
+        <p>Each node stores a small array of elements. Fewer nodes means fewer references and better cache locality: an insert shifts elements within one block and splits the block when it is full. Trade-off: insert and delete are more complex
+		<br> and blocks may be partly empty.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-unrolled.svg" alt="Unrolled linked list: each node holds an array of up to four elements; 10, 20, 30 in the first node and 40, 50 in the second" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Intrusive linked list</strong></p>
+        <p>The link fields live inside the stored object instead of a separate <code>Node</code>. This saves one allocation per element and lets an object unlink itself in O(1): common in operating-system kernels and game engines. Trade-off: the data type is coupled to the list, and an object can be in only as many lists as it has link fields.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-intrusive.svg" alt="Intrusive list: each Order object has its own next field that points to the next Order; the last one points to null" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Skip list</strong></p>
+        <p>Extra levels of forward links over a sorted list. A search starts on the top level and drops down when the next node is too large, giving expected O(log n) search, insert and delete; Java&rsquo;s <code>ConcurrentSkipListMap</code> is built this way.
+		<br>Trade-off: extra references per node, and the bound is expected, not guaranteed.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/ll-variant-skiplist.svg" alt="Skip list with three levels over 10, 20, 30, 40 and 50; a search for 40 goes head to 30 on the top level, drops down to level 0 and moves to 40" style="width:100%;max-width:686px">
+    </div>
+    <div class="intro">
+        <p>Skip list. A search for 40 visits the grey cells.</p>
     </div>
 
     <div class="subheading">Interactive animation — Linked list reversal</div>
@@ -315,102 +354,6 @@ second.next = third;
         </ul>
     </div>
 
-    <div class="subheading">Fundamentals and mental model</div>
-    <div class="intro">
-        <p>A linked list is a sequence of independently allocated nodes connected by references. Each node holds a value and at least one link. The list stores an entry reference, <code>head</code>; a <code>tail</code> reference and a size counter are optional optimizations.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-singly-linked-list.svg" alt="Singly linked list. The head points to the first node. The tail points to the last node; tail.next is null." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>The head points to the first node. The tail points to the last node; tail.next is null.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; {
-    <span class="code-class">T</span> data;
-    <span class="code-class">Node</span>&lt;<span class="code-class">T</span>&gt; next;
-    <span class="code-class">Node</span>(<span class="code-class">T</span> data) { <span class="code-keyword">this</span>.data = data; }
-}
-<span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; a = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-number">10</span>);
-<span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; b = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-number">20</span>);
-<span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; c = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-number">30</span>);
-a.next = b;
-b.next = c;
-<span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; head = a;</code></pre>
-        </div>
-    </div>
-    <div class="intro">
-        <p class="minor-heading"><strong>Physical vs logical order</strong></p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-array-contiguous-slots-and-independently.svg" alt="Array contiguous slots and independently allocated linked nodes. Illustrative addresses only. Java does not expose raw object addresses; garbage collection may relocate objects." style="width:100%;max-width:720px">
-    </div>
-    <div class="intro">
-        <p>Illustrative addresses only. Java does not expose raw object addresses; garbage collection may relocate objects.</p>
-        <p>Arrays of primitives store their values inline; arrays of object references store contiguous reference slots, not necessarily contiguous objects. Linked nodes add references and object overhead and commonly have weaker cache locality.</p>
-    </div>
-
-    <div class="subheading">The four major linked-list variants</div>
-    <div class="intro">
-        <p class="minor-heading"><strong>Singly linked list</strong></p>
-        <p>One next link per node. Forward traversal only; inexpensive head operations.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-singly-linked-list.svg" alt="Singly linked list: head points to the first node, tail to the last node, and the last node's next is null." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Singly linked list.</p>
-        <p class="minor-heading"><strong>Doubly linked list</strong></p>
-        <p>Both previous and next links. Bidirectional navigation and O(1) removal given the node itself.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list: each node has prev and next references; the first node's prev and the last node's next are null." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Doubly linked list.</p>
-        <p class="minor-heading"><strong>Circular Singly linked list</strong></p>
-        <p>The last node links back to the head. Useful for round-robin processing; traversal must stop after returning to the start.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-circular-singly-linked-list.svg" alt="Circular singly linked list: the last node's next points back to the head." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Circular singly linked list.</p>
-        <p class="minor-heading"><strong>Circular Doubly linked list</strong></p>
-        <p>Both directions form a ring. Often implemented with a sentinel node to simplify boundaries.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-circular-doubly-linked-list.svg" alt="Circular doubly linked list: tail.next points to head and head.prev points to tail." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Circular doubly linked list.</p>
-        <p class="minor-heading"><strong>Unrolled linked list</strong></p>
-        <p>Each node stores a small array of elements. Fewer nodes means fewer references and better cache locality; an insert shifts elements within one block and splits the block when it is full. Trade-off: insert and delete are more complex, and blocks may be partly empty.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-variant-unrolled.svg" alt="Unrolled linked list: each node holds an array of up to four elements; 10, 20, 30 in the first node and 40, 50 in the second" style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Unrolled linked list.</p>
-        <p class="minor-heading"><strong>Intrusive linked list</strong></p>
-        <p>The link fields live inside the stored object instead of a separate <code>Node</code>. This saves one allocation per element and lets an object unlink itself in O(1); common in operating-system kernels and game engines. Trade-off: the data type is coupled to the list, and an object can be in only as many lists as it has link fields.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-variant-intrusive.svg" alt="Intrusive list: each Order object has its own next field that points to the next Order; the last one points to null" style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Intrusive linked list.</p>
-        <p class="minor-heading"><strong>Skip list</strong></p>
-        <p>Extra levels of forward links over a sorted list. A search starts on the top level and drops down when the next node is too large, giving expected O(log n) search, insert and delete; Java&rsquo;s <code>ConcurrentSkipListMap</code> is built this way. Trade-off: extra references per node, and the bound is expected, not guaranteed.</p>
-    </div>
-    <div class="svg-diagram">
-        <img src="../static/ll-variant-skiplist.svg" alt="Skip list with three levels over 10, 20, 30, 40 and 50; a search for 40 goes head to 30 on the top level, drops down to level 0 and moves to 40" style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Skip list. A search for 40 visits the grey cells.</p>
-    </div>
-
     <div class="subheading">Interactive SVG lab: operations and pointer rewiring</div>
     <div class="intro">
         <p>Choose an operation and step through the actual link changes. The lab models a linear singly linked list with stable node identities. Its intermediate states intentionally show detached nodes or temporarily stale head/tail references.</p>
@@ -418,7 +361,8 @@ b.next = c;
     <div class="gw-card ll-lab"><p class="gw-title">Pointer playground</p><div class="controls"><div class="control"><label for="op">Operation</label><select id="op"><option value="front">Insert at head</option><option value="back">Insert at tail</option><option value="insert">Insert at index</option><option value="delete">Delete at index</option><option value="search">Search value</option><option value="reverse">Reverse list</option></select></div><div class="control"><label for="val">Value</label><input id="val" type="number" value="25" step="1"></div><div class="control"><label for="idx">Index (0-based)</label><input id="idx" type="number" value="2" min="0" step="1"></div><button id="build" class="gw-btn primary" type="button">Prepare steps</button><button id="resetList" class="gw-btn" type="button">Reset list</button></div><div class="stage"><svg id="simSvg" role="img" aria-label="Animated linked list operation"></svg></div><div class="steptext" id="simText" aria-live="polite"></div><div class="controls"><button id="simPrev" class="gw-btn" type="button">Previous</button><button id="simNext" class="gw-btn" type="button">Next step</button><button id="simPlay" class="gw-btn primary" type="button">Play</button><button id="simCommit" class="gw-btn" type="button">Apply final list</button><span id="simCount" class="svgmuted"></span></div><div class="legend"><span><i class="dot cur"></i>Current node</span><span><i class="dot new"></i>New node</span><span><i class="dot rem"></i>Removed node</span></div><p class="gw-small">Apply final list commits a completed operation and prepares the next one against that list. For readability, the playground limits lists to 8 nodes.</p></div>
     <div class="intro">
         <p class="minor-heading"><strong>Traversal and search</strong></p>
-        <p>Start at head; follow next until null. Searching by value returns the first matching node/index or a failure indicator. Both are O(n) time and O(1) auxiliary space.</p>
+        <p>Start at head: follow next until null. Searching by value returns the first matching node or index or a failure indicator.
+		<br>Both are O(n) time and O(1) auxiliary space.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
@@ -434,33 +378,42 @@ b.next = c;
     <div class="svg-diagram">
         <img src="../static/ll-singly-linked-list-2.svg" alt="Singly linked list. After inserting 5: new.next = oldHead; head = new." style="width:100%;max-width:686px">
     </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>new.next = head;
+head = new;</code></pre>
+        </div>
+    </div>
     <div class="intro">
-        <p>After inserting 5: new.next = oldHead; head = new.</p>
         <p class="minor-heading"><strong>Insert after a known node</strong></p>
-        <p>Save the successor by assigning <code>newNode.next = prev.next</code> first; then write <code>prev.next = newNode</code>. Reversing these assignments without saving the old link can create a self-loop and lose the suffix.</p>
+        <p>Save the successor by assigning <code>newNode.next = prev.next</code> first; then write <code>prev.next = newNode</code>.
+		<br>Reversing these assignments without saving the old link can create a self-loop and lose the suffix.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; newNode = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-number">25</span>);
+<pre><code><span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; newNode = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt;(<span class="code-number">25</span>);
 newNode.next = prev.next;
 prev.next = newNode;
-<span class="code-comment">If prev was tail, tail = newNode.</span></code></pre>
+</code></pre>
         </div>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Delete a node</strong></p>
-        <p>For a singly linked list, deletion normally requires its predecessor. Redirect the predecessor to the victim&rsquo;s successor. For head deletion, move head forward. If removing the final node, update tail. Clear detached links when appropriate to avoid unnecessary retention.</p>
+        <p>For a singly linked list, deletion normally requires its predecessor. Redirect the predecessor to the victim&rsquo;s successor.
+		<br>For head deletion, move head forward. When removing the final node, update tail.
+		<br>Clear detached links when appropriate to avoid unnecessary retention.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">Node</span>&lt;<span class="code-class">Integer</span>&gt; victim = prev.next;
 prev.next = victim.next;
-victim.next = <span class="code-keyword">null</span>;    <span class="code-comment">If victim was tail, tail = prev.</span></code></pre>
+victim.next = <span class="code-keyword">null</span>;</code></pre>
         </div>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Index-based access</strong></p>
-        <p>Unlike an array, you cannot calculate a node address from its index. To reach index k, follow k links starting at head. A doubly linked list can traverse from the closer end when its size is known.</p>
+        <p>Unlike an array, you cannot calculate a node address from its index. To reach index k, follow k links starting at head.
+		<br>A doubly linked list can traverse from the closer end when its size is known.</p>
     </div>
     <div class="callout callout-note"><p><strong>Complexity rule:</strong> the pointer rewrite is O(1); finding the position can be O(n). Appending is O(1) only if a tail reference is maintained.</p></div>
 
@@ -551,7 +504,7 @@ victim.next = <span class="code-keyword">null</span>;    <span class="code-comme
         </div>
     </div>
     <div class="intro">
-        <p>Invariants after each public method: size counts reachable nodes; empty means both endpoints are null; otherwise tail is reachable from head and tail.next is null. This implementation is not thread-safe and does not implement the full Java List interface.</p>
+        <p>Invariants after each public method: size counts reachable nodes; empty means both endpoints are null; otherwise tail<br> is reachable from head and tail.next is null. This implementation is not thread-safe.</p>
     </div>
 
     <div class="subheading">Doubly linked list implementation</div>
@@ -560,17 +513,6 @@ victim.next = <span class="code-keyword">null</span>;    <span class="code-comme
     </div>
     <div class="svg-diagram">
         <img src="../static/ll-doubly-linked-list.svg" alt="Doubly linked list: each node has prev and next references; the first node's prev and the last node's next are null." style="width:100%;max-width:686px">
-    </div>
-    <div class="intro">
-        <p>Doubly linked list.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code>n.prev = left;    <span class="code-comment">Insert n between left and right (both may be null at boundaries).</span>
-n.next = right;
-<span class="code-keyword">if</span> (left != <span class="code-keyword">null</span>) left.next = n; <span class="code-keyword">else</span> head = n;
-<span class="code-keyword">if</span> (right != <span class="code-keyword">null</span>) right.prev = n; <span class="code-keyword">else</span> tail = n;</code></pre>
-        </div>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
