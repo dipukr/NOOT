@@ -37,24 +37,34 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> for the text, plus <span class="math" data-tex="O(n)">O(n)</span> call stack when recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-helper">Node</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
     <span class="code-keyword">public</span> <span class="code-keyword">int</span> data;
     <span class="code-keyword">public</span> <span class="code-class">Node</span> next;
 
     <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-keyword">int</span> data) {
         <span class="code-keyword">this</span>.data = data;
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> draw(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> draw(<span class="code-class">Node</span> head) {
     <span class="code-keyword">var</span> text = <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>();
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> iter = head; iter != <span class="code-keyword">null</span>; iter = iter.next)
         text.append(iter.data).append(<span class="code-string">"-&gt;"</span>);
     text.append(<span class="code-string">"null"</span>);
     <span class="code-class">Console</span>.draw(<span class="code-string">"{text}"</span>);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> draw(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> draw(<span class="code-class">Node</span> head) {
     <span class="code-class">String</span> text = chain(head);
     <span class="code-class">Console</span>.draw(<span class="code-string">"{text}"</span>);
 }
@@ -63,7 +73,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-string">"null"</span>;
     <span class="code-keyword">return</span> head.data + <span class="code-string">"-&gt;"</span> + chain(head.next);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Build a list from values</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -74,7 +86,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>, space <span class="math" data-tex="O(n)">O(n)</span> for the nodes.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-keyword">int</span>... values) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-keyword">int</span>... values) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     <span class="code-class">Node</span> tail = sentinel;
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> value : values) {
@@ -82,15 +96,21 @@ document.addEventListener("DOMContentLoaded", function () {
         tail = tail.next;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-keyword">int</span>[] values, <span class="code-keyword">int</span> index) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-keyword">int</span>[] values, <span class="code-keyword">int</span> index) {
     <span class="code-keyword">if</span> (index == values.length)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(values[index]);
     node.next = build(values, index + <span class="code-number">1</span>);
     <span class="code-keyword">return</span> node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Print a list in reverse</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -100,7 +120,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>, space <span class="math" data-tex="O(n)">O(n)</span> in both versions.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawReverse(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawReverse(<span class="code-class">Node</span> head) {
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> iter = head; iter != <span class="code-keyword">null</span>; iter = iter.next)
         stack.push(iter);
@@ -108,9 +130,13 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">while</span> (!stack.isEmpty())
         text.add(<span class="code-class">String</span>.valueOf(stack.pop().data));
     <span class="code-class">Console</span>.draw(<span class="code-string">"{text}"</span>);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawReverse(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawReverse(<span class="code-class">Node</span> head) {
     <span class="code-class">String</span> text = reversed(head);
     <span class="code-class">Console</span>.draw(<span class="code-string">"{text}"</span>);
 }
@@ -121,7 +147,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">if</span> (head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-class">String</span>.valueOf(head.data);
     <span class="code-keyword">return</span> reversed(head.next) + <span class="code-string">" "</span> + head.data;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Size and emptiness</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -131,7 +159,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> head) {
     <span class="code-keyword">int</span> count = <span class="code-number">0</span>;
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> iter = head; iter != <span class="code-keyword">null</span>; iter = iter.next)
         count++;
@@ -140,13 +170,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty(<span class="code-class">Node</span> head) {
     <span class="code-keyword">return</span> head == <span class="code-keyword">null</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">return</span> <span class="code-number">1</span> + size(head.next);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Search for an element</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -156,20 +192,28 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> searchElement(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> searchElement(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> curr = head; curr != <span class="code-keyword">null</span>; curr = curr.next)
         <span class="code-keyword">if</span> (curr.data == key)
             <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> searchElement(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> searchElement(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">if</span> (head.data == key)
         <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     <span class="code-keyword">return</span> searchElement(head.next, key);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Get the node at an index</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -179,18 +223,26 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(index)">O(index)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(index)">O(index)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> nodeAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> nodeAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index) {
     <span class="code-class">Node</span> curr = head;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span> &amp;&amp; index-- &gt; <span class="code-number">0</span>)
         curr = curr.next;
     <span class="code-keyword">return</span> curr;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> nodeAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> nodeAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || index == <span class="code-number">0</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-keyword">return</span> nodeAt(head.next, index - <span class="code-number">1</span>);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Count occurrences of a value</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -199,19 +251,27 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> count(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> count(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">int</span> total = <span class="code-number">0</span>;
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> curr = head; curr != <span class="code-keyword">null</span>; curr = curr.next)
         <span class="code-keyword">if</span> (curr.data == key)
             total++;
     <span class="code-keyword">return</span> total;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> count(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> count(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">return</span> (head.data == key ? <span class="code-number">1</span> : <span class="code-number">0</span>) + count(head.next, key);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Insert at the head and at the tail</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -222,7 +282,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span> for the tail. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addFirst(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> data) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addFirst(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> data) {
     <span class="code-keyword">var</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
     node.next = head;
     <span class="code-keyword">return</span> node;
@@ -237,14 +299,20 @@ document.addEventListener("DOMContentLoaded", function () {
         curr = curr.next;
     curr.next = node;
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addLast(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> data) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addLast(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> data) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
     head.next = addLast(head.next, data);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Insert at a position</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -255,7 +323,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> insertAfter(<span class="code-class">Node</span> after, <span class="code-keyword">int</span> data) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> insertAfter(<span class="code-class">Node</span> after, <span class="code-keyword">int</span> data) {
     <span class="code-keyword">var</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(data);
     node.next = after.next;
     after.next = node;
@@ -269,16 +339,22 @@ document.addEventListener("DOMContentLoaded", function () {
         <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(<span class="code-string">"index "</span> + index);
     insertAfter(prev, data);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> insertAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index, <span class="code-keyword">int</span> data) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> insertAt(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> index, <span class="code-keyword">int</span> data) {
     <span class="code-keyword">if</span> (index == <span class="code-number">0</span>)
         <span class="code-keyword">return</span> addFirst(head, data);
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IndexOutOfBoundsException</span>(<span class="code-string">"index past the end"</span>);
     head.next = insertAt(head.next, index - <span class="code-number">1</span>, data);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Delete the head and the tail</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -288,7 +364,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span> for the tail. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteFirst(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteFirst(<span class="code-class">Node</span> head) {
     <span class="code-keyword">return</span> head == <span class="code-keyword">null</span> ? <span class="code-keyword">null</span> : head.next;
 }
 
@@ -300,14 +378,20 @@ document.addEventListener("DOMContentLoaded", function () {
         curr = curr.next;
     curr.next = <span class="code-keyword">null</span>;
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteTail(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteTail(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     head.next = deleteTail(head.next);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Delete the first node with a value</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -317,7 +401,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteByValue(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteByValue(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     sentinel.next = head;
     <span class="code-class">Node</span> curr = sentinel;
@@ -326,16 +412,22 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">if</span> (curr.next != <span class="code-keyword">null</span>)
         curr.next = curr.next.next;
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteByValue(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteByValue(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">if</span> (head.data == val)
         <span class="code-keyword">return</span> head.next;
     head.next = deleteByValue(head.next, val);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Remove all nodes with a value (LeetCode 203)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -345,7 +437,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeAll(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeAll(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     sentinel.next = head;
     <span class="code-class">Node</span> curr = sentinel;
@@ -356,14 +450,20 @@ document.addEventListener("DOMContentLoaded", function () {
             curr = curr.next;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeAll(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeAll(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> val) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     head.next = removeAll(head.next, val);
     <span class="code-keyword">return</span> head.data == val ? head.next : head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Delete a given node (LeetCode 237)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -374,7 +474,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteNode(<span class="code-class">Node</span> head, <span class="code-class">Node</span> node) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteNode(<span class="code-class">Node</span> head, <span class="code-class">Node</span> node) {
     <span class="code-keyword">if</span> (head == node)
         <span class="code-keyword">return</span> head.next;
     <span class="code-class">Node</span> curr = head;
@@ -389,16 +491,22 @@ document.addEventListener("DOMContentLoaded", function () {
 <span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteNodeInPlace(<span class="code-class">Node</span> node) {
     node.data = node.next.data;
     node.next = node.next.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteNode(<span class="code-class">Node</span> head, <span class="code-class">Node</span> node) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> deleteNode(<span class="code-class">Node</span> head, <span class="code-class">Node</span> node) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">if</span> (head == node)
         <span class="code-keyword">return</span> head.next;
     head.next = deleteNode(head.next, node);
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Clone a list</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -408,7 +516,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>, space <span class="math" data-tex="O(n)">O(n)</span> for the copy (plus <span class="math" data-tex="O(n)">O(n)</span> call stack when recursive).</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> cloneList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> cloneList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     <span class="code-class">Node</span> tail = sentinel;
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> iter = head; iter != <span class="code-keyword">null</span>; iter = iter.next) {
@@ -416,15 +526,21 @@ document.addEventListener("DOMContentLoaded", function () {
         tail = tail.next;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> cloneList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> cloneList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> copy = <span class="code-keyword">new</span> <span class="code-class">Node</span>(head.data);
     copy.next = cloneList(head.next);
     <span class="code-keyword">return</span> copy;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Middle of the list (LeetCode 876)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -434,20 +550,28 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
         slow = slow.next;
         fast = fast.next.next;
     }
     <span class="code-keyword">return</span> slow;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> slow, <span class="code-class">Node</span> fast) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> middle(<span class="code-class">Node</span> slow, <span class="code-class">Node</span> fast) {
     <span class="code-keyword">if</span> (fast == <span class="code-keyword">null</span> || fast.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> slow;
     <span class="code-keyword">return</span> middle(slow.next, fast.next.next);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Merge two sorted lists (LeetCode 21)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -458,7 +582,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n + m)">O(n + m)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n + m)">O(n + m)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeSortedLists(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeSortedLists(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     <span class="code-class">Node</span> tail = sentinel;
     <span class="code-keyword">while</span> (first != <span class="code-keyword">null</span> &amp;&amp; second != <span class="code-keyword">null</span>) {
@@ -473,9 +599,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     tail.next = first != <span class="code-keyword">null</span> ? first : second;
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeSortedLists(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeSortedLists(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
     <span class="code-keyword">if</span> (first == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> second;
     <span class="code-keyword">if</span> (second == <span class="code-keyword">null</span>) <span class="code-keyword">return</span> first;
     <span class="code-keyword">if</span> (first.data &lt;= second.data) {
@@ -484,7 +614,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     second.next = mergeSortedLists(first, second.next);
     <span class="code-keyword">return</span> second;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Remove duplicates from a sorted list (LeetCode 83)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -494,7 +626,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> dedupSorted(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> dedupSorted(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> curr = head;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span> &amp;&amp; curr.next != <span class="code-keyword">null</span>) {
         <span class="code-keyword">if</span> (curr.data == curr.next.data)
@@ -503,14 +637,20 @@ document.addEventListener("DOMContentLoaded", function () {
             curr = curr.next;
     }
     <span class="code-keyword">return</span> head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> dedupSorted(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> dedupSorted(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> head;
     head.next = dedupSorted(head.next);
     <span class="code-keyword">return</span> head.data == head.next.data ? head.next : head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Reverse a list (LeetCode 206)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -523,7 +663,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseList(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> prev = <span class="code-keyword">null</span>, curr = head;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span>) {
         <span class="code-class">Node</span> next = curr.next;
@@ -532,9 +674,13 @@ document.addEventListener("DOMContentLoaded", function () {
         curr = next;
     }
     <span class="code-keyword">return</span> prev;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> newHead = reverseList(head.next);
@@ -550,7 +696,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-class">Node</span> next = curr.next;
     curr.next = prev;
     <span class="code-keyword">return</span> reverseAcc(next, curr);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Palindrome list (LeetCode 234)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -561,7 +709,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isPalindrome(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isPalindrome(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> second = reverseList(middle(head));
     <span class="code-keyword">boolean</span> same = <span class="code-keyword">true</span>;
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> p = head, q = second; q != <span class="code-keyword">null</span>; p = p.next, q = q.next) {
@@ -572,9 +722,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     reverseList(second);
     <span class="code-keyword">return</span> same;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mirror;
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mirror;
 
 <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isPalindrome(<span class="code-class">Node</span> head) {
     mirror = head;
@@ -589,7 +743,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">boolean</span> same = mirror.data == node.data;
     mirror = mirror.next;
     <span class="code-keyword">return</span> same;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Detect a cycle (LeetCode 141)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -601,15 +757,21 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-helper">Helper</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> makeCycle(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> pos) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> makeCycle(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> pos) {
     <span class="code-class">Node</span> target = nodeAt(head, pos);
     <span class="code-class">Node</span> tail = head;
     <span class="code-keyword">while</span> (tail.next != <span class="code-keyword">null</span>)
         tail = tail.next;
     tail.next = target;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectCycle(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectCycle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> slow = head, fast = head;
     <span class="code-keyword">while</span> (fast != <span class="code-keyword">null</span> &amp;&amp; fast.next != <span class="code-keyword">null</span>) {
         slow = slow.next;
@@ -622,9 +784,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasCycle(<span class="code-class">Node</span> head) {
     <span class="code-keyword">return</span> detectCycle(head) != <span class="code-keyword">null</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectCycle(<span class="code-class">Node</span> slow, <span class="code-class">Node</span> fast) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectCycle(<span class="code-class">Node</span> slow, <span class="code-class">Node</span> fast) {
     <span class="code-keyword">if</span> (fast == <span class="code-keyword">null</span> || fast.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     slow = slow.next;
@@ -634,7 +800,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasCycle(<span class="code-class">Node</span> head) {
     <span class="code-keyword">return</span> detectCycle(head, head) != <span class="code-keyword">null</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Circular list check</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -645,16 +813,22 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> circular(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> circular(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-class">Node</span> curr = head.next;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span> &amp;&amp; curr != head)
         curr = curr.next;
     <span class="code-keyword">return</span> curr == head;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> circular(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> circular(<span class="code-class">Node</span> head) {
     <span class="code-keyword">return</span> head != <span class="code-keyword">null</span> &amp;&amp; reaches(head.next, head);
 }
 
@@ -662,7 +836,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">if</span> (node == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">return</span> node == head || reaches(node.next, head);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Intersection of two lists (LeetCode 160)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -674,14 +850,20 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n + m)">O(n + m)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n + m)">O(n + m)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-helper">Helper</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> intersect(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second, <span class="code-keyword">int</span> pos) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> intersect(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second, <span class="code-keyword">int</span> pos) {
     <span class="code-class">Node</span> tail = second;
     <span class="code-keyword">while</span> (tail.next != <span class="code-keyword">null</span>)
         tail = tail.next;
     tail.next = nodeAt(first, pos);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> intersectionPoint(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> intersectionPoint(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
     <span class="code-keyword">int</span> diff = size(first) - size(second);
     <span class="code-keyword">for</span> (; diff &gt; <span class="code-number">0</span>; diff--)
         first = first.next;
@@ -692,9 +874,13 @@ document.addEventListener("DOMContentLoaded", function () {
         second = second.next;
     }
     <span class="code-keyword">return</span> first;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> intersectionPoint(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> intersectionPoint(<span class="code-class">Node</span> first, <span class="code-class">Node</span> second) {
     <span class="code-keyword">int</span> diff = size(first) - size(second);
     <span class="code-keyword">if</span> (diff &gt; <span class="code-number">0</span>)
         <span class="code-keyword">return</span> sameNode(nodeAt(first, diff), second);
@@ -705,7 +891,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">if</span> (a == b)
         <span class="code-keyword">return</span> a;
     <span class="code-keyword">return</span> sameNode(a.next, b.next);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>K-th node from the end</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -717,7 +905,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> kthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> kthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-class">Node</span> lead = head;
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; k; i++) {
         <span class="code-keyword">if</span> (lead == <span class="code-keyword">null</span>)
@@ -730,9 +920,13 @@ document.addEventListener("DOMContentLoaded", function () {
         trail = trail.next;
     }
     <span class="code-keyword">return</span> trail;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> kthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> kthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">return</span> kthFromEnd(head, k, <span class="code-keyword">new</span> <span class="code-keyword">int</span>[<span class="code-number">1</span>]);
 }
 
@@ -744,7 +938,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <span class="code-keyword">return</span> found;
     seen[<span class="code-number">0</span>]++;
     <span class="code-keyword">return</span> seen[<span class="code-number">0</span>] == k ? node : <span class="code-keyword">null</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Remove the k-th node from the end (LeetCode 19)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -755,7 +951,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeKthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeKthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     sentinel.next = head;
     <span class="code-class">Node</span> lead = sentinel, trail = sentinel;
@@ -770,9 +968,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     trail.next = trail.next.next;
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeKthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> removeKthFromEnd(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">return</span> removeKthFromEnd(head, k, <span class="code-keyword">new</span> <span class="code-keyword">int</span>[<span class="code-number">1</span>]);
 }
 
@@ -782,7 +984,9 @@ document.addEventListener("DOMContentLoaded", function () {
     node.next = removeKthFromEnd(node.next, k, seen);
     seen[<span class="code-number">0</span>]++;
     <span class="code-keyword">return</span> seen[<span class="code-number">0</span>] == k ? node.next : node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Reverse the first K nodes</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -794,7 +998,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(k)">O(k)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(k)">O(k)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseK(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseK(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || k &lt;= <span class="code-number">1</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> prev = <span class="code-keyword">null</span>, curr = head;
@@ -806,9 +1012,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     head.next = curr;
     <span class="code-keyword">return</span> prev;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseK(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseK(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span> || k &lt;= <span class="code-number">1</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> newHead = reverseK(head.next, k - <span class="code-number">1</span>);
@@ -816,7 +1026,9 @@ document.addEventListener("DOMContentLoaded", function () {
     head.next = blockTail.next;
     blockTail.next = head;
     <span class="code-keyword">return</span> newHead;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Start of the cycle (LeetCode 142)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -830,7 +1042,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectFirstCycleNode(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectFirstCycleNode(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> meet = detectCycle(head);
     <span class="code-keyword">if</span> (meet == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
@@ -840,12 +1054,18 @@ document.addEventListener("DOMContentLoaded", function () {
         meet = meet.next;
     }
     <span class="code-keyword">return</span> start;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectFirstCycleNode(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> detectFirstCycleNode(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> meet = detectCycle(head, head);
     <span class="code-keyword">return</span> meet == <span class="code-keyword">null</span> ? <span class="code-keyword">null</span> : sameNode(head, meet);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Remove a cycle</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -856,7 +1076,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> removeCycle(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> removeCycle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> start = detectFirstCycleNode(head);
     <span class="code-keyword">if</span> (start == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span>;
@@ -864,9 +1086,13 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">while</span> (last.next != start)
         last = last.next;
     last.next = <span class="code-keyword">null</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> removeCycle(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> removeCycle(<span class="code-class">Node</span> head) {
     <span class="code-class">Node</span> start = detectFirstCycleNode(head);
     <span class="code-keyword">if</span> (start != <span class="code-keyword">null</span>)
         lastInCycle(start, start).next = <span class="code-keyword">null</span>;
@@ -874,7 +1100,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <span class="code-keyword">public</span> <span class="code-class">Node</span> lastInCycle(<span class="code-class">Node</span> node, <span class="code-class">Node</span> start) {
     <span class="code-keyword">return</span> node.next == start ? node : lastInCycle(node.next, start);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Swap nodes in pairs (LeetCode 24)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -884,7 +1112,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> swapPairs(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> swapPairs(<span class="code-class">Node</span> head) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     sentinel.next = head;
     <span class="code-class">Node</span> prev = sentinel;
@@ -897,16 +1127,22 @@ document.addEventListener("DOMContentLoaded", function () {
         prev = first;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> swapPairs(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> swapPairs(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> second = head.next;
     head.next = swapPairs(second.next);
     second.next = head;
     <span class="code-keyword">return</span> second;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Add two numbers (LeetCode 2)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -917,7 +1153,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(\max(n, m))">O(max(n, m))</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative (besides the result), <span class="math" data-tex="O(\max(n, m))">O(max(n, m))</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addNumbers(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addNumbers(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     <span class="code-class">Node</span> tail = sentinel;
     <span class="code-keyword">int</span> carry = <span class="code-number">0</span>;
@@ -936,16 +1174,22 @@ document.addEventListener("DOMContentLoaded", function () {
         carry = sum / <span class="code-number">10</span>;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addNumbers(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b, <span class="code-keyword">int</span> carry) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> addNumbers(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b, <span class="code-keyword">int</span> carry) {
     <span class="code-keyword">if</span> (a == <span class="code-keyword">null</span> &amp;&amp; b == <span class="code-keyword">null</span> &amp;&amp; carry == <span class="code-number">0</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">int</span> sum = carry + (a != <span class="code-keyword">null</span> ? a.data : <span class="code-number">0</span>) + (b != <span class="code-keyword">null</span> ? b.data : <span class="code-number">0</span>);
     <span class="code-keyword">var</span> digit = <span class="code-keyword">new</span> <span class="code-class">Node</span>(sum % <span class="code-number">10</span>);
     digit.next = addNumbers(a != <span class="code-keyword">null</span> ? a.next : <span class="code-keyword">null</span>, b != <span class="code-keyword">null</span> ? b.next : <span class="code-keyword">null</span>, sum / <span class="code-number">10</span>);
     <span class="code-keyword">return</span> digit;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Reorder list (LeetCode 143)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -959,7 +1203,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n)">O(n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> reorderList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> reorderList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span>;
     <span class="code-class">Node</span> slow = head, fast = head;
@@ -978,9 +1224,13 @@ document.addEventListener("DOMContentLoaded", function () {
         first = firstNext;
         second = secondNext;
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> front;
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> front;
 <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> done;
 
 <span class="code-keyword">public</span> <span class="code-keyword">void</span> reorderList(<span class="code-class">Node</span> head) {
@@ -1004,7 +1254,9 @@ document.addEventListener("DOMContentLoaded", function () {
     front.next = tail;
     tail.next = next;
     front = next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Sort a list (LeetCode 148)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1016,7 +1268,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n\log n)">O(n log n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(\log n)">O(log n)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> sortList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> sortList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">int</span> n = size(head);
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
     sentinel.next = head;
@@ -1043,9 +1297,13 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-class">Node</span> rest = head.next;
     head.next = <span class="code-keyword">null</span>;
     <span class="code-keyword">return</span> rest;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> sortList(<span class="code-class">Node</span> head) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> sortList(<span class="code-class">Node</span> head) {
     <span class="code-keyword">if</span> (head == <span class="code-keyword">null</span> || head.next == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> slow = head, fast = head.next;
@@ -1056,7 +1314,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-class">Node</span> second = slow.next;
     slow.next = <span class="code-keyword">null</span>;
     <span class="code-keyword">return</span> mergeSortedLists(sortList(head), sortList(second));
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Reverse nodes in k-groups (LeetCode 25)</span><span class="pill-tag pill-hard">Hard</span></div>
     <div class="intro">
@@ -1068,7 +1328,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(n/k)">O(n/k)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseGroups(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseGroups(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">if</span> (k &lt;= <span class="code-number">1</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-keyword">var</span> sentinel = <span class="code-keyword">new</span> <span class="code-class">Node</span>(<span class="code-number">0</span>);
@@ -1093,9 +1355,13 @@ document.addEventListener("DOMContentLoaded", function () {
         groupPrev = groupTail;
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseGroups(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> reverseGroups(<span class="code-class">Node</span> head, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">if</span> (k &lt;= <span class="code-number">1</span>)
         <span class="code-keyword">return</span> head;
     <span class="code-class">Node</span> rest = head;
@@ -1107,7 +1373,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-class">Node</span> newHead = reverseK(head, k);
     head.next = reverseGroups(rest, k);
     <span class="code-keyword">return</span> newHead;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Merge k sorted lists (LeetCode 23)</span><span class="pill-tag pill-hard">Hard</span></div>
     <div class="intro">
@@ -1119,7 +1387,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(N\log k)">O(N log k)</span>. Extra space <span class="math" data-tex="O(k)">O(k)</span> for the heap or <span class="math" data-tex="O(\log k)">O(log k)</span> for the recursion.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeKLists(<span class="code-class">Node</span>[] lists) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeKLists(<span class="code-class">Node</span>[] lists) {
     <span class="code-keyword">var</span> heap = <span class="code-keyword">new</span> <span class="code-class">PriorityQueue</span>&lt;<span class="code-class">Node</span>&gt;((a, b) -&gt; <span class="code-class">Integer</span>.compare(a.data, b.data));
     <span class="code-keyword">for</span> (<span class="code-class">Node</span> list : lists)
         <span class="code-keyword">if</span> (list != <span class="code-keyword">null</span>)
@@ -1134,9 +1404,13 @@ document.addEventListener("DOMContentLoaded", function () {
             heap.add(smallest.next);
     }
     <span class="code-keyword">return</span> sentinel.next;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeKLists(<span class="code-class">Node</span>[] lists, <span class="code-keyword">int</span> lo, <span class="code-keyword">int</span> hi) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> mergeKLists(<span class="code-class">Node</span>[] lists, <span class="code-keyword">int</span> lo, <span class="code-keyword">int</span> hi) {
     <span class="code-keyword">if</span> (lo &gt; hi)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">if</span> (lo == hi)
@@ -1145,7 +1419,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-class">Node</span> left = mergeKLists(lists, lo, mid);
     <span class="code-class">Node</span> right = mergeKLists(lists, mid + <span class="code-number">1</span>, hi);
     <span class="code-keyword">return</span> mergeSortedLists(left, right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 </div>
 </body>
 </html>

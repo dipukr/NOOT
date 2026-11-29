@@ -39,7 +39,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>, space <span class="math" data-tex="O(n)">O(n)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-helper">Node</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
     <span class="code-keyword">public</span> <span class="code-keyword">int</span> data;
     <span class="code-keyword">public</span> <span class="code-class">Node</span> left;
     <span class="code-keyword">public</span> <span class="code-class">Node</span> right;
@@ -47,9 +49,13 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">public</span> <span class="code-class">Node</span>(<span class="code-keyword">int</span> data) {
         <span class="code-keyword">this</span>.data = data;
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-class">Integer</span>... values) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-class">Integer</span>... values) {
     <span class="code-keyword">if</span> (values.length == <span class="code-number">0</span> || values[<span class="code-number">0</span>] == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> nodes = <span class="code-keyword">new</span> <span class="code-class">Node</span>[values.length];
@@ -65,30 +71,42 @@ document.addEventListener("DOMContentLoaded", function () {
             nodes[i].right = nodes[<span class="code-number">2</span> * i + <span class="code-number">2</span>];
     }
     <span class="code-keyword">return</span> nodes[<span class="code-number">0</span>];
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-class">Integer</span>[] values, <span class="code-keyword">int</span> index) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> build(<span class="code-class">Integer</span>[] values, <span class="code-keyword">int</span> index) {
     <span class="code-keyword">if</span> (index &gt;= values.length || values[index] == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> node = <span class="code-keyword">new</span> <span class="code-class">Node</span>(values[index]);
     node.left = build(values, <span class="code-number">2</span> * index + <span class="code-number">1</span>);
     node.right = build(values, <span class="code-number">2</span> * index + <span class="code-number">2</span>);
     <span class="code-keyword">return</span> node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Print a tree level by level</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
         <p><strong>Input:</strong> the sample tree</p>
         <p><strong>Output:</strong></p>
-        <div class="code-block"><pre><code>Level 1: 40
+        <div class="section code-section">
+            <div class="code-wrapper">
+<pre><code>Level 1: 40
 Level 2: 20 70
-Level 3: 10 30 60 90</code></pre></div>
+Level 3: 10 30 60 90</code></pre>
+            </div>
+        </div>
         <p><strong>Iterative:</strong> breadth-first search with a queue. At the start of each round, the queue holds exactly one level, so <code>queue.size()</code> says how many nodes to take.</p>
         <p><strong>Recursive:</strong> for each level number, walk the tree and collect the nodes exactly that many steps down. This is simple, but it revisits the upper levels once per level.</p>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span> iterative, <span class="math" data-tex="O(n \cdot h)">O(n·h)</span> recursive. Space <span class="math" data-tex="O(w)">O(w)</span> (widest level) iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawLevels(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawLevels(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -107,9 +125,13 @@ Level 3: 10 30 60 90</code></pre></div>
         <span class="code-class">Console</span>.draw(<span class="code-string">"Level {level}: {line}"</span>);
         level++;
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawLevels(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> drawLevels(<span class="code-class">Node</span> root) {
     <span class="code-keyword">int</span> height = height(root);
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> level = <span class="code-number">1</span>; level &lt;= height; level++) {
         <span class="code-keyword">var</span> line = <span class="code-keyword">new</span> <span class="code-class">StringJoiner</span>(<span class="code-string">" "</span>);
@@ -127,7 +149,9 @@ Level 3: 10 30 60 90</code></pre></div>
     }
     collectLevel(node.left, level - <span class="code-number">1</span>, line);
     collectLevel(node.right, level - <span class="code-number">1</span>, line);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Preorder traversal (LeetCode 144)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -138,7 +162,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span>, where <span class="math" data-tex="h">h</span> is the tree height.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; preorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; preorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> result;
@@ -153,9 +179,13 @@ Level 3: 10 30 60 90</code></pre></div>
             stack.push(node.left);
     }
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; preorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; preorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     preorder(root, result);
     <span class="code-keyword">return</span> result;
@@ -167,7 +197,9 @@ Level 3: 10 30 60 90</code></pre></div>
     result.add(node.data);
     preorder(node.left, result);
     preorder(node.right, result);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Inorder traversal (LeetCode 94)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -178,7 +210,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; inorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; inorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root;
@@ -192,9 +226,13 @@ Level 3: 10 30 60 90</code></pre></div>
         curr = curr.right;
     }
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; inorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; inorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     inorder(root, result);
     <span class="code-keyword">return</span> result;
@@ -206,7 +244,9 @@ Level 3: 10 30 60 90</code></pre></div>
     inorder(node.left, result);
     result.add(node.data);
     inorder(node.right, result);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Postorder traversal (LeetCode 145)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -218,7 +258,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span> for one stack, <span class="math" data-tex="O(n)">O(n)</span> for two.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; postorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; postorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root, prev = <span class="code-keyword">null</span>;
@@ -254,9 +296,13 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">while</span> (!output.isEmpty())
         result.add(output.pop().data);
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; postorder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; postorder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     postorder(root, result);
     <span class="code-keyword">return</span> result;
@@ -268,7 +314,9 @@ Level 3: 10 30 60 90</code></pre></div>
     postorder(node.left, result);
     postorder(node.right, result);
     result.add(node.data);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Level order traversal (LeetCode 102)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -279,7 +327,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive (plus the output).</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; levelOrder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; levelOrder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt;();
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> result;
@@ -298,9 +348,13 @@ Level 3: 10 30 60 90</code></pre></div>
         result.add(level);
     }
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; levelOrder(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; levelOrder(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt;();
     levelOrder(root, <span class="code-number">0</span>, result);
     <span class="code-keyword">return</span> result;
@@ -314,7 +368,9 @@ Level 3: 10 30 60 90</code></pre></div>
     result.get(depth).add(node.data);
     levelOrder(node.left, depth + <span class="code-number">1</span>, result);
     levelOrder(node.right, depth + <span class="code-number">1</span>, result);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Size of a tree</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -324,7 +380,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -339,13 +397,19 @@ Level 3: 10 30 60 90</code></pre></div>
             queue.offer(node.right);
     }
     <span class="code-keyword">return</span> count;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">return</span> size(root.left) + size(root.right) + <span class="code-number">1</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Height of a tree (LeetCode 104)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -356,7 +420,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> height(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> height(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -373,13 +439,19 @@ Level 3: 10 30 60 90</code></pre></div>
         levels++;
     }
     <span class="code-keyword">return</span> levels;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> height(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> height(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">return</span> <span class="code-class">Math</span>.max(height(root.left), height(root.right)) + <span class="code-number">1</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Sum of all nodes</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -388,7 +460,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">int</span> sum = <span class="code-number">0</span>;
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> sum;
@@ -403,13 +477,19 @@ Level 3: 10 30 60 90</code></pre></div>
             stack.push(node.right);
     }
     <span class="code-keyword">return</span> sum;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">return</span> root.data + treeSum(root.left) + treeSum(root.right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Maximum value</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -419,7 +499,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeMax(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeMax(<span class="code-class">Node</span> root) {
     <span class="code-keyword">int</span> max = <span class="code-class">Integer</span>.<span class="code-class">MIN_VALUE</span>;
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> max;
@@ -434,14 +516,20 @@ Level 3: 10 30 60 90</code></pre></div>
             stack.push(node.right);
     }
     <span class="code-keyword">return</span> max;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeMax(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> treeMax(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-class">Integer</span>.<span class="code-class">MIN_VALUE</span>;
     <span class="code-keyword">int</span> childMax = <span class="code-class">Math</span>.max(treeMax(root.left), treeMax(root.right));
     <span class="code-keyword">return</span> <span class="code-class">Math</span>.max(root.data, childMax);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Search for a value</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -451,7 +539,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span> worst case. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -466,15 +556,21 @@ Level 3: 10 30 60 90</code></pre></div>
             queue.offer(node.right);
     }
     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">if</span> (root.data == key)
         <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     <span class="code-keyword">return</span> contains(root.left, key) || contains(root.right, key);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Count leaf nodes</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -484,7 +580,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> countLeaves(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> countLeaves(<span class="code-class">Node</span> root) {
     <span class="code-keyword">int</span> leaves = <span class="code-number">0</span>;
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> leaves;
@@ -500,15 +598,21 @@ Level 3: 10 30 60 90</code></pre></div>
             stack.push(node.right);
     }
     <span class="code-keyword">return</span> leaves;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> countLeaves(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> countLeaves(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">0</span>;
     <span class="code-keyword">if</span> (root.left == <span class="code-keyword">null</span> &amp;&amp; root.right == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-number">1</span>;
     <span class="code-keyword">return</span> countLeaves(root.left) + countLeaves(root.right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Invert a tree (LeetCode 226)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -519,7 +623,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> invert(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> invert(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -535,16 +641,22 @@ Level 3: 10 30 60 90</code></pre></div>
             queue.offer(node.right);
     }
     <span class="code-keyword">return</span> root;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> invert(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> invert(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-class">Node</span> saved = invert(root.left);
     root.left = invert(root.right);
     root.right = saved;
     <span class="code-keyword">return</span> root;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Same tree (LeetCode 100)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -555,7 +667,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> sameTree(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> sameTree(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>[]&gt;();
     queue.offer(<span class="code-keyword">new</span> <span class="code-class">Node</span>[] {a, b});
     <span class="code-keyword">while</span> (!queue.isEmpty()) {
@@ -569,13 +683,19 @@ Level 3: 10 30 60 90</code></pre></div>
         queue.offer(<span class="code-keyword">new</span> <span class="code-class">Node</span>[] {x.right, y.right});
     }
     <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> sameTree(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> sameTree(<span class="code-class">Node</span> a, <span class="code-class">Node</span> b) {
     <span class="code-keyword">if</span> (a == <span class="code-keyword">null</span> || b == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> a == b;
     <span class="code-keyword">return</span> a.data == b.data &amp;&amp; sameTree(a.left, b.left) &amp;&amp; sameTree(a.right, b.right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Symmetric tree (LeetCode 101)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -585,7 +705,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> symmetric(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> symmetric(<span class="code-class">Node</span> root) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>[]&gt;();
@@ -601,9 +723,13 @@ Level 3: 10 30 60 90</code></pre></div>
         queue.offer(<span class="code-keyword">new</span> <span class="code-class">Node</span>[] {x.right, y.left});
     }
     <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> symmetric(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> symmetric(<span class="code-class">Node</span> root) {
     <span class="code-keyword">return</span> root == <span class="code-keyword">null</span> || mirror(root.left, root.right);
 }
 
@@ -611,7 +737,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (a == <span class="code-keyword">null</span> || b == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> a == b;
     <span class="code-keyword">return</span> a.data == b.data &amp;&amp; mirror(a.left, b.right) &amp;&amp; mirror(a.right, b.left);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Left and right view (LeetCode 199)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -623,7 +751,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; leftView(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; leftView(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> view = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> view;
@@ -663,9 +793,13 @@ Level 3: 10 30 60 90</code></pre></div>
         }
     }
     <span class="code-keyword">return</span> view;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; leftView(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; leftView(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> view = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     leftView(root, <span class="code-number">0</span>, view);
     <span class="code-keyword">return</span> view;
@@ -693,7 +827,9 @@ Level 3: 10 30 60 90</code></pre></div>
         view.add(node.data);
     rightView(node.right, depth + <span class="code-number">1</span>, view);
     rightView(node.left, depth + <span class="code-number">1</span>, view);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Sum of each level</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -704,7 +840,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; levelSums(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; levelSums(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> sums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> sums;
@@ -723,9 +861,13 @@ Level 3: 10 30 60 90</code></pre></div>
         sums.add(sum);
     }
     <span class="code-keyword">return</span> sums;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; levelSums(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; levelSums(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> sums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     levelSums(root, <span class="code-number">0</span>, sums);
     <span class="code-keyword">return</span> sums;
@@ -739,7 +881,9 @@ Level 3: 10 30 60 90</code></pre></div>
     sums.set(depth, sums.get(depth) + node.data);
     levelSums(node.left, depth + <span class="code-number">1</span>, sums);
     levelSums(node.right, depth + <span class="code-number">1</span>, sums);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Sum of left leaves (LeetCode 404)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -750,7 +894,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> leftLeavesSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> leftLeavesSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">int</span> sum = <span class="code-number">0</span>;
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> sum;
@@ -767,9 +913,13 @@ Level 3: 10 30 60 90</code></pre></div>
             stack.push(node.right);
     }
     <span class="code-keyword">return</span> sum;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> leftLeavesSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> leftLeavesSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">return</span> leftLeavesSum(root, <span class="code-keyword">false</span>);
 }
 
@@ -779,7 +929,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (isLeft &amp;&amp; node.left == <span class="code-keyword">null</span> &amp;&amp; node.right == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> node.data;
     <span class="code-keyword">return</span> leftLeavesSum(node.left, <span class="code-keyword">true</span>) + leftLeavesSum(node.right, <span class="code-keyword">false</span>);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Root-to-leaf path sum (LeetCode 112)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -791,7 +943,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasPathSum(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> target) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasPathSum(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> target) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">var</span> nodes = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
@@ -813,16 +967,22 @@ Level 3: 10 30 60 90</code></pre></div>
         }
     }
     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasPathSum(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> target) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> hasPathSum(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> target) {
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">if</span> (root.left == <span class="code-keyword">null</span> &amp;&amp; root.right == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> root.data == target;
     <span class="code-keyword">int</span> rest = target - root.data;
     <span class="code-keyword">return</span> hasPathSum(root.left, rest) || hasPathSum(root.right, rest);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Diameter of a tree (LeetCode 543)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -834,7 +994,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> iterative (map), <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> diameter(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> diameter(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> height = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Node</span>, <span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root, prev = <span class="code-keyword">null</span>;
@@ -855,9 +1017,13 @@ Level 3: 10 30 60 90</code></pre></div>
         }
     }
     <span class="code-keyword">return</span> best;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> diameter(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> diameter(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> best = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[<span class="code-number">1</span>];
     depth(root, best);
     <span class="code-keyword">return</span> best[<span class="code-number">0</span>];
@@ -870,7 +1036,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">int</span> right = depth(node.right, best);
     best[<span class="code-number">0</span>] = <span class="code-class">Math</span>.max(best[<span class="code-number">0</span>], left + right);
     <span class="code-keyword">return</span> <span class="code-number">1</span> + <span class="code-class">Math</span>.max(left, right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Balanced tree check (LeetCode 110)</span><span class="pill-tag pill-easy">Easy</span></div>
     <div class="intro">
@@ -881,7 +1049,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> iterative (map), <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> balanced(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> balanced(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> height = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Node</span>, <span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root, prev = <span class="code-keyword">null</span>;
@@ -902,9 +1072,13 @@ Level 3: 10 30 60 90</code></pre></div>
         }
     }
     <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> balanced(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> balanced(<span class="code-class">Node</span> root) {
     <span class="code-keyword">return</span> checkedHeight(root) != -<span class="code-number">1</span>;
 }
 
@@ -919,7 +1093,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (right == -<span class="code-number">1</span> || <span class="code-class">Math</span>.abs(left - right) &gt; <span class="code-number">1</span>)
         <span class="code-keyword">return</span> -<span class="code-number">1</span>;
     <span class="code-keyword">return</span> <span class="code-number">1</span> + <span class="code-class">Math</span>.max(left, right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Path from the root to a node</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -931,7 +1107,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; pathTo(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; pathTo(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">var</span> parent = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Node</span>, <span class="code-class">Node</span>&gt;();
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> target = <span class="code-keyword">null</span>;
@@ -957,9 +1135,13 @@ Level 3: 10 30 60 90</code></pre></div>
         path.add(node.data);
     <span class="code-class">Collections</span>.reverse(path);
     <span class="code-keyword">return</span> path;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; pathTo(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; pathTo(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> key) {
     <span class="code-keyword">var</span> path = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     pathTo(root, key, path);
     <span class="code-keyword">return</span> path;
@@ -973,7 +1155,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
     path.remove(path.size() - <span class="code-number">1</span>);
     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Validate a binary search tree (LeetCode 98)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -986,7 +1170,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBST(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBST(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root;
     <span class="code-class">Integer</span> prev = <span class="code-keyword">null</span>;
@@ -1002,9 +1188,13 @@ Level 3: 10 30 60 90</code></pre></div>
         curr = curr.right;
     }
     <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBST(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBST(<span class="code-class">Node</span> root) {
     <span class="code-keyword">return</span> isBST(root, <span class="code-class">Long</span>.<span class="code-class">MIN_VALUE</span>, <span class="code-class">Long</span>.<span class="code-class">MAX_VALUE</span>);
 }
 
@@ -1014,7 +1204,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (node.data &lt;= low || node.data &gt;= high)
         <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
     <span class="code-keyword">return</span> isBST(node.left, low, node.data) &amp;&amp; isBST(node.right, node.data, high);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Lowest common ancestor (LeetCode 236)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1027,7 +1219,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> lca(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> lca(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
     <span class="code-keyword">var</span> parent = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Node</span>, <span class="code-class">Node</span>&gt;();
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> nodeA = <span class="code-keyword">null</span>, nodeB = <span class="code-keyword">null</span>;
@@ -1054,9 +1248,13 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">while</span> (!ancestors.contains(node))
         node = parent.get(node);
     <span class="code-keyword">return</span> node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> lca(<span class="code-class">Node</span> node, <span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> lca(<span class="code-class">Node</span> node, <span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
     <span class="code-keyword">if</span> (node == <span class="code-keyword">null</span> || node.data == a || node.data == b)
         <span class="code-keyword">return</span> node;
     <span class="code-class">Node</span> left = lca(node.left, a, b);
@@ -1064,7 +1262,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (left != <span class="code-keyword">null</span> &amp;&amp; right != <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> node;
     <span class="code-keyword">return</span> left != <span class="code-keyword">null</span> ? left : right;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Zigzag level order (LeetCode 103)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1075,7 +1275,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(w)">O(w)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; zigzag(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; zigzag(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt;();
     <span class="code-keyword">if</span> (root == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> result;
@@ -1099,9 +1301,13 @@ Level 3: 10 30 60 90</code></pre></div>
         leftToRight = !leftToRight;
     }
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; zigzag(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; zigzag(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt;();
     zigzag(root, <span class="code-number">0</span>, result);
     <span class="code-keyword">return</span> result;
@@ -1118,7 +1324,9 @@ Level 3: 10 30 60 90</code></pre></div>
         result.get(depth).add(<span class="code-number">0</span>, node.data);
     zigzag(node.left, depth + <span class="code-number">1</span>, result);
     zigzag(node.right, depth + <span class="code-number">1</span>, result);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Build a tree from preorder and inorder (LeetCode 105)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1130,7 +1338,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> fromTraversals(<span class="code-keyword">int</span>[] preorder, <span class="code-keyword">int</span>[] inorder) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> fromTraversals(<span class="code-keyword">int</span>[] preorder, <span class="code-keyword">int</span>[] inorder) {
     <span class="code-keyword">if</span> (preorder.length == <span class="code-number">0</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
     <span class="code-keyword">var</span> root = <span class="code-keyword">new</span> <span class="code-class">Node</span>(preorder[<span class="code-number">0</span>]);
@@ -1152,9 +1362,13 @@ Level 3: 10 30 60 90</code></pre></div>
         stack.push(node);
     }
     <span class="code-keyword">return</span> root;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> fromTraversals(<span class="code-keyword">int</span>[] preorder, <span class="code-keyword">int</span>[] inorder) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Node</span> fromTraversals(<span class="code-keyword">int</span>[] preorder, <span class="code-keyword">int</span>[] inorder) {
     <span class="code-keyword">var</span> position = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; inorder.length; i++)
         position.put(inorder[i], i);
@@ -1170,7 +1384,9 @@ Level 3: 10 30 60 90</code></pre></div>
     node.left = subtree(preorder, next, lo, mid - <span class="code-number">1</span>, position);
     node.right = subtree(preorder, next, mid + <span class="code-number">1</span>, hi, position);
     <span class="code-keyword">return</span> node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Flatten a tree to a linked list (LeetCode 114)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1181,7 +1397,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(1)">O(1)</span> iterative, <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> flatten(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> flatten(<span class="code-class">Node</span> root) {
     <span class="code-class">Node</span> curr = root;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span>) {
         <span class="code-keyword">if</span> (curr.left != <span class="code-keyword">null</span>) {
@@ -1194,9 +1412,13 @@ Level 3: 10 30 60 90</code></pre></div>
         }
         curr = curr.right;
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-comment">// Flattens the subtree and returns the last node of the chain.</span>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-comment">// Flattens the subtree and returns the last node of the chain.</span>
 <span class="code-keyword">public</span> <span class="code-class">Node</span> flatten(<span class="code-class">Node</span> node) {
     <span class="code-keyword">if</span> (node == <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
@@ -1210,7 +1432,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (rightTail != <span class="code-keyword">null</span>)
         <span class="code-keyword">return</span> rightTail;
     <span class="code-keyword">return</span> leftTail != <span class="code-keyword">null</span> ? leftTail : node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>K-th smallest in a BST (LeetCode 230)</span><span class="pill-tag pill-medium">Medium</span></div>
     <div class="intro">
@@ -1221,7 +1445,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(h + k)">O(h + k)</span>. Extra space <span class="math" data-tex="O(h)">O(h)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> kthSmallest(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> kthSmallest(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root;
     <span class="code-keyword">while</span> (curr != <span class="code-keyword">null</span> || !stack.isEmpty()) {
@@ -1235,9 +1461,13 @@ Level 3: 10 30 60 90</code></pre></div>
         curr = curr.right;
     }
     <span class="code-keyword">return</span> -<span class="code-number">1</span>;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> kthSmallest(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> kthSmallest(<span class="code-class">Node</span> root, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">var</span> seen = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[<span class="code-number">1</span>];
     <span class="code-class">Node</span> found = kthNode(root, k, seen);
     <span class="code-keyword">return</span> found == <span class="code-keyword">null</span> ? -<span class="code-number">1</span> : found.data;
@@ -1252,7 +1482,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">if</span> (++seen[<span class="code-number">0</span>] == k)
         <span class="code-keyword">return</span> node;
     <span class="code-keyword">return</span> kthNode(node.right, k, seen);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Maximum path sum (LeetCode 124)</span><span class="pill-tag pill-hard">Hard</span></div>
     <div class="intro">
@@ -1264,7 +1496,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>. Extra space <span class="math" data-tex="O(n)">O(n)</span> iterative (map), <span class="math" data-tex="O(h)">O(h)</span> recursive.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxPathSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxPathSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> gain = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Node</span>, <span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Node</span>&gt;();
     <span class="code-class">Node</span> curr = root, prev = <span class="code-keyword">null</span>;
@@ -1285,9 +1519,13 @@ Level 3: 10 30 60 90</code></pre></div>
         }
     }
     <span class="code-keyword">return</span> best;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxPathSum(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxPathSum(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> best = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {<span class="code-class">Integer</span>.<span class="code-class">MIN_VALUE</span>};
     gain(root, best);
     <span class="code-keyword">return</span> best[<span class="code-number">0</span>];
@@ -1300,7 +1538,9 @@ Level 3: 10 30 60 90</code></pre></div>
     <span class="code-keyword">int</span> right = <span class="code-class">Math</span>.max(<span class="code-number">0</span>, gain(node.right, best));
     best[<span class="code-number">0</span>] = <span class="code-class">Math</span>.max(best[<span class="code-number">0</span>], node.data + left + right);
     <span class="code-keyword">return</span> node.data + <span class="code-class">Math</span>.max(left, right);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading"><span>Serialize and deserialize (LeetCode 297)</span><span class="pill-tag pill-hard">Hard</span></div>
     <div class="intro">
@@ -1312,7 +1552,9 @@ Level 3: 10 30 60 90</code></pre></div>
         <p>Time <span class="math" data-tex="O(n)">O(n)</span>, space <span class="math" data-tex="O(n)">O(n)</span>.</p>
     </div>
     <div class="impl-tags"><span class="pill-tag pill-iter">Iterative</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> serialize(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> serialize(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> out = <span class="code-keyword">new</span> <span class="code-class">StringJoiner</span>(<span class="code-string">","</span>);
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">LinkedList</span>&lt;<span class="code-class">Node</span>&gt;();   <span class="code-comment">// LinkedList accepts null</span>
     queue.offer(root);
@@ -1351,9 +1593,13 @@ Level 3: 10 30 60 90</code></pre></div>
         i++;
     }
     <span class="code-keyword">return</span> root;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
     <div class="impl-tags"><span class="pill-tag pill-rec">Recursive</span></div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> serialize(<span class="code-class">Node</span> root) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> serialize(<span class="code-class">Node</span> root) {
     <span class="code-keyword">var</span> out = <span class="code-keyword">new</span> <span class="code-class">StringJoiner</span>(<span class="code-string">","</span>);
     write(root, out);
     <span class="code-keyword">return</span> out.toString();
@@ -1382,7 +1628,9 @@ Level 3: 10 30 60 90</code></pre></div>
     node.left = read(tokens);
     node.right = read(tokens);
     <span class="code-keyword">return</span> node;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 </div>
 </body>
 </html>

@@ -874,7 +874,6 @@ br {
 .code-wrapper code {
     font-family: "Courier New", Consolas, "Source Code Pro", monospace;
 }
-
 /* ChatGPT-style syntax colours */
 .code-comment { color: #8b9098; font-style: italic; }
 .code-keyword { color: #e2136b; }   /* brighter than #c2185b so keywords stand apart from plain text in thin Courier New */
