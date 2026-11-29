@@ -10,6 +10,8 @@ body {
     line-height: 1.55;
     word-spacing: normal;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-smooth: always;
     text-rendering: optimizeLegibility;
 }
 
