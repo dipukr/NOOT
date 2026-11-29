@@ -18,7 +18,7 @@
         <p>Adapter acts as a bridge between two incompatible interfaces.</p>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Adapter pattern should be used when</div>
         <div class="section-content">
             <ul>
@@ -28,7 +28,7 @@
         </div>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Components</div>
         <div class="section-content">
             <ul>
@@ -39,7 +39,7 @@
         </div>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Arrays.asList</strong> &mdash; adapts a plain array into a fixed-size List interface expected by collection clients.</li>
@@ -171,7 +171,7 @@
         <p>This is usually undesirable or impossible because:</p>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Why modifying the class fails</div>
         <div class="section-content">
             <ul>
@@ -563,62 +563,36 @@ processor = <span class="code-keyword">new</span> <span class="code-class">Razor
         <p><strong>Architectural benefit:</strong> Adapters are especially useful at application boundaries, where internal domain/application models meet external APIs, SDKs, legacy systems, databases, messaging systems, or infrastructure libraries.</p>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Use Adapter when</div>
         <div class="section-content">
             <ul>
-                <li>An existing class has an incompatible interface</strong> &mdash; expected <code>pay()</code> but actual <code>makePayment()</code>.</li>
-                <li>You cannot or should not modify the existing class</strong> &mdash; a third-party library, vendor SDK, legacy system, shared library, or external API client.</li>
-                <li>You want to isolate external dependencies</strong> behind your own interface (Business Layer &rarr; Your Interface &rarr; Adapter &rarr; External SDK).</li>
-                <li>You want to integrate legacy code</strong> gradually (New Application &rarr; Adapter &rarr; Legacy System), allowing modernization instead of rewriting everything at once.</li>
+                <li><strong>An existing class has an incompatible interface</strong> &mdash; expected <code>pay()</code> but actual <code>makePayment()</code>.</li>
+                <li><strong>You cannot or should not modify the existing class</strong> &mdash; a third-party library, vendor SDK, legacy system, shared library, or external API client.</li>
+                <li><strong>You want to isolate external dependencies</strong> behind your own interface (Business Layer &rarr; Your Interface &rarr; Adapter &rarr; External SDK).</li>
+                <li><strong>You want to integrate legacy code</strong> gradually (New Application &rarr; Adapter &rarr; Legacy System), allowing modernization instead of rewriting everything at once.</li>
             </ul>
         </div>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Loose Coupling</div>
-            <p>The client does not depend directly on the adaptee; it talks only to the target interface.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Reusability</div>
-            <p>Existing classes can be reused without modifying them.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Open/Closed Principle</div>
-            <p>New providers are integrated by adding new adapters rather than modifying existing business logic.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Third-Party Isolation</div>
-            <p>External APIs remain behind an application-owned interface, so vendor changes stay contained.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Easier Testing</div>
-            <p>Business services can be tested against the application interface without requiring the real external provider.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Extra Abstraction</div>
-            <p>It adds another layer of abstraction between the client and the existing class.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">More Classes</div>
-            <p>It can increase the number of classes in the application.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Translation Overhead</div>
-            <p>Complex interface mismatches may require substantial translation code.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Harder Navigation</div>
-            <p>Too many adapters can make a codebase harder to navigate.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Logic Leakage</div>
-            <p>A poorly designed adapter can become a place for unrelated business logic.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Loose Coupling:</strong> The client does not depend directly on the adaptee; it talks only to the target interface.</li>
+            <li><strong>Reusability:</strong> Existing classes can be reused without modifying them.</li>
+            <li><strong>Open/Closed Principle:</strong> New providers are integrated by adding new adapters rather than modifying existing business logic.</li>
+            <li><strong>Third-Party Isolation:</strong> External APIs remain behind an application-owned interface, so vendor changes stay contained.</li>
+            <li><strong>Easier Testing:</strong> Business services can be tested against the application interface without requiring the real external provider.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Extra Abstraction:</strong> It adds another layer of abstraction between the client and the existing class.</li>
+            <li><strong>More Classes:</strong> It can increase the number of classes in the application.</li>
+            <li><strong>Translation Overhead:</strong> Complex interface mismatches may require substantial translation code.</li>
+            <li><strong>Harder Navigation:</strong> Too many adapters can make a codebase harder to navigate.</li>
+            <li><strong>Logic Leakage:</strong> A poorly designed adapter can become a place for unrelated business logic.</li>
+        </ul>
     </div>
 
     <div class="callout callout-warning">
@@ -657,7 +631,7 @@ processor = <span class="code-keyword">new</span> <span class="code-class">Razor
         <img src="../static/adapter-mental.svg" alt="Client expects Interface A; Adapter implements it and translates to Class B, the adaptee">
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">In real applications the translation can also include</div>
         <div class="section-content">
             <ul>

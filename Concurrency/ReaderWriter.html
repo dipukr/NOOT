@@ -17,44 +17,30 @@
         <p>Java's <code>ReentrantReadWriteLock</code> provides a ready-made solution.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Read-heavy shared data such as caches or configuration.</li>
             <li>Multiple readers may hold the read lock at once.</li>
             <li>A writer needs the exclusive write lock; readers block while it is held.</li>
             <li>Choose a fairness/bias policy to avoid starving writers or readers.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Higher Read Throughput</div>
-            <p>It allows many readers to proceed concurrently, giving higher read throughput than a plain mutex.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Preserves Correctness</div>
-            <p>It preserves correctness by serialising writes so they never overlap with reads or other writes.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Built-in Lock</div>
-            <p>The built-in lock avoids hand-rolled synchronization and its associated bugs.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Starvation Risk</div>
-            <p>Reader preference can starve writers and writer preference can starve readers.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Extra Overhead</div>
-            <p>It carries more overhead than a simple lock for write-heavy workloads.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">No Lock Upgrade</div>
-            <p>Upgrading a lock from read to write is not supported directly.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Higher Read Throughput:</strong> It allows many readers to proceed concurrently, giving higher read throughput than a plain mutex.</li>
+            <li><strong>Preserves Correctness:</strong> It preserves correctness by serialising writes so they never overlap with reads or other writes.</li>
+            <li><strong>Built-in Lock:</strong> The built-in lock avoids hand-rolled synchronization and its associated bugs.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Starvation Risk:</strong> Reader preference can starve writers and writer preference can starve readers.</li>
+            <li><strong>Extra Overhead:</strong> It carries more overhead than a simple lock for write-heavy workloads.</li>
+            <li><strong>No Lock Upgrade:</strong> Upgrading a lock from read to write is not supported directly.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

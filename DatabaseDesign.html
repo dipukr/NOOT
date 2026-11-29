@@ -89,7 +89,7 @@
         <div class="svg-diagram">
             <img src="static/database-design-levels.svg" alt="Three levels of database design: conceptual design (what data exists and how business entities relate) leads to logical design (how entities become tables, keys, relationships, and constraints), which leads to physical design (how data is indexed, partitioned, and physically accessed)" style="width:100%;max-width:820px">
         </div>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Level</th><th>Focus</th><th>Example</th></tr>
             </thead>
@@ -115,7 +115,7 @@
     <div class="intro">
         <p class="minor-heading"><strong>5.1 Data Modeling Concepts</strong></p>
         <p>Data modeling defines how real-world information is represented inside a database.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -133,7 +133,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>5.2 Types of Relationships</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Relationship</th><th>Meaning</th><th>Example</th></tr>
             </thead>
@@ -153,7 +153,7 @@
         <p>Here, <code>ORDER_ITEM</code> is the junction table between orders and products. It also stores properties of the relationship, such as quantity and price.</p>
         <p class="minor-heading"><strong>5.3 Relational Database Concepts</strong></p>
         <p>These concepts form the foundation of relational database design.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -176,7 +176,7 @@
         <p><strong>Important distinction:</strong> A primary key identifies a record, while a foreign key establishes a relationship between records.</p>
         <p class="minor-heading"><strong>5.4 Data Integrity and Constraints</strong></p>
         <p>Database constraints protect data integrity independently of application code.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Constraint</th><th>Purpose</th><th>Example</th></tr>
             </thead>
@@ -203,7 +203,7 @@
         <p><strong>Normalization</strong> is the process of organizing relational data to minimize unnecessary duplication and reduce data modification anomalies.</p>
         <p>It primarily focuses on logical database design.</p>
         <p class="minor-heading"><strong>6.1 Normal Forms</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Normal Form</th><th>Purpose</th></tr>
             </thead>
@@ -219,7 +219,7 @@
         <p>In many transactional applications, <strong>3NF is a practical starting point</strong>, with BCNF considered when applicable.</p>
         <p class="minor-heading"><strong>6.2 Example of Normalization</strong></p>
         <p>Suppose an order table stores:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>order_id</th><th>customer_id</th><th>customer_name</th><th>product_name</th></tr>
             </thead>
@@ -234,7 +234,7 @@
         <div class="gw-grid2">
             <div>
                 <p><strong>CUSTOMERS</strong></p>
-                <div class="gpt-table-wrap"><table class="gpt-table">
+                <div class="data-table-wrap"><table class="data-table">
                     <thead>
                         <tr><th>id</th><th>name</th></tr>
                     </thead>
@@ -246,7 +246,7 @@
             </div>
             <div>
                 <p><strong>ORDERS</strong></p>
-                <div class="gpt-table-wrap"><table class="gpt-table">
+                <div class="data-table-wrap"><table class="data-table">
                     <thead>
                         <tr><th>id</th><th>customer_id</th></tr>
                     </thead>
@@ -262,7 +262,7 @@
         <p>This separates customer data from order data, reduces duplication, and ensures customer information has a single authoritative location.</p>
         <p class="minor-heading"><strong>6.3 Normalization vs Denormalization</strong></p>
         <p><strong>Denormalization</strong> intentionally introduces redundancy or derived data to improve access performance for specific workloads.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Aspect</th><th>Normalization</th><th>Denormalization</th></tr>
             </thead>
@@ -282,7 +282,7 @@
     <div class="subheading">7. Database Types and Data Models</div>
     <div class="intro">
         <p>Different database systems organize and access data in different ways.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Database Type</th><th>Data Model</th><th>Common Use Cases</th></tr>
             </thead>
@@ -298,7 +298,7 @@
             </tbody>
         </table></div>
         <p>Examples include:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Database</th><th>Common Classification</th></tr>
             </thead>
@@ -316,7 +316,7 @@
         </table></div>
         <p>These categories are not mutually exclusive. For example, PostgreSQL also supports JSON documents, and Redis supports multiple data structures.</p>
         <p class="minor-heading"><strong>Relational vs NoSQL Database Design</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Aspect</th><th>Relational</th><th>NoSQL</th></tr>
             </thead>
@@ -336,7 +336,7 @@
     <div class="intro">
         <p>Physical database design determines how database data is organized and accessed efficiently.</p>
         <p class="minor-heading"><strong>8.1 Core Physical Design Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -369,7 +369,7 @@ FROM orders
 WHERE customer_id = 101;</code></pre></div>
         <p>may benefit from this index.</p>
         <p>However, indexes introduce trade-offs.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Advantage</th><th>Disadvantage</th></tr>
             </thead>
@@ -382,7 +382,7 @@ WHERE customer_id = 101;</code></pre></div>
         </table></div>
         <p><strong>Important:</strong> Creating an index does not guarantee that the database will use it. The query optimizer selects a plan based on estimated costs, statistics, and available access paths.</p>
         <p class="minor-heading"><strong>8.3 Advanced Indexing Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Explanation</th></tr>
             </thead>
@@ -404,7 +404,7 @@ WHERE customer_id = 101;</code></pre></div>
         <p>Database design must consider how applications access data.</p>
         <p>Two schemas representing the same business entities can perform very differently for a particular workload.</p>
         <p class="minor-heading"><strong>Core Query Performance Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -444,7 +444,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
         <p>Without proper transactional handling, the application could oversell inventory.</p>
         <p class="minor-heading"><strong>10.1 ACID Properties</strong></p>
         <p>ACID describes four important properties of database transactions.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Property</th><th>Meaning</th><th>Example</th></tr>
             </thead>
@@ -456,7 +456,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>10.2 Transaction Isolation Levels</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Isolation Level</th><th>General Meaning</th></tr>
             </thead>
@@ -470,7 +470,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
         <p>Actual behavior depends on the DBMS and its concurrency implementation.</p>
         <p>For example, PostgreSQL uses MVCC-based isolation, while SQL Server supports several locking- and versioning-based isolation options.</p>
         <p class="minor-heading"><strong>10.3 Common Concurrency Problems in Databases</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Problem</th><th>Explanation</th><th>Example</th></tr>
             </thead>
@@ -485,7 +485,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>10.4 Concurrency Control Mechanisms</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Mechanism</th><th>Purpose</th></tr>
             </thead>
@@ -507,7 +507,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
     <div class="intro">
         <p>Scalability becomes important when databases must support larger amounts of data, more users, and greater read/write throughput.</p>
         <p class="minor-heading"><strong>11.1 Scalability Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -527,7 +527,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>11.2 Partitioning vs Sharding vs Replication</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Main Purpose</th><th>Example</th></tr>
             </thead>
@@ -542,7 +542,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
         </div>
         <p>The diagram shows a conceptual combination of sharding and replication. A real deployment may use different replication and routing topologies.</p>
         <p class="minor-heading"><strong>11.3 Distributed Database Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Explanation</th></tr>
             </thead>
@@ -567,7 +567,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
     <div class="subheading">12. OLTP vs OLAP Database Design</div>
     <div class="intro">
         <p>Database design differs considerably between transactional and analytical workloads.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Aspect</th><th>OLTP</th><th>OLAP</th></tr>
             </thead>
@@ -583,7 +583,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>OLAP Data Modeling Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -605,7 +605,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
     <div class="intro">
         <p>A database design is incomplete without considering how data is protected, recovered, and evolved.</p>
         <p class="minor-heading"><strong>13.1 Security Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Purpose</th></tr>
             </thead>
@@ -623,7 +623,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>13.2 Reliability and Recovery Concepts</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Purpose</th></tr>
             </thead>
@@ -641,7 +641,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>13.3 Schema Evolution and Lifecycle</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concept</th><th>Meaning</th></tr>
             </thead>
@@ -664,7 +664,7 @@ ON orders(customer_id, created_at DESC);</code></pre></div>
     <div class="subheading">14. Common Database Design Problems</div>
     <div class="intro">
         <p>Poor database design can introduce correctness, maintainability, and performance problems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Problem</th><th>Cause</th><th>Preferred Mitigation</th></tr>
             </thead>
@@ -747,7 +747,7 @@ WHERE id = 1001
         <p>If exactly one row was updated, the stock deduction succeeded. If zero rows were updated, the product either does not exist or has insufficient stock.</p>
         <p>The application must check the affected-row count and run the deduction inside a transaction that coordinates all required order changes.</p>
         <p class="minor-heading"><strong>15.4 Concepts Applied</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Design Decision</th><th>Database Concept</th></tr>
             </thead>
@@ -770,7 +770,7 @@ WHERE id = 1001
     <div class="subheading">16. Important Database Design Trade-offs</div>
     <div class="intro">
         <p>Database design often involves choosing between alternatives that optimize different properties.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Trade-off</th><th>Key Consideration</th></tr>
             </thead>
@@ -814,7 +814,7 @@ WHERE id = 1001
     <div class="subheading">18. Database Design in Java and Spring Boot Applications</div>
     <div class="intro">
         <p>In Java and Spring Boot applications, database design decisions influence entity modeling, repository queries, transaction boundaries, and application performance.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Database Concept</th><th>Java / Spring Boot Implementation</th></tr>
             </thead>
@@ -841,7 +841,7 @@ WHERE id = 1001
     <div class="subheading">19. Other Important Distinctions</div>
     <div class="intro">
         <p>Several database concepts are closely related but solve different problems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Concepts</th><th>Difference</th></tr>
             </thead>
@@ -869,7 +869,7 @@ WHERE id = 1001
     <div class="subheading">20. Advanced Database Design Concepts</div>
     <div class="intro">
         <p>Once the fundamentals are understood, these topics become important for large-scale and production systems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Area</th><th>Advanced Concepts</th></tr>
             </thead>
@@ -896,7 +896,7 @@ WHERE id = 1001
 
     <div class="subheading">21. Advantages of Good Database Design</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Advantage</th><th>Explanation</th></tr>
             </thead>
@@ -912,7 +912,7 @@ WHERE id = 1001
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Challenges and Costs</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead>
                 <tr><th>Challenge</th><th>Explanation</th></tr>
             </thead>

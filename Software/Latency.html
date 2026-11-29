@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="intro">
         <p class="minor-heading"><strong>Important: Latency depends on measurement boundaries</strong></p>
         <p>The same request can have different latency values depending on where it is measured.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Measurement</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>Client-observed latency</td><td>120 ms</td></tr>
@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>These values are not contradictory. Each measures a different part of the request&rsquo;s journey.</p>
         <p>An API can have an internal processing time of 70 ms while the end user experiences 120 ms.</p>
         <p class="minor-heading"><strong>Common units</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Unit</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Nanosecond (ns)</td><td>One billionth of a second</td></tr>
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Network latency is the time required for information to move between two network endpoints.</p>
         <p>It depends on geographical distance, network routing, congestion and protocol overhead.</p>
         <p>There are three important networking concepts:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Explanation</th></tr></thead>
             <tbody>
                 <tr><td>Propagation delay</td><td>Time for a signal to travel through a physical medium</td></tr>
@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">4. Latency vs throughput vs response time</div>
     <div class="intro">
         <p>These terms are related but are not interchangeable.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Metric</th><th>Definition</th><th>Typical unit</th></tr></thead>
             <tbody>
                 <tr><td>Latency</td><td>Elapsed time for an operation</td><td>ms</td></tr>
@@ -194,7 +194,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>A single average is rarely sufficient to understand how a production system performs.</p>
         <p>Consider an API handling 1,000 requests.</p>
         <p class="minor-heading"><strong>Example: Request latency distribution</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Requests</th><th>Latency</th></tr></thead>
             <tbody>
                 <tr><td>950</td><td>50 ms</td></tr>
@@ -212,7 +212,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p class="minor-heading"><strong>Understanding latency percentiles</strong></p>
         <p>A latency percentile indicates a response-time boundary below which a specified percentage of observed requests fall.</p>
         <p>For this example, using the nearest-rank method:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Metric</th><th>Latency</th><th>Interpretation</th></tr></thead>
             <tbody>
                 <tr><td>Mean</td><td>75.5 ms</td><td>Arithmetic average</td></tr>
@@ -255,7 +255,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li><span class="math" data-tex="W">W</span> = average total time in the system (seconds)</li>
         </ul>
         <p>Here, <span class="math" data-tex="\mu=100">μ = 100</span> requests/second.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Arrival rate (λ)</th><th>Modeled average response time (W)</th></tr></thead>
             <tbody>
                 <tr><td>50 requests/sec</td><td>20 ms</td></tr>
@@ -290,7 +290,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Distributed systems are especially sensitive to latency because requests frequently depend on other network services.</p>
         <p class="minor-heading"><strong>Sequential service calls</strong></p>
         <p>Imagine an Order Service that performs three downstream operations one after another:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Call</th><th>Starts at</th><th>Latency</th></tr></thead>
             <tbody>
                 <tr><td>Product</td><td>0 ms</td><td>60 ms</td></tr>
@@ -308,7 +308,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p class="minor-heading"><strong>Parallel service calls</strong></p>
         <p>Suppose an API needs product information, recommendations and reviews and none of those operations depends on the output of the others.</p>
         <p>They can execute concurrently.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Call</th><th>Starts at</th><th>Latency</th></tr></thead>
             <tbody>
                 <tr><td>Product</td><td>0 ms</td><td>60 ms</td></tr>
@@ -343,7 +343,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Suppose the product requirement is:</p>
         <p><strong>99% of successful Order API requests should complete within 300 ms.</strong></p>
         <p>We can establish a planning budget:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Allocated budget</th></tr></thead>
             <tbody>
                 <tr><td>Client/API Gateway and network</td><td>40 ms</td></tr>
@@ -365,7 +365,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">9. Common causes of high latency</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Bottleneck</th><th>What happens</th><th>Typical solution</th></tr></thead>
             <tbody>
                 <tr><td>Missing DB index</td><td>Expensive table scans</td><td>Add an appropriate index</td></tr>
@@ -446,7 +446,7 @@ Order Service
         <p>For example, returning <code>202 Accepted</code> quickly is different from confirming that a payment has been completed.</p>
         <p>For reliable event publication following a database update, transactional outbox or equivalent reliability mechanisms may be necessary.</p>
         <p class="minor-heading"><strong>Other optimization techniques</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Technique</th><th>Benefit</th><th>Trade-off</th></tr></thead>
             <tbody>
                 <tr><td>CDN</td><td>Delivers content closer to users</td><td>Cache invalidation and freshness</td></tr>
@@ -484,7 +484,7 @@ Order Service
         <p class="minor-heading"><strong>Timeouts</strong></p>
         <p>A timeout defines a maximum waiting period for a particular operation.</p>
         <p>Common timeout types include:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Timeout</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Connection timeout</td><td>Limits time spent establishing a connection</td></tr>
@@ -533,7 +533,7 @@ Order Service
         <p>Distributed traces answer request-specific questions: Which database call was slow? Which downstream service took the most time? Did the request wait in a connection pool?</p>
         <p>OpenTelemetry represents a trace using related spans, each describing a unit of work such as an HTTP request or database operation.</p>
         <p class="minor-heading"><strong>Example of a slow-request trace</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Span</th><th>Duration</th></tr></thead>
             <tbody>
                 <tr><td>Gateway</td><td>310 ms</td></tr>
@@ -702,14 +702,14 @@ Order Service
     <div class="intro">
         <p>Imagine a Spring Boot e-commerce API that normally responds quickly but becomes slow during peak traffic.</p>
         <p class="minor-heading"><strong>Production symptoms</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Normal P99 latency</th><th>Peak-load P99 latency</th></tr></thead>
             <tbody>
                 <tr><td>180 ms</td><td>2,500 ms</td></tr>
             </tbody>
         </table></div>
         <p>Assume the available monitoring data shows:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Metric</th><th>Normal</th><th>During spike</th></tr></thead>
             <tbody>
                 <tr><td>Incoming traffic</td><td>200 RPS</td><td>850 RPS</td></tr>
@@ -752,7 +752,7 @@ Order Service
 
     <div class="subheading">17. Quick reference: Essential latency formulas</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Formula</th></tr></thead>
             <tbody>
                 <tr><td>Sequential operations</td><td><span class="math" data-tex="L=\sum_i L_i">L = Σ<sub>i</sub> L<sub>i</sub></span></td></tr>

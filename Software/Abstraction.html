@@ -30,51 +30,28 @@
         <img src="../static/abstraction.svg" alt="Abstraction diagram">
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">Key points</div>
-        <div class="section-content">
-            <ul>
-                <li>Think of abstraction as a boundary between.</li>
-                <li>The Teacher and Student can exist independently. Neither object owns the lifecycle of the other.</li>
-                <li>The association can be one-to-one, many-to-one or many-to-many.</li>
-            </ul>
-        </div>
+    <div class="subheading">Key points</div>
+    <div class="intro">
+        <ul>
+            <li>Think of abstraction as a boundary between.</li>
+            <li>The Teacher and Student can exist independently. Neither object owns the lifecycle of the other.</li>
+            <li>The association can be one-to-one, many-to-one or many-to-many.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Reduced Complexity</div>
-            <p>Callers work with a small, essential set of operations instead of the full implementation, so the system is easier to understand and use.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Security and Data Hiding</div>
-            <p>Internal details stay hidden behind the interface, so sensitive state and logic cannot be accessed or misused from outside.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Loose Coupling</div>
-            <p>Code depends on an abstraction rather than a concrete class, so implementations can be swapped without touching the callers.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Freedom to Change</div>
-            <p>The implementation can be rewritten or optimised at any time; as long as the contract holds, nothing downstream breaks.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Multiple Inheritance of Type</div>
-            <p>A class can implement many interfaces, so it can take on several abstract roles that a single-inheritance hierarchy could not express.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Generalisation</div>
-            <p>Abstraction captures the common essence among otherwise unrelated classes, letting one piece of code operate over many types.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Reusability</div>
-            <p>An abstract class can share common implemented behaviour with all its subclasses while leaving the varying parts abstract.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Testability</div>
-            <p>Depending on an interface makes it simple to substitute mocks or stubs, so units can be tested in isolation.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Reduced Complexity:</strong> Callers work with a small, essential set of operations instead of the full implementation, so the system is easier to understand and use.</li>
+            <li><strong>Security and Data Hiding:</strong> Internal details stay hidden behind the interface, so sensitive state and logic cannot be accessed or misused from outside.</li>
+            <li><strong>Loose Coupling:</strong> Code depends on an abstraction rather than a concrete class, so implementations can be swapped without touching the callers.</li>
+            <li><strong>Freedom to Change:</strong> The implementation can be rewritten or optimised at any time; as long as the contract holds, nothing downstream breaks.</li>
+            <li><strong>Multiple Inheritance of Type:</strong> A class can implement many interfaces, so it can take on several abstract roles that a single-inheritance hierarchy could not express.</li>
+            <li><strong>Generalisation:</strong> Abstraction captures the common essence among otherwise unrelated classes, letting one piece of code operate over many types.</li>
+            <li><strong>Reusability:</strong> An abstract class can share common implemented behaviour with all its subclasses while leaving the varying parts abstract.</li>
+            <li><strong>Testability:</strong> Depending on an interface makes it simple to substitute mocks or stubs, so units can be tested in isolation.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </ul>
         <p>The OS maintains information about the process so it can execute, suspend, resume, or terminate it.</p>
         <p class="minor-heading"><strong>Program vs. Process</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Program</th><th>Process</th></tr></thead>
             <tbody>
                 <tr><td>Passive executable code</td><td>Active execution of a program</td></tr>
@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="intro">
         <p>Two separate JVM processes are created, normally with distinct PIDs and virtual address spaces.</p>
         <p class="minor-heading"><strong>Process vs. Thread</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Process</th><th>Thread</th></tr></thead>
             <tbody>
                 <tr><td><strong>Purpose</strong></td><td>Resource and isolation boundary</td><td>Unit of execution</td></tr>
@@ -117,7 +117,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <img src="../static/process-states.svg" alt="Five-state process model: NEW is admitted to READY, the scheduler dispatches it to RUNNING, preemption or yield returns it to READY, waiting for I/O or an event moves it to BLOCKED or WAITING, the event completing returns it to READY, and exit moves it to TERMINATED" style="width:100%;max-width:1000px">
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>State</th><th>Meaning</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>New</td><td>OS is creating the process</td><td>Creating a task and memory structures</td></tr>
@@ -162,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Without the process&rsquo;s saved execution state and resource metadata, the OS would not know how to resume it after a context switch.</p>
         <p class="minor-heading"><strong>PCB structure</strong></p>
         <p><strong>Process Control Block</strong> — conceptual kernel data structure</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Contents</th></tr></thead>
             <tbody>
                 <tr><td>Identity</td><td>PID, parent PID, credentials</td></tr>
@@ -215,7 +215,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>In real kernels, execution context may be distributed between task structures, architecture-specific fields, and kernel stacks rather than being stored in one simple <code>CpuContext</code>.</p>
         <p class="minor-heading"><strong>Actual Linux implementation</strong></p>
         <p>Linux uses a family of interconnected structures, including:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Linux structure</th><th>Responsibility</th></tr></thead>
             <tbody>
                 <tr><td><code>task_struct</code></td><td>Thread/task identity, scheduling, lifecycle</td></tr>
@@ -296,7 +296,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">Process Creation: <code>fork()</code>, <code>exec()</code>, and <code>wait()</code></div>
     <div class="intro">
         <p>In Unix-like operating systems, these are three of the most important process-related operations.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>fork()</code></td><td>Creates a child process</td></tr>
@@ -452,7 +452,7 @@ Parent: 100</code></pre>
         <p>Managed and scheduled by the operating system kernel.</p>
         <p>The OS can schedule them independently on CPU cores, block them individually, and perform context switches between them.</p>
         <p class="minor-heading"><strong>Thread mapping models</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Model</th><th>Mapping</th><th>Characteristics</th></tr></thead>
             <tbody>
                 <tr><td>Many-to-One</td><td>Many user threads → one kernel thread</td><td>No parallel CPU execution among those user threads</td></tr>
@@ -473,7 +473,7 @@ Parent: 100</code></pre>
     </div>
     <div class="intro">
         <p>Simplified OS scheduling-state model.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>State</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>New</td><td>Thread has been created</td></tr>
@@ -492,7 +492,7 @@ Parent: 100</code></pre>
         <p>The scheduler decides which runnable task executes next.</p>
         <p class="minor-heading"><strong>Important scheduling data structures</strong></p>
         <p>An OS maintains structures conceptually similar to:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Data structure</th><th>Purpose</th><th>Common implementation</th></tr></thead>
             <tbody>
                 <tr><td>Process lookup</td><td>Locate tasks by identity</td><td>Hash tables, ID mappings</td></tr>
@@ -684,7 +684,7 @@ run until the burst completes</code></pre>
         </ol>
         <p>MLFQ attempts to distinguish CPU-intensive from interactive workloads using observed behavior.</p>
         <p class="minor-heading"><strong>Algorithm comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Algorithm</th><th>Preemptive?</th><th>Selection data structure</th><th>Main drawback</th></tr></thead>
             <tbody>
                 <tr><td>FCFS</td><td>No</td><td>FIFO queue</td><td>Convoy effect</td></tr>
@@ -700,7 +700,7 @@ run until the burst completes</code></pre>
     <div class="subheading">Scheduling Example with Gantt Charts</div>
     <div class="intro">
         <p>Consider three processes, all CPU-bound for this example.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Process</th><th>Arrival time</th><th>CPU burst</th></tr></thead>
             <tbody>
                 <tr><td>P1</td><td>0</td><td>8</td></tr>
@@ -752,7 +752,7 @@ run until the burst completes</code></pre>
     </div>
     <div class="intro">
         <p>Each segment is 2 time units. P3 finishes at 6, P2 at 10, P1 at 14.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Process</th><th>Completion</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead>
             <tbody>
                 <tr><td>P1</td><td>14</td><td>14</td><td>6</td><td>0</td></tr>
@@ -883,7 +883,7 @@ Average waiting=4.33, turnaround=9.00</code></pre>
     <div class="intro">
         <p>Since different processes usually have separate virtual address spaces, they need OS-provided mechanisms to exchange information.</p>
         <p>Common IPC mechanisms:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mechanism</th><th>How it works</th><th>Typical use</th></tr></thead>
             <tbody>
                 <tr><td>Pipe</td><td>Byte stream between endpoints</td><td>Shell pipelines, parent-child IPC</td></tr>
@@ -1046,7 +1046,7 @@ thread.start();</code></pre>
         <p>Being orphaned does not itself mean a process becomes a zombie.</p>
         <p class="minor-heading"><strong>Signals</strong></p>
         <p>Signals are another important process-management mechanism.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Signal</th><th>Typical meaning</th></tr></thead>
             <tbody>
                 <tr><td><code>SIGTERM</code></td><td>Request termination</td></tr>
@@ -1073,7 +1073,7 @@ thread.start();</code></pre>
     <div class="subheading">Practical Linux Commands for Inspecting Processes</div>
     <div class="intro">
         <p>These commands are useful when diagnosing real processes, including Java and Spring Boot applications.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>ps aux</code></td><td>List process information</td></tr>
@@ -1216,7 +1216,7 @@ HTTP response is sent</code></pre>
 
     <div class="subheading">Important OS Process Concepts to Master</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Key takeaway</th></tr></thead>
             <tbody>
                 <tr><td>Process</td><td>Running program instance with OS-managed resources</td></tr>

@@ -86,44 +86,30 @@
         </div>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Any code that acquires more than one lock at a time.</li>
             <li>Deadlock needs mutual exclusion, hold-and-wait, no preemption and circular wait.</li>
             <li>Break circular wait with a fixed ordering of lock acquisition.</li>
             <li>Use <code>tryLock</code> with timeout to back off and retry.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Simple Lock Ordering</div>
-            <p>Imposing a consistent global lock order is simple and provably deadlock-free.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Graceful Recovery</div>
-            <p><code>tryLock</code> lets threads recover instead of hanging indefinitely.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Coarser Locks</div>
-            <p>Using fewer, coarser locks reduces the complexity of ordering them.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Hard To Maintain</div>
-            <p>A global lock ordering can be hard to maintain across large codebases.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Livelock Risk</div>
-            <p><code>tryLock</code> retry loops can cause livelock if they are left unthrottled.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Lower Concurrency</div>
-            <p>Coarser locks reduce the amount of concurrency the system can achieve.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Simple Lock Ordering:</strong> Imposing a consistent global lock order is simple and provably deadlock-free.</li>
+            <li><strong>Graceful Recovery:</strong> <code>tryLock</code> lets threads recover instead of hanging indefinitely.</li>
+            <li><strong>Coarser Locks:</strong> Using fewer, coarser locks reduces the complexity of ordering them.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Hard To Maintain:</strong> A global lock ordering can be hard to maintain across large codebases.</li>
+            <li><strong>Livelock Risk:</strong> <code>tryLock</code> retry loops can cause livelock if they are left unthrottled.</li>
+            <li><strong>Lower Concurrency:</strong> Coarser locks reduce the amount of concurrency the system can achieve.</li>
+        </ul>
     </div>
 </div>
 </body>

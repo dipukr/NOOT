@@ -103,7 +103,7 @@ name = <span class="code-string">"Bob"</span>; <span class="code-comment">Allowe
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Declaration</th><th>Reassign the reference?</th><th>Mutate the object?</th></tr></thead>
             <tbody>
                 <tr><td><code>final String</code></td><td>No</td><td>No</td></tr>
@@ -459,7 +459,7 @@ dept.employees().add(<span class="code-string">"Charlie"</span>); <span class="c
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Record</th><th>Deeply immutable?</th></tr></thead>
             <tbody>
                 <tr><td><code>record A(int x)</code></td><td>Yes</td></tr>
@@ -617,7 +617,7 @@ temp.add(<span class="code-string">"Bob"</span>);
 
     <div class="subheading">Related Concepts</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Immutable object</td><td>Its observable state cannot change after creation</td></tr>
@@ -634,7 +634,7 @@ temp.add(<span class="code-string">"Bob"</span>);
 
     <div class="subheading">Common Mistakes</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mistake</th><th>Why it is wrong</th><th>Fix</th></tr></thead>
             <tbody>
                 <tr><td>Only making fields <code>final</code></td><td>Referenced objects can still change</td><td>Protect every mutable field</td></tr>

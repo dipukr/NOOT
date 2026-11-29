@@ -21,48 +21,31 @@
         <img src="../static/cqrs.svg" alt="CQRS architecture: the client sends commands down the write side (Command Handler applies business rules and persists to the normalized Write Store) and queries up the read side (Query Handler reads denormalized views from the Read Store and returns results); the Write Store syncs to the Read Store via events/projection, which is eventually consistent">
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Commands: operations that change state (create, update, delete).</li>
             <li>Queries: operations that read data without changing state.</li>
             <li>Models: rich command DTOs vs. lean, view-tailored query DTOs.</li>
             <li>Use when read and write workloads differ sharply in scale or shape.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Independent Scalability</div>
-            <p>The read and write sides can be scaled and optimized independently for performance.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Simpler Models</div>
-            <p>No single model has to handle all CRUD operations, keeping each side focused.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Granular Security</div>
-            <p>Access control can be applied separately for reads and writes.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Clearer Boundaries</div>
-            <p>The separation keeps boundaries closer to the underlying business logic.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Added Complexity</div>
-            <p>Maintaining two separate models adds overhead to the system.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Eventual Consistency</div>
-            <p>The read side is often only eventually consistent with the write side.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Overkill For Simple CRUD</div>
-            <p>The pattern is excessive for simple CRUD applications.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Independent Scalability:</strong> The read and write sides can be scaled and optimized independently for performance.</li>
+            <li><strong>Simpler Models:</strong> No single model has to handle all CRUD operations, keeping each side focused.</li>
+            <li><strong>Granular Security:</strong> Access control can be applied separately for reads and writes.</li>
+            <li><strong>Clearer Boundaries:</strong> The separation keeps boundaries closer to the underlying business logic.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Added Complexity:</strong> Maintaining two separate models adds overhead to the system.</li>
+            <li><strong>Eventual Consistency:</strong> The read side is often only eventually consistent with the write side.</li>
+            <li><strong>Overkill For Simple CRUD:</strong> The pattern is excessive for simple CRUD applications.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

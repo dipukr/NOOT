@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">2. JDBC packages and modules</div>
     <div class="intro">
         <p>JDBC is part of Java SE.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Package</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>java.sql</code></td><td>Core JDBC APIs</td></tr>
@@ -110,7 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">3. Complete JDBC API map</div>
     <div class="intro">
         <p>The following table organizes the important JDBC interfaces and classes by purpose.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Category</th><th>Interfaces / classes</th></tr></thead>
             <tbody>
                 <tr><td>Driver management</td><td><code>Driver</code>, <code>DriverManager</code>, <code>DriverPropertyInfo</code></td></tr>
@@ -219,7 +219,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Package: <code>java.sql.Driver</code></p>
         <p>The <code>Driver</code> interface defines the contract that database-specific JDBC drivers must implement.</p>
         <p>Important methods:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>connect(url, properties)</code></td><td>Attempts to establish a database connection</td></tr>
@@ -308,7 +308,7 @@ com.microsoft.sqlserver.jdbc.SQLServerDriver</code></pre>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>5.5 JDBC URLs</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Database</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>PostgreSQL</td><td><code>jdbc:postgresql://localhost:5432/companydb</code></td></tr>
@@ -338,7 +338,7 @@ com.microsoft.sqlserver.jdbc.SQLServerDriver</code></pre>
             <li>Connection validation and closure.</li>
         </ul>
         <p class="minor-heading"><strong>6.1 Important <code>Connection</code> methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>createStatement()</code></td><td>Creates a <code>Statement</code></td></tr>
@@ -429,7 +429,7 @@ com.microsoft.sqlserver.jdbc.SQLServerDriver</code></pre>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>7.1 Important methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>executeQuery(sql)</code></td><td>Executes a query and returns a <code>ResultSet</code></td></tr>
@@ -485,7 +485,7 @@ com.microsoft.sqlserver.jdbc.SQLServerDriver</code></pre>
     <div class="intro">
         <p>For <code>INSERT</code>, <code>UPDATE</code>, or <code>DELETE</code>, the return value generally indicates the number of affected rows. For SQL commands such as DDL that do not return a row count, the returned value is often zero.</p>
         <p class="minor-heading"><strong>7.4 <code>execute()</code> vs <code>executeQuery()</code> vs <code>executeUpdate()</code></strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>SQL use</th><th>Return</th></tr></thead>
             <tbody>
                 <tr><td><code>executeQuery()</code></td><td>Query returning rows</td><td><code>ResultSet</code></td></tr>
@@ -578,7 +578,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
         <p>Parameter numbering starts at <strong>1</strong>, not 0.</p>
         <p>The driver binds the parameters with their SQL values and types. Depending on the driver, database and configuration, the statement may be prepared on the server, on the client, or through a combination of both. Preparation does not universally guarantee server-side execution-plan reuse.</p>
         <p class="minor-heading"><strong>8.2 Important <code>PreparedStatement</code> methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>setInt(index, value)</code></td><td>Bind integer</td></tr>
@@ -735,7 +735,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
         <p>Package: <code>java.sql.CallableStatement</code></p>
         <p><code>CallableStatement</code> extends <code>PreparedStatement</code> and supports stored procedure calls, including input and output parameters.</p>
         <p class="minor-heading"><strong>9.1 Common methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>registerOutParameter(index, type)</code></td><td>Registers OUT parameter</td></tr>
@@ -789,7 +789,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
         <p>It provides a cursor for navigating records and getter methods for extracting column values.</p>
         <p class="minor-heading"><strong>10.1 How the cursor works</strong></p>
         <p>Suppose a query returns:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>id</th><th>name</th><th>salary</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td>Rahul</td><td>50000</td></tr>
@@ -829,7 +829,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
     <div class="intro">
         <p>Each <code>next()</code> call advances the cursor. When it reaches the end, <code>next()</code> returns <code>false</code>.</p>
         <p class="minor-heading"><strong>10.2 ResultSet getter methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Java type</th></tr></thead>
             <tbody>
                 <tr><td><code>getString()</code></td><td><code>String</code></td></tr>
@@ -898,7 +898,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
         <p>This relies on support for the requested type conversion.</p>
         <p class="minor-heading"><strong>10.4 ResultSet types</strong></p>
         <p>JDBC supports three cursor types.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Type</th><th>Behavior</th></tr></thead>
             <tbody>
                 <tr><td><code>TYPE_FORWARD_ONLY</code></td><td>Forward-only navigation</td></tr>
@@ -916,7 +916,7 @@ ps.setBigDecimal(<span class="code-number">2</span>, <span class="code-keyword">
     <div class="intro">
         <p>By default, a JDBC <code>ResultSet</code> is forward-only and read-only. Oracle Docs</p>
         <p class="minor-heading"><strong>10.5 Cursor navigation methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Action</th></tr></thead>
             <tbody>
                 <tr><td><code>next()</code></td><td>Next row</td></tr>
@@ -1022,7 +1022,7 @@ rs.refreshRow();</code></pre>
         <p>Databases use SQL types, while Java applications use Java types.</p>
         <p>JDBC maps between the two.</p>
         <p class="minor-heading"><strong>11.1 Common mappings</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>SQL type</th><th>Recommended Java type</th></tr></thead>
             <tbody>
                 <tr><td><code>SMALLINT</code></td><td><code>short</code> / <code>Short</code></td></tr>
@@ -1351,7 +1351,7 @@ con.rollback(); <span class="code-comment">Undo transaction</span></code></pre>
     </div>
     <div class="intro">
         <p>Common textbook behavior:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Isolation level</th><th>Dirty reads</th><th>Non-repeatable reads</th><th>Phantoms</th></tr></thead>
             <tbody>
                 <tr><td>Read Uncommitted</td><td>Possible</td><td>Possible</td><td>Possible</td></tr>
@@ -1424,7 +1424,7 @@ con.releaseSavepoint(named);</code></pre>
     </div>
     <div class="intro">
         <p>Important methods:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>getDatabaseProductName()</code></td><td>Database name</td></tr>
@@ -1481,7 +1481,7 @@ con.releaseSavepoint(named);</code></pre>
     </div>
     <div class="intro">
         <p>Important methods:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>getColumnCount()</code></td><td>Number of columns</td></tr>
@@ -1590,7 +1590,7 @@ isSigned(index)</code></pre>
     <div class="intro">
         <p>This is a simplified hierarchy highlighting important classes, not every JDBC exception subclass.</p>
         <p class="minor-heading"><strong>15.2 Important <code>SQLException</code> methods</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>getMessage()</code></td><td>Error explanation</td></tr>
@@ -1619,7 +1619,7 @@ isSigned(index)</code></pre>
         <p class="minor-heading"><strong>15.3 SQLState codes</strong></p>
         <p>SQLState codes provide a more standardized way to classify SQL errors than parsing error text.</p>
         <p>Examples from PostgreSQL:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>SQLState</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td><code>23505</code></td><td>Unique constraint violation</td></tr>
@@ -1704,7 +1704,7 @@ con.clearWarnings();</code></pre>
     <div class="intro">
         <p>The repository is independent of how the <code>DataSource</code> creates or obtains its connections.</p>
         <p class="minor-heading"><strong>16.2 <code>DriverManager</code> vs <code>DataSource</code></strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>DriverManager</th><th>DataSource</th></tr></thead>
             <tbody>
                 <tr><td>JDBC standard API</td><td>Yes</td><td>Yes</td></tr>
@@ -1755,7 +1755,7 @@ con.clearWarnings();</code></pre>
     <div class="intro">
         <p class="minor-heading"><strong>16.4 How JDBC pooling interfaces fit together</strong></p>
         <p>The <code>javax.sql</code> package exposes infrastructure-level interfaces.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>API</th><th>Responsibility</th></tr></thead>
             <tbody>
                 <tr><td><code>ConnectionPoolDataSource</code></td><td>Factory for pooled-connection objects</td></tr>
@@ -1943,7 +1943,7 @@ free()</code></pre>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>17.5 Other specialized SQL APIs</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>API</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>Struct</code></td><td>Represents an SQL structured type</td></tr>
@@ -2039,7 +2039,7 @@ con.setTypeMap(mappings);</code></pre>
     <div class="intro">
         <p>A <code>RowSet</code> extends the <code>ResultSet</code> interface with JavaBeans-style properties, event support and additional capabilities.</p>
         <p>The Java RowSet framework supplies five main interfaces. Oracle Docs</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>RowSet type</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>JdbcRowSet</code></td><td>Connected RowSet</td></tr>
@@ -2140,7 +2140,7 @@ javax.transaction.xa.<span class="code-class">XAException</span></code></pre>
     <div class="intro">
         <p>JDBC performance depends on the driver, database server, connection pool, SQL execution plan, network latency and how results are processed.</p>
         <p class="minor-heading"><strong>20.1 Important performance APIs</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>API</th><th>Use</th></tr></thead>
             <tbody>
                 <tr><td><code>setFetchSize(n)</code></td><td>Hint for fetching rows in groups</td></tr>
@@ -2157,7 +2157,7 @@ javax.transaction.xa.<span class="code-class">XAException</span></code></pre>
         </table></div>
         <p class="minor-heading"><strong>20.2 Fetch size vs batch size</strong></p>
         <p>These are different concepts.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th></th><th>Fetch size</th><th>Batch size</th></tr></thead>
             <tbody>
                 <tr><td>Primary purpose</td><td>Reading rows</td><td>Writing multiple operations</td></tr>
@@ -2200,7 +2200,7 @@ javax.transaction.xa.<span class="code-class">XAException</span></code></pre>
         <p>For PostgreSQL, the driver can fetch rows in groups instead of buffering the entire result set. For other drivers, fetch-size behavior differs.</p>
         <p class="minor-heading"><strong>20.4 Timeouts</strong></p>
         <p>Several timeout types exist and they solve different problems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Timeout</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Connection timeout</td><td>Limit connection establishment or pool acquisition</td></tr>
@@ -2366,7 +2366,7 @@ javax.transaction.xa.<span class="code-class">XAException</span></code></pre>
     <div class="subheading">22. JDBC in Spring Boot</div>
     <div class="intro">
         <p>Spring Boot applications commonly use JDBC through one of three approaches.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Approach</th><th>API</th><th>Typical use</th></tr></thead>
             <tbody>
                 <tr><td>Plain JDBC</td><td><code>Connection</code>, <code>PreparedStatement</code></td><td>Low-level database control</td></tr>
@@ -2533,7 +2533,7 @@ con.rollback();</code></pre>
 
     <div class="subheading">23. Common JDBC mistakes</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mistake</th><th>Why it is problematic</th><th>Better approach</th></tr></thead>
             <tbody>
                 <tr><td>Concatenating user values into SQL</td><td>SQL injection</td><td><code>PreparedStatement</code></td></tr>
@@ -2574,7 +2574,7 @@ con.rollback();</code></pre>
     <div class="subheading">25. JDBC vs Hibernate vs Spring JDBC</div>
     <div class="intro">
         <p>These technologies operate at different abstraction levels.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Aspect</th><th>JDBC</th><th>Spring JDBC</th><th>Hibernate / JPA</th></tr></thead>
             <tbody>
                 <tr><td>Abstraction</td><td>Low-level SQL API</td><td>SQL helper abstraction</td><td>ORM</td></tr>

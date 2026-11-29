@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">Basic Queue Operations</div>
 
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Description</th><th>Typical complexity</th></tr></thead>
             <tbody>
                 <tr><td><code>enqueue(x)</code></td><td>Insert at rear</td><td>O(1)</td></tr>
@@ -121,7 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="intro">
         <p>Consider the following operations on an initially empty queue.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Step</th><th>Operation</th><th>Queue (front → rear)</th><th>Result</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td><code>enqueue(10)</code></td><td><code>[10]</code></td><td>Insert 10</td></tr>
@@ -246,7 +246,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="intro">
         <p class="minor-heading"><strong>Front, rear and size</strong></p>
         <p>We maintain three variables:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td><code>front</code></td><td>Index of the next element to remove</td></tr>
@@ -413,7 +413,7 @@ front == rear
 
     <div class="intro">
         <p class="minor-heading"><strong>Complexity</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Time</th></tr></thead>
             <tbody>
                 <tr><td>Enqueue</td><td>O(1)</td></tr>
@@ -585,7 +585,7 @@ front == rear
 
     <div class="intro">
         <p class="minor-heading"><strong>Amortized time complexity</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Worst-case</th><th>Amortized</th></tr></thead>
             <tbody>
                 <tr><td>Enqueue</td><td>O(1)</td><td>O(1)</td></tr>
@@ -607,7 +607,7 @@ front == rear
     <div class="intro">
         <p>A Priority Queue is a specialized queue in which elements are removed according to their priority rather than strictly according to FIFO.</p>
         <p>Example: Operating-system task scheduling.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Task</th><th>Priority</th></tr></thead>
             <tbody>
                 <tr><td>Send email</td><td>1</td></tr>
@@ -658,7 +658,7 @@ front == rear
         <p>Java's <code>PriorityQueue</code> is not stable. Two tasks with equal priority are not guaranteed to execute in insertion order.
 		<br>When FIFO ordering among equal-priority tasks matters, include a monotonically increasing sequence number<br> as a secondary comparison key.</p>
         <p class="minor-heading"><strong>Complexity</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Time</th></tr></thead>
             <tbody>
                 <tr><td>Offer</td><td>O(log n)</td></tr>
@@ -682,7 +682,7 @@ front == rear
 
     <div class="intro">
         <p class="minor-heading"><strong>Deque operations</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td><code>addFirst(x)</code></td><td>Insert at front</td></tr>
@@ -733,7 +733,7 @@ front == rear
         <p><code>Deque</code> extends <code>Queue</code>, adding operations at both ends.</p>
         <p class="minor-heading"><strong>Methods and exception behavior</strong></p>
         <p>Java offers two styles for the main Queue operations.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Throws exception on failure</th><th>Special return on failure</th></tr></thead>
             <tbody>
                 <tr><td>Insert</td><td><code>add(e)</code></td><td><code>offer(e)</code></td></tr>
@@ -763,7 +763,7 @@ queue.offer(<span class="code-number">20</span>);
         <p><code>remove</code> and <code>element</code> throw <code>NoSuchElementException</code> for an empty queue, whereas <code>poll</code> and <code>peek</code> return <code>null</code>.</p>
         <p>Because <code>null</code> indicates absence, avoiding null queue elements is strongly recommended. Many implementations, including <code>ArrayDeque</code>, prohibit them.</p>
         <p class="minor-heading"><strong>Important Java Queue implementations</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Implementation</th><th>Ordering</th><th>Thread-safe</th><th>Main use</th></tr></thead>
             <tbody>
                 <tr><td><code>ArrayDeque</code></td><td>FIFO or LIFO</td><td>No</td><td>General-purpose queue/deque</td></tr>
@@ -860,7 +860,7 @@ queue.offer(<span class="code-number">20</span>);
     <div class="intro">
         <p>This is a form of backpressure: instead of accepting unlimited work and consuming all available memory, a bounded queue limits how far a producer can get ahead of a consumer.</p>
         <p class="minor-heading"><strong>BlockingQueue operation behavior</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Empty queue</th><th>Full queue</th></tr></thead>
             <tbody>
                 <tr><td><code>put(e)</code></td><td>Inserts normally</td><td>Blocks</td></tr>
@@ -947,7 +947,7 @@ Window size = 3</code></pre></div>
 
     <div class="intro">
         <p>Find the maximum element in every contiguous window.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Window</th><th>Maximum</th></tr></thead>
             <tbody>
                 <tr><td>[1, 3, -1]</td><td>3</td></tr>
@@ -1019,7 +1019,7 @@ Window size = 3</code></pre></div>
         <p>If fewer than V vertices are output, the graph contains a cycle.</p>
         <p>Applications include dependency resolution, build systems, and scheduling jobs with prerequisite tasks.</p>
         <p class="minor-heading"><strong>Other applications</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Application</th><th>How a queue is used</th></tr></thead>
             <tbody>
                 <tr><td>Print spooler</td><td>Print requests wait to be processed</td></tr>
@@ -1040,7 +1040,7 @@ Window size = 3</code></pre></div>
     <div class="subheading">Comparison of Queue Implementations</div>
 
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Implementation</th><th>Enqueue</th><th>Dequeue</th><th>Peek</th><th>Extra space</th></tr></thead>
             <tbody>
                 <tr><td>Array with shifting</td><td>O(1)</td><td>O(n)</td><td>O(1)</td><td>O(C)</td></tr>
@@ -1053,7 +1053,7 @@ Window size = 3</code></pre></div>
         </table></div>
         <p>Here C represents allocated queue capacity and n represents the number of stored elements. Dynamic arrays can temporarily allocate more capacity than the current element count.</p>
         <p class="minor-heading"><strong>Array-based vs. linked-list queue</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Circular array</th><th>Linked list</th></tr></thead>
             <tbody>
                 <tr><td>Memory layout</td><td>Contiguous</td><td>Separate nodes</td></tr>
@@ -1071,7 +1071,7 @@ Window size = 3</code></pre></div>
     <div class="subheading">Queue vs Stack vs Deque vs Priority Queue</div>
 
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Structure</th><th>Removal order</th><th>Typical use</th></tr></thead>
             <tbody>
                 <tr><td>Queue</td><td>FIFO</td><td>Task processing, BFS</td></tr>

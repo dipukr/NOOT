@@ -16,53 +16,34 @@
         <p>It is essentially an object-oriented way to implement a finite state machine, replacing large conditional statements with polymorphism.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content">
-            <ul>
-                <li>When an object's behavior depends on its state and must change at runtime.</li>
-                <li>When you have large conditionals that branch on the object's state.</li>
-                <li>When state-specific code is duplicated across many methods.</li>
-                <li>Typical uses: workflow engines, TCP connections, vending machines and media players.</li>
-            </ul>
-        </div>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
+            <li>When an object's behavior depends on its state and must change at runtime.</li>
+            <li>When you have large conditionals that branch on the object's state.</li>
+            <li>When state-specific code is duplicated across many methods.</li>
+            <li>Typical uses: workflow engines, TCP connections, vending machines and media players.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Removes Conditionals</div>
-            <p>It replaces bulky conditional statements with polymorphism.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Cohesive Classes</div>
-            <p>It organizes state-specific behavior into separate, cohesive classes.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">SRP and OCP</div>
-            <p>It follows the Single Responsibility and Open/Closed Principles.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Explicit Transitions</div>
-            <p>It makes state transitions explicit and easier to reason about.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">More Classes</div>
-            <p>It increases the number of classes, one per state.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Can Be Overkill</div>
-            <p>It can be overkill when there are only a few states with simple logic.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Scattered Transition Logic</div>
-            <p>Transition logic may be scattered across the state classes.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Removes Conditionals:</strong> It replaces bulky conditional statements with polymorphism.</li>
+            <li><strong>Cohesive Classes:</strong> It organizes state-specific behavior into separate, cohesive classes.</li>
+            <li><strong>SRP and OCP:</strong> It follows the Single Responsibility and Open/Closed Principles.</li>
+            <li><strong>Explicit Transitions:</strong> It makes state transitions explicit and easier to reason about.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>More Classes:</strong> It increases the number of classes, one per state.</li>
+            <li><strong>Can Be Overkill:</strong> It can be overkill when there are only a few states with simple logic.</li>
+            <li><strong>Scattered Transition Logic:</strong> Transition logic may be scattered across the state classes.</li>
+        </ul>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Java Thread</strong> &mdash; a thread moves through states like NEW, RUNNABLE, BLOCKED, WAITING and TERMINATED, each allowing different operations.</li>

@@ -53,7 +53,7 @@
     <div class="intro">
         <p>An <em>architecture style</em> describes a recurring way of organizing system elements, responsibilities, dependencies and interactions.</p>
         <p class="minor-heading"><strong>Structural and application organization styles</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Architecture</th><th>Main idea</th><th>Typical use</th></tr></thead>
             <tbody>
                 <tr><td><strong>Layered (N-layer)</strong></td><td>Code is organized into logical layers</td><td>Enterprise CRUD applications</td></tr>
@@ -76,7 +76,7 @@
         <p><strong>Limitations:</strong> Business logic may become tightly coupled to framework and persistence details; changes can propagate across layers.</p>
         <p>Layered Architecture describes logical dependencies. N-tier Architecture additionally emphasizes physical deployment boundaries, so the two terms should not always be treated as identical.</p>
         <p class="minor-heading"><strong>Application decomposition and service styles</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Architecture</th><th>Main idea</th><th>Advantages</th><th>Challenges</th></tr></thead>
             <tbody>
                 <tr><td><strong>Monolithic</strong></td><td>Application deployed as one unit</td><td>Easy initial development and operations</td><td>Large deployments may become difficult</td></tr>
@@ -89,7 +89,7 @@
         </table></div>
         <p>Microservices are not simply a monolith split into multiple Spring Boot projects. Their key characteristics include business-oriented boundaries, independent deployment and ownership of service data.</p>
         <p class="minor-heading"><strong>Communication and processing styles</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Architecture</th><th>Main idea</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td><strong>Event-Driven</strong></td><td>Components react to published events</td><td>Kafka <code>OrderPlaced</code> event</td></tr>
@@ -103,7 +103,7 @@
         </table></div>
         <p>A subtle distinction: <strong>asynchronous communication is a communication mechanism, while Event-Driven Architecture is a broader organizing style</strong>. An asynchronous task queue does not automatically make a system event-driven.</p>
         <p class="minor-heading"><strong>Distributed and infrastructure-oriented styles</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Architecture</th><th>Main idea</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td><strong>Centralized</strong></td><td>Primary processing controlled from a central system</td><td>Traditional application server</td></tr>
@@ -131,7 +131,7 @@
         <p>A <strong>Software Architecture Pattern</strong> is a reusable solution to a recurring architectural problem.</p>
         <p>There is some overlap between architecture styles and patterns in industry terminology. For example, Layered Architecture and Hexagonal Architecture may be called either a style or a pattern.</p>
         <p>A useful working distinction:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th><th>Examples</th></tr></thead>
             <tbody>
                 <tr><td>Architecture style</td><td>Overall organization of a system</td><td>Layered, Microservices, Event-Driven</td></tr>
@@ -147,7 +147,7 @@
     <div class="subheading">Major Architectural Patterns by Category</div>
     <div class="intro">
         <p class="minor-heading"><strong>Application structure patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>MVC / MVVM</td><td>Separate interface responsibilities</td></tr>
@@ -159,7 +159,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Distributed transaction and data patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Saga</td><td>Coordinate a multi-service business txn using local transactions and compensations</td></tr>
@@ -171,7 +171,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Communication and integration patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Publish–Subscribe</td><td>Distribute events to interested consumers</td></tr>
@@ -183,7 +183,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Reliability and resilience patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Circuit Breaker</td><td>Stop repeatedly calling an unhealthy dependency</td></tr>
@@ -196,7 +196,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Data and performance patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Cache-Aside</td><td>Load missing cache entries from persistent storage</td></tr>
@@ -208,7 +208,7 @@
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Deployment and infrastructure patterns</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Pattern</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Sidecar</td><td>Run supporting functionality beside an application</td></tr>
@@ -239,7 +239,7 @@
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Detailed comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Aspect</th><th>Software Architecture</th><th>System Design</th></tr></thead>
             <tbody>
                 <tr><td>Primary focus</td><td>Fundamental software structures and decisions</td><td>Complete system design</td></tr>
@@ -273,7 +273,7 @@
         <p>Assume the requirements include 2,000 requests/second at peak, 99.95% monthly availability and p95 read latency below 300 ms. These are hypothetical design targets.</p>
         <p class="minor-heading"><strong>Step 1 — Software Architecture decisions</strong></p>
         <p>An architect might select:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Decision</th><th>Selected approach</th><th>Why</th></tr></thead>
             <tbody>
                 <tr><td>Application decomposition</td><td>Microservices</td><td>Independently evolving business capabilities</td></tr>
@@ -296,7 +296,7 @@
     <div class="intro">
         <p>Simplified conceptual diagram. Actual designs also specify authentication, inventory data ownership, service-to-service calls, failure flows and observability.</p>
         <p>The system designer now determines the operational details.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Area</th><th>System Design decisions</th></tr></thead>
             <tbody>
                 <tr><td>Load balancing</td><td>How traffic is distributed between application replicas</td></tr>
@@ -324,7 +324,7 @@
     <div class="subheading">HLD vs LLD vs Software Architecture</div>
     <div class="intro">
         <p>These concepts are closely connected.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Category</th><th>HLD (High-Level Design)</th><th>LLD (Low-Level Design)</th></tr></thead>
             <tbody>
                 <tr><td>Abstraction</td><td>System components and interactions</td><td>Internal class and module details</td></tr>
@@ -339,7 +339,7 @@
         <p>Software Architecture heavily overlaps HLD, while LLD elaborates architecture into implementable designs. The exact division depends on the organization.</p>
         <p class="minor-heading"><strong>Common documentation approaches</strong></p>
         <p>The C4 Model is especially useful for documenting these levels.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>C4 Level</th><th>Shows</th></tr></thead>
             <tbody>
                 <tr><td>Level 1 — System Context</td><td>Users, external systems, system boundary</td></tr>
@@ -354,7 +354,7 @@
     <div class="subheading">Choosing an Architecture: Practical Guidance</div>
     <div class="intro">
         <p>Architecture should be driven by requirements, constraints and trade-offs rather than popularity.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Scenario</th><th>Reasonable starting point</th><th>Important consideration</th></tr></thead>
             <tbody>
                 <tr><td>Small CRUD application</td><td>Layered Monolith</td><td>Keep implementation simple</td></tr>

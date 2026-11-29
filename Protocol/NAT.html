@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">2. Public IP addresses vs private IP addresses</div>
     <div class="intro">
         <p>Before understanding NAT, you must distinguish public and private addresses.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Property</th><th>Private IPv4</th><th>Public IPv4</th></tr></thead>
             <tbody>
                 <tr><td>Globally unique</td><td>No</td><td>Normally yes</td></tr>
@@ -108,7 +108,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </table></div>
         <p class="minor-heading"><strong>Private IPv4 ranges</strong></p>
         <p>RFC 1918 defines three ranges:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Address range</th><th>CIDR</th><th>Number of addresses</th></tr></thead>
             <tbody>
                 <tr><td><code>10.0.0.0</code> – <code>10.255.255.255</code></td><td><code>/8</code></td><td>16,777,216</td></tr>
@@ -144,7 +144,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">3. How NAT works internally: step by step</div>
     <div class="intro">
         <p>Assume the following topology:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>IP address</th></tr></thead>
             <tbody>
                 <tr><td>Laptop</td><td><code>192.168.1.10</code></td></tr>
@@ -232,7 +232,7 @@ AFTER REVERSE TRANSLATION
         <p>The answer is its translation and connection-tracking state.</p>
         <p class="minor-heading"><strong>Example NAT table</strong></p>
         <p>Suppose three machines open TCP connections to the same server.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Internal endpoint</th><th>External translated endpoint</th><th>Destination</th></tr></thead>
             <tbody>
                 <tr><td><code>192.168.1.10:50000</code></td><td><code>203.0.113.10:40001</code></td><td><code>198.51.100.80:443</code></td></tr>
@@ -382,7 +382,7 @@ External address pool:
         <p>If both external addresses are occupied, another internal host cannot obtain an additional simultaneous one-to-one binding until an address becomes available.</p>
         <p>Dynamic NAPT avoids this particular limitation by sharing external addresses through ports.</p>
         <p class="minor-heading"><strong>5.6 NAT comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Type</th><th>What changes?</th><th>Typical application</th></tr></thead>
             <tbody>
                 <tr><td>SNAT</td><td>Source address, sometimes source port</td><td>Outbound access</td></tr>
@@ -417,7 +417,7 @@ External address pool:
     <div class="intro">
         <p>NAT is not a distinct OSI layer.</p>
         <p>Traditional IPv4 NAT operates primarily on IP packet headers at Layer 3, while NAPT also examines and modifies Layer 4 transport identifiers such as TCP and UDP ports.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Layer</th><th>Technology</th><th>NAT relationship</th></tr></thead>
             <tbody>
                 <tr><td>7 — Application</td><td>HTTP, DNS</td><td>Usually not directly interpreted by basic NAT</td></tr>
@@ -470,7 +470,7 @@ Host: api.example.com</code></pre></div>
     <div class="intro">
         <p>This is the normal high-level forwarded-packet path. Packets generated locally or delivered to the local machine take different paths, involving <code>OUTPUT</code> or <code>INPUT</code> rather than <code>FORWARD</code>.</p>
         <p>The major Netfilter hooks are:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Hook</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>PREROUTING</code></td><td>Process incoming packets before routing</td></tr>
@@ -824,7 +824,7 @@ Unsolicited reply: null</code></pre></div>
     <div class="subheading">13. NAT vs Firewall vs Proxy vs Load Balancer</div>
     <div class="intro">
         <p>These mechanisms are related, but solve different problems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Primary job</th><th>Usually changes</th></tr></thead>
             <tbody>
                 <tr><td>NAT</td><td>Translate network endpoints</td><td>IP/port</td></tr>
@@ -971,7 +971,7 @@ NAT translates to:
 
     <div class="subheading">16. NAT limitations and production challenges</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Challenge</th><th>Explanation</th><th>Typical mitigation</th></tr></thead>
             <tbody>
                 <tr><td>Port exhaustion</td><td>Too many mappings compete for available external ports</td><td>Additional external IPs, connection reuse, capacity planning</td></tr>
@@ -999,7 +999,7 @@ NAT translates to:
     <div class="subheading">17. NAT troubleshooting cheat sheet</div>
     <div class="intro">
         <p>On Linux, these commands are particularly useful.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Goal</th><th>Command</th></tr></thead>
             <tbody>
                 <tr><td>Show addresses</td><td><code>ip -4 addr</code></td></tr>

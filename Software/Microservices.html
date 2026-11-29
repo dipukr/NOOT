@@ -21,48 +21,31 @@
         <img src="../static/monolith-vs-microservices.svg" alt="Monolithic architecture: UI, business logic and data access layer in one unit over a single database. Microservice architecture: the UI talks to many separate microservices, each with its own database" style="width:100%;max-width:760px">
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">Key points</div>
+    <div class="intro">
+        <ul>
             <li>The key trait is independent development, deployment and scaling per module.</li>
             <li>Communication happens through lightweight protocols like REST or messaging.</li>
             <li>Each service typically owns its own database.</li>
             <li>Best for large systems and multiple autonomous teams.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Agility</div>
-            <p>Teams deliver faster because they deploy their services independently.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Independent Scalability</div>
-            <p>You can scale individual services instead of the whole application.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Fault Isolation</div>
-            <p>A failure in one service stays isolated and does not bring down the rest.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Team Autonomy</div>
-            <p>Small teams can independently own and evolve specific services.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Operational Complexity</div>
-            <p>Managing a distributed system is harder than managing a single monolith.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Communication Overhead</div>
-            <p>Calls between services add network latency and require careful error handling.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Data Consistency</div>
-            <p>Maintaining consistency across independent services and databases is difficult.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Agility:</strong> Teams deliver faster because they deploy their services independently.</li>
+            <li><strong>Independent Scalability:</strong> You can scale individual services instead of the whole application.</li>
+            <li><strong>Fault Isolation:</strong> A failure in one service stays isolated and does not bring down the rest.</li>
+            <li><strong>Team Autonomy:</strong> Small teams can independently own and evolve specific services.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Operational Complexity:</strong> Managing a distributed system is harder than managing a single monolith.</li>
+            <li><strong>Communication Overhead:</strong> Calls between services add network latency and require careful error handling.</li>
+            <li><strong>Data Consistency:</strong> Maintaining consistency across independent services and databases is difficult.</li>
+        </ul>
     </div>
 </div>
 </body>

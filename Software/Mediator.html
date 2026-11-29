@@ -18,7 +18,7 @@
         <p>Mediator pattern is used for coordinating communication while the proxy pattern is used for controlling access.</p>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Components</div>
         <div class="section-content">
             <ul>
@@ -30,32 +30,21 @@
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Low Coupling</div>
-            <p>Promotes low coupling between components by routing their communication through a central mediator.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Easier Maintenance</div>
-            <p>Simplifies maintenance and enhances reusability since components no longer depend on each other directly.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Centralized Communication</div>
-            <p>Centralizes complex communications in one place, making the interactions easier to follow and manage.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">God Object Risk</div>
-            <p>The mediator can become a God object if it accumulates too much responsibility and grows too complex.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Poor Scalability</div>
-            <p>Too much logic packed inside the mediator can lead to poor scalability as the system grows.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Low Coupling:</strong> Promotes low coupling between components by routing their communication through a central mediator.</li>
+            <li><strong>Easier Maintenance:</strong> Simplifies maintenance and enhances reusability since components no longer depend on each other directly.</li>
+            <li><strong>Centralized Communication:</strong> Centralizes complex communications in one place, making the interactions easier to follow and manage.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>God Object Risk:</strong> The mediator can become a God object if it accumulates too much responsibility and grows too complex.</li>
+            <li><strong>Poor Scalability:</strong> Too much logic packed inside the mediator can lead to poor scalability as the system grows.</li>
+        </ul>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>java.util.Timer</strong> &mdash; coordinates scheduling and execution of TimerTask objects without them knowing each other.</li>

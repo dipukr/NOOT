@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">Main Objectives of System Design</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Objective</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Scalability</td><td>Handle increasing users, requests and data</td></tr>
@@ -66,7 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">System Design vs Software Architecture vs Software Design</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Aspect</th><th>System Design</th><th>Software Architecture</th><th>Software Design</th></tr></thead>
             <tbody>
                 <tr><td>Focus</td><td>End-to-end system</td><td>Overall structural organization</td><td>Internal implementation</td></tr>
@@ -103,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">Core Concepts of System Design</div>
     <div class="intro">
         <p>This is the main conceptual map of the subject.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Area</th><th>Important concepts</th></tr></thead>
             <tbody>
                 <tr><td>Requirements Engineering</td><td>Functional requirements, non-functional requirements, constraints, assumptions</td></tr>
@@ -127,7 +127,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Each area contains multiple concepts, technologies, patterns and trade-offs.</p>
         <p class="minor-heading"><strong>Fundamental System Design concepts</strong></p>
         <p>The following concepts form the foundation of modern system design.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th><th>Common techniques</th></tr></thead>
             <tbody>
                 <tr><td>Scalability</td><td>Ability to accommodate growth</td><td>Horizontal/vertical scaling</td></tr>
@@ -172,7 +172,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>For example, a service may handle 10,000 requests per second but still have poor p99 latency. High throughput does not automatically mean low latency.</p>
         <p class="minor-heading"><strong>Availability vs Reliability</strong></p>
         <p><strong>Availability</strong> is the proportion of time a system is operational and usable. <strong>Reliability</strong> concerns whether it continues delivering correct service over a period.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Availability target</th><th>Approximate maximum downtime/year</th></tr></thead>
             <tbody>
                 <tr><td>99%</td><td>3.65 days</td></tr>
@@ -186,7 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">Important System Design Metrics</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Metric</th><th>What it measures</th></tr></thead>
             <tbody>
                 <tr><td>Latency</td><td>Time required to process an operation</td></tr>
@@ -217,7 +217,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Logical architecture only. Actual data flows, replicas, network boundaries and service topology depend on requirements.</p>
         <p>In a real application, cross-cutting capabilities such as authentication, logging, tracing, metrics, service discovery, configuration and deployment management support this architecture.</p>
         <p>Each building block solves a distinct problem.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Purpose</th><th>Examples</th></tr></thead>
             <tbody>
                 <tr><td>Client</td><td>User-facing interface</td><td>Browser, Android, iOS</td></tr>
@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">Types of System Architecture</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Architecture</th><th>Description</th><th>Suitable use cases</th></tr></thead>
             <tbody>
                 <tr><td>Monolithic</td><td>All major functionality deployed as one application</td><td>Small and medium applications</td></tr>
@@ -394,7 +394,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="intro">
         <p>Illustrative success path, not a production transaction protocol. Failure handling, compensation, idempotency and reliable event publication must also be designed.</p>
         <p class="minor-heading"><strong>Important design decisions</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Problem</th><th>Potential solution</th><th>Why</th></tr></thead>
             <tbody>
                 <tr><td>Duplicate order submissions</td><td>Idempotency key</td><td>Avoid duplicate orders</td></tr>
@@ -407,7 +407,7 @@ document.addEventListener("DOMContentLoaded", function () {
             </tbody>
         </table></div>
         <p>This simple example involves numerous System Design decisions.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Design decision</th><th>Possible solution</th></tr></thead>
             <tbody>
                 <tr><td>How to expose APIs?</td><td>REST APIs with Spring Boot</td></tr>
@@ -432,7 +432,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p><strong>Security Design</strong> covers authentication, authorization, TLS, secrets management, input validation, encryption, least-privilege access, audit logging and abuse prevention.</p>
         <p><strong>Operational Design</strong> covers deployment automation, monitoring, incident response, capacity planning, backup restoration and disaster recovery.</p>
         <p>Important operational measurements include:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>SLI</td><td>Service Level Indicator, such as successful request ratio</td></tr>
@@ -449,7 +449,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">Common Trade-offs in System Design</div>
     <div class="intro">
         <p>System design is fundamentally about trade-offs, not universally correct technologies.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Decision</th><th>Main benefit</th><th>Trade-off</th></tr></thead>
             <tbody>
                 <tr><td>Monolith vs microservices</td><td>Simplicity vs independent deployment</td><td>Coordination and operational overhead</td></tr>
@@ -461,7 +461,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 <tr><td>Managed vs self-hosted infrastructure</td><td>Less operational burden vs more direct control</td><td>Cost, portability, customization</td></tr>
             </tbody>
         </table></div>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Trade-off</th><th>Decision</th></tr></thead>
             <tbody>
                 <tr><td>Consistency vs availability under network partition</td><td>How to handle operations during partition failures</td></tr>
@@ -477,7 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="subheading">System Design Learning Roadmap</div>
     <div class="intro">
         <p>A useful order for mastering System Design:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Stage</th><th>Topics</th></tr></thead>
             <tbody>
                 <tr><td>Foundations</td><td>Networking, HTTP, DNS, operating systems, databases, concurrency, latency, throughput</td></tr>

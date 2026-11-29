@@ -17,44 +17,30 @@
         <p><code>notify</code> or <code>notifyAll</code> wakes waiting threads to re-check their condition.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>When one thread must wait for data another thread will produce.</li>
             <li><code>wait</code>, <code>notify</code>, <code>notifyAll</code> require owning the object's monitor.</li>
             <li>Always call <code>wait</code> inside a loop that re-checks the condition (spurious wakeups).</li>
             <li>Prefer <code>notifyAll</code> unless you can prove one waiter suffices.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Avoids Busy Waiting</div>
-            <p>It suspends idle threads instead of spinning, so no CPU cycles are wasted while waiting.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Built Into Every Object</div>
-            <p>The wait-notify mechanism is built into every Java object's monitor, requiring no extra libraries.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Foundation For Patterns</div>
-            <p>It forms the foundation for producer-consumer and other coordination patterns.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Easy To Misuse</div>
-            <p>It is easy to misuse, leading to missed signals and lost notifications.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Requires Monitor Ownership</div>
-            <p>You must hold the monitor or an <code>IllegalMonitorStateException</code> is thrown.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Safer Alternatives Exist</div>
-            <p>Higher-level constructs like <code>BlockingQueue</code> are usually safer to use.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Avoids Busy Waiting:</strong> It suspends idle threads instead of spinning, so no CPU cycles are wasted while waiting.</li>
+            <li><strong>Built Into Every Object:</strong> The wait-notify mechanism is built into every Java object's monitor, requiring no extra libraries.</li>
+            <li><strong>Foundation For Patterns:</strong> It forms the foundation for producer-consumer and other coordination patterns.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Easy To Misuse:</strong> It is easy to misuse, leading to missed signals and lost notifications.</li>
+            <li><strong>Requires Monitor Ownership:</strong> You must hold the monitor or an <code>IllegalMonitorStateException</code> is thrown.</li>
+            <li><strong>Safer Alternatives Exist:</strong> Higher-level constructs like <code>BlockingQueue</code> are usually safer to use.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

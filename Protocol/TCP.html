@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="intro">
         <p>Example:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Field</th><th>Value</th></tr></thead>
             <tbody>
                 <tr><td>Source IP</td><td>192.168.1.10</td></tr>
@@ -115,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Header layout based on RFC 9293. The payload is not part of the header.</p>
         <p>A TCP header is 20 bytes minimum and 60 bytes maximum, including optional fields.</p>
         <p class="minor-heading"><strong>TCP header fields explained</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Field</th><th>Size</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Source port</td><td>16 bits</td><td>Identifies the sending application</td></tr>
@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </table></div>
         <p>The data offset is measured in 4-byte units. For instance, a data offset of <code>5</code> represents a 20-byte TCP header; a data offset of <code>8</code> represents a 32-byte TCP header.</p>
         <p class="minor-heading"><strong>TCP control flags</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Flag</th><th>Full name</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>SYN</td><td>Synchronize</td><td>Establish a connection and synchronize sequence numbers</td></tr>
@@ -149,7 +149,7 @@ document.addEventListener("DOMContentLoaded", function () {
         </table></div>
         <p>The flags are control bits, not separate TCP packet formats. For example, a segment can have both <code>PSH</code> and <code>ACK</code> enabled.</p>
         <p class="minor-heading"><strong>TCP options</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Option</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>MSS</td><td>Negotiates maximum TCP payload size per segment in a direction</td></tr>
@@ -298,7 +298,7 @@ ACK = 1011</code></pre></div>
         <p class="minor-heading"><strong>Cumulative acknowledgments</strong></p>
         <p>TCP normally uses cumulative ACKs.</p>
         <p>Suppose the sender transmits three segments, each containing 500 bytes.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Segment</th><th>Sequence numbers</th><th>Receiver ACK after in-order receipt</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td>1001–1500</td><td>1501</td></tr>
@@ -440,7 +440,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
         <p>Even if the receiver can accept 10 MB of data, routers along the network path might not have enough capacity to handle it all at once.</p>
         <p>TCP therefore maintains a separate congestion window, called <code>cwnd</code>.</p>
         <p class="minor-heading"><strong>Receive window vs congestion window</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Attribute</th><th>Receive window (<code>rwnd</code>)</th><th>Congestion window (<code>cwnd</code>)</th></tr></thead>
             <tbody>
                 <tr><td>Protects</td><td>Receiver</td><td>Network</td></tr>
@@ -467,7 +467,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
         <p class="minor-heading"><strong>Slow start</strong></p>
         <p>Slow start is a congestion-control phase used to increase the sending rate quickly while learning about network capacity.</p>
         <p>Conceptually, with an initial congestion window of 1 MSS:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>RTT round</th><th>Congestion window</th></tr></thead>
             <tbody>
                 <tr><td>0</td><td>1 MSS</td></tr>
@@ -489,7 +489,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
         <p>Fast recovery allows transmission to continue without restarting at the smallest possible sending window.</p>
         <p>A retransmission timeout generally indicates a more serious lack of delivery feedback and causes stronger recovery behavior.</p>
         <p class="minor-heading"><strong>Modern congestion-control algorithms</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Algorithm</th><th>General approach</th></tr></thead>
             <tbody>
                 <tr><td>TCP Reno</td><td>Classic loss-based AIMD</td></tr>
@@ -529,7 +529,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
         <p class="minor-heading"><strong>Segmentation example</strong></p>
         <p>Suppose an application writes 5,000 bytes and the effective MSS is 1,460 bytes.</p>
         <p>TCP might segment the data as:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Segment</th><th>Payload size</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td>1,460 B</td></tr>
@@ -589,7 +589,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
         <p>RST means Reset.</p>
         <p>A TCP reset can be used to abruptly terminate a connection or reject a connection attempt.</p>
         <p>Examples include a connection attempt to a closed port or an endpoint that aborts a connection.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>FIN</th><th>RST</th></tr></thead>
             <tbody>
                 <tr><td>Graceful shutdown of one sending direction</td><td>Abrupt connection reset</td></tr>
@@ -605,7 +605,7 @@ Measured RTT ≈ 60 ms</code></pre></div>
 
     <div class="intro">
         <p>TCP maintains a state machine for each connection.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>State</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>CLOSED</td><td>No active connection</td></tr>
@@ -662,7 +662,7 @@ read #3 → "ld"</code></pre></div>
         <p>TCP guarantees that the received bytes will be in the correct order, not that each <code>read()</code> corresponds to one <code>write()</code>.</p>
         <p class="minor-heading"><strong>How applications define message boundaries</strong></p>
         <p>Applications implement their own framing rules, such as:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Technique</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>Fixed-length</td><td>Every message is exactly 128 bytes</td></tr>
@@ -876,7 +876,7 @@ Server received: Second message</code></pre></div>
 
     <div class="intro">
         <p class="minor-heading"><strong>How this maps to TCP</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Java operation</th><th>TCP/networking behavior</th></tr></thead>
             <tbody>
                 <tr><td><code>new ServerSocket(9090)</code></td><td>Creates and binds a listening socket</td></tr>
@@ -987,7 +987,7 @@ Client → Server  [ACK]      Ack=5002</code></pre></div>
         <p>The exact trace will vary. For instance, ACKs may be delayed or piggybacked, segmentation may differ, and FIN/ACK messages may be combined.</p>
         <p class="minor-heading"><strong>Wireshark filters</strong></p>
         <p>In Wireshark you can use these display filters:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Filter</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>tcp</code></td><td>Show TCP packets</td></tr>
@@ -1006,7 +1006,7 @@ Client → Server  [ACK]      Ack=5002</code></pre></div>
 
     <div class="intro">
         <p>UDP is another major transport-layer protocol, but it provides a much simpler communication service.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>TCP</th><th>UDP</th></tr></thead>
             <tbody>
                 <tr><td>Connection</td><td>Connection-oriented</td><td>Connectionless</td></tr>
@@ -1078,7 +1078,7 @@ Client → Server  [ACK]      Ack=5002</code></pre></div>
     <div class="subheading">Frequently misunderstood TCP concepts</div>
 
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Misconception</th><th>Correct explanation</th></tr></thead>
             <tbody>
                 <tr><td>TCP assigns sequence numbers to packets</td><td>TCP sequence numbers identify byte positions</td></tr>
@@ -1098,7 +1098,7 @@ Client → Server  [ACK]      Ack=5002</code></pre></div>
     <div class="subheading">Important TCP terminology</div>
 
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Term</th><th>Definition</th></tr></thead>
             <tbody>
                 <tr><td>Segment</td><td>TCP header plus optional data</td></tr>

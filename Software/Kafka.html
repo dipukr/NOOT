@@ -512,7 +512,7 @@ consumer.commitSync(offsets);</code></pre>
 
     <div class="subheading">52&ndash;54. Subscribe vs Assign, Seeking, Pause/Resume</div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Fine-grained control</div>
         <div class="section-content"><ul>
             <li>Subscribe (<code>consumer.subscribe(List.of("orders"))</code>) lets Kafka manage partition assignment via the group.</li>
@@ -549,7 +549,7 @@ record.headers().forEach(header -&gt;
 
     <div class="subheading">Throughput and Sequential Writes</div>
 
-    <div class="section advantages">
+    <div class="section green-box">
         <div class="section-title">Why Kafka is fast</div>
         <div class="section-content">
             <div class="card-grid">

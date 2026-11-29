@@ -118,7 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li>Readers cannot execute while a writer holds the lock.</li>
         </ul>
         <p class="minor-heading"><strong>Read&ndash;write lock compatibility</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Lock held by</th><th>Read requested</th><th>Write requested</th></tr></thead>
             <tbody>
                 <tr><td>Read held</td><td>Allowed</td><td>Blocked</td></tr>
@@ -287,7 +287,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="subheading">Reader&ndash;Writer Lock versus Mutex</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Mutex / <code>synchronized</code></th><th>Reader&ndash;Writer Lock</th></tr></thead>
             <tbody>
                 <tr><td>Concurrent readers</td><td>No</td><td>Yes</td></tr>
@@ -364,7 +364,7 @@ R5 acquires read lock
     <div class="subheading">7. How does this relate to SQL Server?</div>
     <div class="intro">
         <p>SQL Server uses a related concept through shared and exclusive database locks.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>SQL Server lock</th><th>Purpose</th><th>Java analogy</th></tr></thead>
             <tbody>
                 <tr><td>Shared (<code>S</code>)</td><td>Reading data</td><td>Read lock</td></tr>

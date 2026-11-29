@@ -167,7 +167,7 @@
         </div>
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-content"><ul>
             <li><strong>Shared heap, private stack</strong><br>Threads of one process share objects on the heap, so shared mutable data needs locks, atomics or immutability.<br> Local variables live on each thread&rsquo;s own stack and are safe.</li>
             <li><strong>Prefer <code>Runnable</code></strong><br>Pass a <code>Runnable</code> or lambda to <code>Thread</code> instead of extending it, so the task stays separate from the thread and the class can still extend something else.</li>

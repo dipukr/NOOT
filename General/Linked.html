@@ -263,7 +263,7 @@ second.next = third;
     </div>
     <div class="intro">
         <p>The addresses are conceptual: JVM manages actual object placement and may move objects during garbage collection.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Characteristic</th><th>Array</th><th>Linked list</th></tr></thead>
             <tbody>
                 <tr><td>Memory layout</td><td>Contiguous element storage</td><td>Independently allocated nodes</td></tr>
@@ -744,7 +744,7 @@ n.prev = n.next = <span class="code-keyword">null</span>;</code></pre>
 
     <div class="subheading">Time and space complexity</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Singly (head + tail)</th><th>Doubly (head + tail)</th><th>ArrayList (dynamic array)</th></tr></thead>
             <tbody>
                 <tr><td>Read head / tail</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
@@ -1031,7 +1031,7 @@ list.remove(<span class="code-class">Integer</span>.valueOf(<span class="code-nu
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method family</th><th>Empty behavior</th></tr></thead>
             <tbody>
                 <tr><td>getFirst / getLast / removeFirst / removeLast</td><td>Throws NoSuchElementException</td></tr>
@@ -1101,7 +1101,7 @@ list.remove(<span class="code-class">Integer</span>.valueOf(<span class="code-nu
         <p class="minor-heading"><strong>Concurrency</strong></p>
         <p>Multiple pointer assignments are not a single atomic operation. Concurrent writers can lose nodes, corrupt links or produce inconsistent size counters. Even <code>volatile</code> on next does not make compound operations atomic. Guard all reads/writes with a common lock, or choose a concurrent collection such as ConcurrentLinkedQueue, ConcurrentLinkedDeque or LinkedBlockingQueue according to semantics. Lock-free lists use CAS and careful publication, deletion and reclamation protocols; they are not equivalent to ordinary lists with atomic references.</p>
         <p class="minor-heading"><strong>Common mistakes</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Bug</th><th>Prevention</th></tr></thead>
             <tbody>
                 <tr><td>Losing suffix during insertion/reversal</td><td>Save the old successor before overwriting next.</td></tr>

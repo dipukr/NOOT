@@ -17,7 +17,7 @@
         <p>In Java the pattern is often implemented with the <code>Cloneable</code> interface and the <code>clone</code> method, taking care to choose between shallow and deep copying.</p>
     </div>
 
-    <div class="section advantages">
+    <div class="section green-box">
         <div class="section-title">Use Prototype when</div>
         <div class="section-content">
             <div class="card-grid">
@@ -42,48 +42,25 @@
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Reduced Creation Cost</div>
-            <p>Expensive initialization can be avoided for every new object by copying an initialized prototype.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Preserves Object State</div>
-            <p>A clone starts with the prototype's already-configured state.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Less Repeated Construction</div>
-            <p>Common configuration lives in the prototype instead of being rebuilt each time.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Hides Complex Construction</div>
-            <p>The client does not need to know how the object was originally built.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Runtime Configuration</div>
-            <p>Different prototypes can represent different predefined configurations chosen at runtime.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Cloning Can Be Complicated</div>
-            <p>Complex object graphs require careful, correct copying.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Shallow-Copy Bugs</div>
-            <p>Mutable nested objects may accidentally remain shared between original and clone.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Deep-Copy Complexity</div>
-            <p>Nested references, circular references and resource ownership make copying difficult.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Maintenance Burden</div>
-            <p>Whenever the object structure changes, the copy logic may also need to change.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Reduced Creation Cost:</strong> Expensive initialization can be avoided for every new object by copying an initialized prototype.</li>
+            <li><strong>Preserves Object State:</strong> A clone starts with the prototype's already-configured state.</li>
+            <li><strong>Less Repeated Construction:</strong> Common configuration lives in the prototype instead of being rebuilt each time.</li>
+            <li><strong>Hides Complex Construction:</strong> The client does not need to know how the object was originally built.</li>
+            <li><strong>Runtime Configuration:</strong> Different prototypes can represent different predefined configurations chosen at runtime.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Cloning Can Be Complicated:</strong> Complex object graphs require careful, correct copying.</li>
+            <li><strong>Shallow-Copy Bugs:</strong> Mutable nested objects may accidentally remain shared between original and clone.</li>
+            <li><strong>Deep-Copy Complexity:</strong> Nested references, circular references and resource ownership make copying difficult.</li>
+            <li><strong>Maintenance Burden:</strong> Whenever the object structure changes, the copy logic may also need to change.</li>
+        </ul>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Java Object.clone()</strong> &mdash; the language-level prototype mechanism where a Cloneable object copies itself field by field.</li>
@@ -332,7 +309,7 @@ document.setTags(<span class="code-class">List</span>.of(<span class="code-strin
         <img src="../static/prototype-copy.svg" alt="Shallow copy shares one Address object between original and clone; deep copy gives each employee its own independent Address">
     </div>
 
-    <div class="code-block"><pre><code><span class="code-keyword">public class</span> <span class="code-class">Employee</span> <span class="code-keyword">implements</span> <span class="code-class">Cloneable/span>&lt;<span class="code-class">Employee</span>&gt; {
+    <div class="code-block"><pre><code><span class="code-keyword">public class</span> <span class="code-class">Employee</span> <span class="code-keyword">implements</span> <span class="code-class">Cloneable</span>&lt;<span class="code-class">Employee</span>&gt; {
     <span class="code-keyword">private</span> <span class="code-class">String</span> name;
     <span class="code-keyword">private</span> <span class="code-class">Address</span> address;
 

@@ -175,7 +175,7 @@ Engine stopped</code></pre>
         </ol>
         <p>This is called <strong>delegation</strong>, a fundamental mechanism used in composition.</p>
         <p class="minor-heading"><strong>Composition vs inheritance</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Composition</th><th>Inheritance</th></tr></thead>
             <tbody>
                 <tr><td>Represents HAS-A or USES-A</td><td>Represents IS-A</td></tr>
@@ -783,7 +783,7 @@ sms.send(<span class="code-string">"+919876543210"</span>, <span class="code-str
         <p>Spring injects the <code>CardPaymentGateway</code> into <code>CheckoutService</code>.</p>
         <p>If the application needs a different implementation, we can change the injection configuration without changing <code>CheckoutService</code>&rsquo;s business logic.</p>
         <p>This demonstrates the relationship between three important concepts:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Composition</td><td><code>CheckoutService</code> contains a <code>PaymentGateway</code> reference</td></tr>
@@ -797,7 +797,7 @@ sms.send(<span class="code-string">"+919876543210"</span>, <span class="code-str
 
     <div class="subheading">10. Composition vs inheritance — deeper design comparison</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Design concern</th><th>Inheritance</th><th>Composition</th></tr></thead>
             <tbody>
                 <tr><td>Relationship</td><td>IS-A</td><td>HAS-A / USES-A</td></tr>
@@ -946,7 +946,7 @@ penguin.move(); <span class="code-comment">Walking</span></code></pre>
 
     <div class="subheading">13. Important distinctions</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Relationship to composition</th></tr></thead>
             <tbody>
                 <tr><td>Encapsulation</td><td>Keeps an object&rsquo;s internal collaborators and implementation hidden behind its public API</td></tr>

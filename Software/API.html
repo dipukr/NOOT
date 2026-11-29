@@ -17,45 +17,31 @@
         <p>Well-designed APIs use clear resources, correct HTTP semantics, versioning and predictable errors.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Model resources as nouns; use HTTP verbs (GET, POST, PUT, DELETE) for actions.</li>
             <li>Return correct status codes (200, 201, 400, 404, 500) and consistent error bodies.</li>
             <li>Version the API (e.g. /v1) so changes do not break existing clients.</li>
             <li>Use pagination, filtering and sorting for large collections.</li>
             <li>Secure with authentication/authorization; validate all inputs; keep responses idempotent where possible.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Easy Integration</div>
-            <p>Predictable, consistent APIs are easy to learn and integrate.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Safe Evolution</div>
-            <p>Versioning and clear contracts allow the API to evolve safely.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Simpler Client Handling</div>
-            <p>Proper status codes and errors simplify how clients handle responses.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Rigid Public Contracts</div>
-            <p>Public contracts are hard to change once clients depend on them.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Over-Engineering Risk</div>
-            <p>Too many options and over-engineering hurt usability.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Maintenance Burden</div>
-            <p>Versioning and backward compatibility add ongoing maintenance burden.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Easy Integration:</strong> Predictable, consistent APIs are easy to learn and integrate.</li>
+            <li><strong>Safe Evolution:</strong> Versioning and clear contracts allow the API to evolve safely.</li>
+            <li><strong>Simpler Client Handling:</strong> Proper status codes and errors simplify how clients handle responses.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Rigid Public Contracts:</strong> Public contracts are hard to change once clients depend on them.</li>
+            <li><strong>Over-Engineering Risk:</strong> Too many options and over-engineering hurt usability.</li>
+            <li><strong>Maintenance Burden:</strong> Versioning and backward compatibility add ongoing maintenance burden.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

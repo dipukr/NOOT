@@ -723,7 +723,7 @@ lock.lock();
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>API packages</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Package</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>java.lang</code></td><td>Threads, monitors, thread-local variables, scoped values</td></tr>
@@ -741,7 +741,7 @@ lock.lock();
     <div class="subheading">2. Core concepts you must understand</div>
     <div class="intro">
         <p>Before exploring the APIs, distinguish the following concepts.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th><th>Java mechanism</th></tr></thead>
             <tbody>
                 <tr><td>Concurrency</td><td>Multiple tasks make progress during overlapping periods</td><td>Threads, executors</td></tr>
@@ -1204,7 +1204,7 @@ worker.join();
     </div>
     <div class="intro">
         <p>The exact enum is <code>Thread.State</code>:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>State</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td><code>NEW</code></td><td>Thread created but not started</td></tr>
@@ -2140,7 +2140,7 @@ lock.lock();
         <p>Lock downgrading (write lock to read lock) is supported with the correct acquisition order. Direct read-to-write lock upgrading is generally unsupported and can deadlock.</p>
         <p class="minor-heading"><strong>5.6 <code>StampedLock</code></strong></p>
         <p><code>StampedLock</code> supports three access modes.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mode</th><th>Acquisition</th><th>Release</th></tr></thead>
             <tbody>
                 <tr><td>Exclusive write</td><td><code>writeLock()</code></td><td><code>unlockWrite(stamp)</code></td></tr>
@@ -2199,7 +2199,7 @@ lock.lock();
         <p>The optimistic read takes a tentative snapshot and verifies that no conflicting write invalidated it.</p>
         <p><code>StampedLock</code> is <strong>not reentrant</strong> and optimistic reads require care with mutable object graphs. It should not be treated as a drop-in replacement for <code>ReentrantReadWriteLock</code>.</p>
         <p class="minor-heading"><strong>5.7 Lock comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Capability</th><th><code>synchronized</code></th><th><code>ReentrantLock</code></th><th><code>ReadWriteLock</code></th><th><code>StampedLock</code></th></tr></thead>
             <tbody>
                 <tr><td>Exclusive locking</td><td>Yes</td><td>Yes</td><td>Write mode</td><td>Write mode</td></tr>
@@ -2971,7 +2971,7 @@ waiter.join();
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>6.6 Synchronizer comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Synchronizer</th><th>Main use</th><th>Reusable?</th></tr></thead>
             <tbody>
                 <tr><td><code>Semaphore</code></td><td>Limit simultaneous access</td><td>Yes</td></tr>
@@ -3217,7 +3217,7 @@ executor.awaitTermination(<span class="code-number">5</span>, <span class="code-
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th><code>Runnable</code></th><th><code>Callable&lt;V&gt;</code></th></tr></thead>
             <tbody>
                 <tr><td>Functional method</td><td><code>run()</code></td><td><code>call()</code></td></tr>
@@ -3664,7 +3664,7 @@ pool.shutdown(); <span class="code-comment">Hook fires after "last task" complet
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>7.7 Rejection policies</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Handler</th><th>Behavior</th></tr></thead>
             <tbody>
                 <tr><td><code>AbortPolicy</code></td><td>Throw <code>RejectedExecutionException</code></td></tr>
@@ -3754,7 +3754,7 @@ poller.cancel(<span class="code-keyword">false</span>); <span class="code-commen
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Fixed rate vs fixed delay</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th></th><th>Fixed rate</th><th>Fixed delay</th></tr></thead>
             <tbody>
                 <tr><td>Timing</td><td>Based on periodic scheduled execution times</td><td>Based on the preceding completion</td></tr>
@@ -4489,7 +4489,7 @@ promise.complete(<span class="code-string">"  ready  "</span>);</code></pre></di
     <div class="intro">
         <p>The second example produces <code>CompletableFuture&lt;Integer&gt;</code>, not <code>CompletableFuture&lt;CompletableFuture&lt;Integer&gt;&gt;</code>.</p>
         <p class="minor-heading"><strong>9.6 <code>get()</code> vs <code>join()</code></strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th></th><th><code>get()</code></th><th><code>join()</code></th></tr></thead>
             <tbody>
                 <tr><td>Waits for completion</td><td>Yes</td><td>Yes</td></tr>
@@ -4506,7 +4506,7 @@ promise.complete(<span class="code-string">"  ready  "</span>);</code></pre></di
         <p>Atomic classes allow individual values to be updated safely under concurrency without requiring an explicit Java monitor or <code>Lock</code>.</p>
         <p>They are commonly implemented using hardware-supported atomic operations such as compare-and-swap (CAS).</p>
         <p class="minor-heading"><strong>10.1 Complete atomic class reference</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Class</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>AtomicBoolean</code></td><td>Atomic boolean flag</td></tr>
@@ -4805,7 +4805,7 @@ total = bytesSent.addAndGet(<span class="code-number">500</span>); <span class="
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th><code>AtomicLong</code></th><th><code>LongAdder</code></th></tr></thead>
             <tbody>
                 <tr><td>Exact atomic read</td><td>Yes</td><td><code>sum()</code> is not an atomic snapshot during concurrent updates</td></tr>
@@ -4887,7 +4887,7 @@ array.compareAndSet(<span class="code-number">0</span>, <span class="code-number
         <p><code>java.lang.invoke.VarHandle</code> provides typed variable access with different ordering modes.</p>
         <p>It can operate on instance fields, static fields and array elements without necessarily wrapping each value in an atomic class.</p>
         <p class="minor-heading"><strong>11.1 VarHandle method reference</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Category</th><th>Important APIs</th></tr></thead>
             <tbody>
                 <tr><td>Plain access</td><td><code>get()</code>, <code>set()</code></td></tr>
@@ -4942,7 +4942,7 @@ array.compareAndSet(<span class="code-number">0</span>, <span class="code-number
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>11.3 Memory-ordering semantics</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Access mode</th><th>Conceptual guarantee</th></tr></thead>
             <tbody>
                 <tr><td>Plain</td><td>Ordinary non-volatile access semantics</td></tr>
@@ -4959,7 +4959,7 @@ array.compareAndSet(<span class="code-number">0</span>, <span class="code-number
     <div class="intro">
         <p>Java provides collection implementations specifically designed for concurrent use.</p>
         <p class="minor-heading"><strong>12.1 Concurrent collection classes</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Class or interface</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>ConcurrentMap&lt;K,V&gt;</code></td><td>Concurrent map abstraction</td></tr>
@@ -4984,7 +4984,7 @@ array.compareAndSet(<span class="code-number">0</span>, <span class="code-number
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>12.2 <code>BlockingQueue</code> API reference</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Action</th><th>Throws/fails</th><th>Special value</th><th>Blocks</th><th>Timed</th></tr></thead>
             <tbody>
                 <tr><td>Insert</td><td><code>add(e)</code></td><td><code>offer(e)</code></td><td><code>put(e)</code></td><td><code>offer(e, timeout, unit)</code></td></tr>
@@ -5270,7 +5270,7 @@ synchronized (values) {
     <div class="intro">
         <p>The Fork/Join framework divides large tasks into smaller subtasks and uses work-stealing to distribute them across workers.</p>
         <p class="minor-heading"><strong>13.1 Principal Fork/Join APIs</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Class or interface</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>ForkJoinPool</code></td><td>Work-stealing executor</td></tr>
@@ -5756,7 +5756,7 @@ vt.join(); <span class="code-comment">Wait for the virtual thread to finish</spa
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>14.3 Platform threads vs virtual threads</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Platform thread</th><th>Virtual thread</th></tr></thead>
             <tbody>
                 <tr><td>Scheduling</td><td>Mainly OS</td><td>JVM-managed over carrier threads</td></tr>
@@ -6131,7 +6131,7 @@ BUFFER.get().add(<span class="code-string">"second"</span>); <span class="code-c
     <div class="intro">
         <p>The <code>java.util.concurrent.Flow</code> interfaces support asynchronous stream processing with demand-based backpressure.</p>
         <p class="minor-heading"><strong>API reference</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Interface/class</th><th>Important methods</th></tr></thead>
             <tbody>
                 <tr><td><code>Flow.Publisher&lt;T&gt;</code></td><td><code>subscribe(Subscriber)</code></td></tr>
@@ -6191,7 +6191,7 @@ BUFFER.get().add(<span class="code-string">"second"</span>); <span class="code-c
     <div class="intro">
         <p><code>AbstractQueuedSynchronizer</code>, or AQS, is the foundation for implementing custom synchronization constructs.</p>
         <p>Classes in the package include:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Class</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>AbstractOwnableSynchronizer</code></td><td>Tracks exclusive owner</td></tr>
@@ -6756,7 +6756,7 @@ heartbeat.cancel(); <span class="code-comment">Later: stops future runs, returns
 
     <div class="subheading">20. Common concurrency exceptions</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Exception</th><th>Typical cause</th></tr></thead>
             <tbody>
                 <tr><td><code>InterruptedException</code></td><td>Interrupted during an interruptible wait</td></tr>
@@ -6822,7 +6822,7 @@ heartbeat.cancel(); <span class="code-comment">Later: stops future runs, returns
 
     <div class="subheading">22. Which concurrency API should you use?</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Requirement</th><th>Recommended API</th></tr></thead>
             <tbody>
                 <tr><td>Create one thread</td><td><code>Thread</code></td></tr>
@@ -6860,7 +6860,7 @@ heartbeat.cancel(); <span class="code-comment">Later: stops future runs, returns
     <div class="subheading">23. Official API references</div>
     <div class="intro">
         <p>These are the authoritative starting points for method overloads, inheritance, memory semantics and version-specific changes.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Reference</th><th>Official documentation</th></tr></thead>
             <tbody>
                 <tr><td>Threads</td><td>Thread Javadoc</td></tr>

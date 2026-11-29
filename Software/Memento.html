@@ -16,53 +16,34 @@
         <p>Because the memento keeps the internal state opaque, encapsulation is preserved while still supporting undo and rollback.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content">
-            <ul>
-                <li>When you need to produce snapshots of an object's state to restore later.</li>
-                <li>When you want undo/redo or rollback functionality.</li>
-                <li>When directly exposing an object's fields would break encapsulation.</li>
-                <li>Typical uses: text editors, transactions, game save points and checkpoints.</li>
-            </ul>
-        </div>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
+            <li>When you need to produce snapshots of an object's state to restore later.</li>
+            <li>When you want undo/redo or rollback functionality.</li>
+            <li>When directly exposing an object's fields would break encapsulation.</li>
+            <li>Typical uses: text editors, transactions, game save points and checkpoints.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Preserves Encapsulation</div>
-            <p>The saved state stays private to the originator, so internal details are never exposed.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Simplifies Originator</div>
-            <p>The originator does not have to manage its own history of states.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Easy Undo and Redo</div>
-            <p>Undo, redo and state restoration become straightforward to implement.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Simple Caretaker</div>
-            <p>The caretaker manages snapshots without needing to know their contents.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">High Memory Use</div>
-            <p>Storing many mementos can consume a large amount of memory.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Lifecycle Management</div>
-            <p>The caretaker must track the lifecycle of mementos to avoid memory leaks.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Expensive Capture</div>
-            <p>Frequent state capture of large objects can be costly in performance.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Preserves Encapsulation:</strong> The saved state stays private to the originator, so internal details are never exposed.</li>
+            <li><strong>Simplifies Originator:</strong> The originator does not have to manage its own history of states.</li>
+            <li><strong>Easy Undo and Redo:</strong> Undo, redo and state restoration become straightforward to implement.</li>
+            <li><strong>Simple Caretaker:</strong> The caretaker manages snapshots without needing to know their contents.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>High Memory Use:</strong> Storing many mementos can consume a large amount of memory.</li>
+            <li><strong>Lifecycle Management:</strong> The caretaker must track the lifecycle of mementos to avoid memory leaks.</li>
+            <li><strong>Expensive Capture:</strong> Frequent state capture of large objects can be costly in performance.</li>
+        </ul>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Java Serializable</strong> &mdash; serializing an object captures its state so it can be restored later, much like a memento.</li>

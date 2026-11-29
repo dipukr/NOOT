@@ -15,58 +15,36 @@
         <p>This separates the process of constructing an object from its final representation, allowing the same construction mechanism to create objects with different configurations. It is particularly useful when an object has many required and optional parameters, helping avoid large or telescoping constructors while making object creation more readable, flexible and maintainable. The final object is also commonly designed to be immutable.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content">
-            <ul>
-                <li>When an object requires many parameters, several of them optional.</li>
-                <li>When you want to avoid long, ambiguous telescoping constructors.</li>
-                <li>When you want to build an immutable object in readable steps.</li>
-                <li>When the construction process should be independent of the parts that make up the object.</li>
-                <li>When you need to enforce validation before the object is created.</li>
-            </ul>
-        </div>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
+            <li>When an object requires many parameters, several of them optional.</li>
+            <li>When you want to avoid long, ambiguous telescoping constructors.</li>
+            <li>When you want to build an immutable object in readable steps.</li>
+            <li>When the construction process should be independent of the parts that make up the object.</li>
+            <li>When you need to enforce validation before the object is created.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Readable Creation</div>
-            <p>Produces highly readable, self-documenting object creation code.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Clean Optional Params</div>
-            <p>Handles optional parameters cleanly without multiple constructors.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Immutable Objects</div>
-            <p>Allows the final object to be immutable and thread-safe.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Isolated Construction</div>
-            <p>Isolates complex construction logic from the object itself.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Pre-build Validation</div>
-            <p>Enables validation of the object state before it is built.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Extra Boilerplate</div>
-            <p>Requires writing extra boilerplate for the builder class.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">More Classes</div>
-            <p>Increases the overall number of classes in the codebase.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Overkill For Simple</div>
-            <p>Can be overkill for simple objects with few fields.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Readable Creation:</strong> Produces highly readable, self-documenting object creation code.</li>
+            <li><strong>Clean Optional Params:</strong> Handles optional parameters cleanly without multiple constructors.</li>
+            <li><strong>Immutable Objects:</strong> Allows the final object to be immutable and thread-safe.</li>
+            <li><strong>Isolated Construction:</strong> Isolates complex construction logic from the object itself.</li>
+            <li><strong>Pre-build Validation:</strong> Enables validation of the object state before it is built.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Extra Boilerplate:</strong> Requires writing extra boilerplate for the builder class.</li>
+            <li><strong>More Classes:</strong> Increases the overall number of classes in the codebase.</li>
+            <li><strong>Overkill For Simple:</strong> Can be overkill for simple objects with few fields.</li>
+        </ul>
     </div>
 
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>StringBuilder</strong> &mdash; appends characters step by step through chained calls before producing the final string.</li>

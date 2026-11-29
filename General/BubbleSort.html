@@ -86,7 +86,7 @@
         <img src="../static/bubble-unsorted-sorted.svg" alt="Bubble Sort in ascending order turns the unsorted array 5, 1, 4, 2, 3 into 1, 2, 3, 4, 5, in place; the index of each position, 0 to 4, stays the same" style="width:100%;max-width:560px">
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">The algorithm modifies the original array in place.</p>
+        <p class="muted small">The algorithm modifies the original array in place.</p>
         <p>The name <em>Bubble Sort</em> comes from the way large values move toward the end of the array during successive comparisons, similar to bubbles rising to the surface.</p>
     </div>
 
@@ -127,7 +127,7 @@
         <p class="minor-heading"><strong>Pass 2: Move the next-largest element into position</strong></p>
         <p>The next pass only processes the first four elements.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Comparison</th><th>Action</th><th>Array</th></tr></thead>
         <tbody>
             <tr><td>1 vs 4</td><td>No swap</td><td><code>[1,4,2,3,5]</code></td></tr>
@@ -154,7 +154,7 @@ Compare 2 and 3 → No swap</code></pre></div>
         <p>Therefore, the array is already sorted, and we can terminate early.</p>
         <p class="minor-heading"><strong>Summary of our example</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <tbody>
             <tr><td>Pass 1</td><td>[1, 4, 2, 3, 5]</td><td>4 swaps</td></tr>
             <tr><td>Pass 2</td><td>[1, 2, 3, 4, 5]</td><td>2 swaps</td></tr>
@@ -258,7 +258,7 @@ Compare 2 and 3 → No swap</code></pre></div>
     </div>
 
     <div class="subheading">Time complexity analysis</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <tbody>
             <tr><td>Best case</td><td>O(n)</td><td>Already sorted (optimized)</td></tr>
             <tr><td>Average case</td><td>O(n²)</td><td>Randomly arranged</td></tr>
@@ -292,7 +292,7 @@ Compare 2 and 3 → No swap</code></pre></div>
         <p>Every pair of elements is initially inverted relative to the final order.</p>
         <p>The algorithm performs:</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Pass</th><th>Comparisons</th></tr></thead>
         <tbody>
             <tr><td>1</td><td>4</td></tr>
@@ -410,7 +410,7 @@ Compare 2 and 3 → No swap</code></pre></div>
     </div>
 
     <div class="subheading">Important properties</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Bubble Sort</th></tr></thead>
         <tbody>
             <tr><td>Algorithm type</td><td>Comparison-based</td></tr>
@@ -469,7 +469,7 @@ Compare 2 and 3 → No swap</code></pre></div>
     </div>
 
     <div class="subheading">Bubble Sort vs other sorting algorithms</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Stable</th></tr></thead>
         <tbody>
             <tr><td>Bubble Sort (optimized)</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>Yes</td></tr>

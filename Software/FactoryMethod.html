@@ -15,55 +15,33 @@
         <p>The parent class defines <strong>when and how</strong> an object is used, but delegates <strong>which</strong> concrete object is created to subclasses. That distinction is what makes Factory Method different from simply putting <code>new</code> inside a helper class.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content">
-            <ul>
-                <li>When a class cannot anticipate the type of objects it must create.</li>
-                <li>When you want subclasses to specify the objects they create.</li>
-                <li>When you want to decouple client code from concrete product classes.</li>
-                <li>When object creation logic should be centralized in one place.</li>
-                <li>When you need to introduce new product types without changing client code.</li>
-            </ul>
-        </div>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
+            <li>When a class cannot anticipate the type of objects it must create.</li>
+            <li>When you want subclasses to specify the objects they create.</li>
+            <li>When you want to decouple client code from concrete product classes.</li>
+            <li>When object creation logic should be centralized in one place.</li>
+            <li>When you need to introduce new product types without changing client code.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Loose Coupling</div>
-            <p>Removes tight coupling between the creator and the concrete products it uses.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Single Responsibility</div>
-            <p>Follows the single responsibility principle by isolating object creation code in one place.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Open/Closed Principle</div>
-            <p>Follows the open/closed principle so new products can be added easily without changing existing code.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Centralized Creation</div>
-            <p>Provides a single place to control how objects are created.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Easier To Maintain</div>
-            <p>Makes the code easier to extend and maintain over time.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">More Subclasses</div>
-            <p>Introduces many new subclasses, increasing overall code complexity.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Overkill For Simple Cases</div>
-            <p>Can be excessive for simple creation scenarios that do not need the abstraction.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Parallel Hierarchy</div>
-            <p>Requires a parallel class hierarchy for creators and products.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Loose Coupling:</strong> Removes tight coupling between the creator and the concrete products it uses.</li>
+            <li><strong>Single Responsibility:</strong> Follows the single responsibility principle by isolating object creation code in one place.</li>
+            <li><strong>Open/Closed Principle:</strong> Follows the open/closed principle so new products can be added easily without changing existing code.</li>
+            <li><strong>Centralized Creation:</strong> Provides a single place to control how objects are created.</li>
+            <li><strong>Easier To Maintain:</strong> Makes the code easier to extend and maintain over time.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>More Subclasses:</strong> Introduces many new subclasses, increasing overall code complexity.</li>
+            <li><strong>Overkill For Simple Cases:</strong> Can be excessive for simple creation scenarios that do not need the abstraction.</li>
+            <li><strong>Parallel Hierarchy:</strong> Requires a parallel class hierarchy for creators and products.</li>
+        </ul>
     </div>
     <div class="subheading">What problem Factory Method solves</div>
     <div class="intro">

@@ -20,7 +20,7 @@
     <div class="subheading">1. Overview of Object-Oriented Design Principles</div>
     <div class="intro">
         <p>Object-oriented design encompasses several related groups of principles.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Category</th><th>Important principles</th></tr></thead>
             <tbody>
                 <tr><td>OOP foundations</td><td>Encapsulation, Abstraction, Inheritance, Polymorphism</td></tr>
@@ -260,7 +260,7 @@ account.withdraw(<span class="code-keyword">new</span> <span class="code-class">
         <p>The client does not require separate logic for every concrete shape.</p>
         <p>This makes polymorphism particularly useful for eliminating complex conditional statements and implementing extensible behavior.</p>
         <p class="minor-heading"><strong>Summary of the four foundations</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Main purpose</th><th>Typical Java mechanism</th></tr></thead>
             <tbody>
                 <tr><td>Encapsulation</td><td>Protect internal state and invariants</td><td><code>private</code>, controlled methods</td></tr>
@@ -310,7 +310,7 @@ account.withdraw(<span class="code-keyword">new</span> <span class="code-class">
     </div>
     <div class="intro">
         <p>This class has several independent reasons to change.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Requirement change</th><th>Affected responsibility</th></tr></thead>
             <tbody>
                 <tr><td>New tax calculation rules</td><td>Invoice calculation</td></tr>
@@ -676,7 +676,7 @@ account.withdraw(<span class="code-keyword">new</span> <span class="code-class">
         <p>In a real application, maturity withdrawals could be modeled with a separate contract describing the applicable preconditions.</p>
         <p class="minor-heading"><strong>The deeper meaning of LSP</strong></p>
         <p>Behavioral subtyping involves more than compatible Java method signatures.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Contract element</th><th>LSP guideline</th></tr></thead>
             <tbody>
                 <tr><td>Preconditions</td><td>A subtype must not demand stronger conditions</td></tr>
@@ -980,7 +980,7 @@ checkoutService.checkout(order);</code></pre>
         <p>The important inversion is that the lower-level implementation now conforms to a contract that the business layer can own.</p>
         <p class="minor-heading"><strong>DIP vs Dependency Injection vs IoC</strong></p>
         <p>These concepts are related but different.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Dependency Inversion Principle</td><td>A design principle governing dependency direction</td></tr>
@@ -1076,7 +1076,7 @@ checkoutService.checkout(order);</code></pre>
     <div class="intro">
         <p>No Spring container, database, or real payment system is necessary for this unit test.</p>
         <p class="minor-heading"><strong>SOLID at a glance</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Principle</th><th>Question it answers</th></tr></thead>
             <tbody>
                 <tr><td>SRP</td><td>Who should be responsible for this behavior?</td></tr>
@@ -1220,7 +1220,7 @@ checkoutService.checkout(order);</code></pre>
         <p>If supporting multiple providers becomes a real requirement, the abstraction and implementation can be extended.</p>
         <p>YAGNI does not prohibit good design. It discourages expensive speculation.</p>
         <p class="minor-heading"><strong>DRY vs KISS vs YAGNI</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Principle</th><th>Main concern</th></tr></thead>
             <tbody>
                 <tr><td>DRY</td><td>Avoid multiple authoritative copies of the same knowledge</td></tr>
@@ -1315,7 +1315,7 @@ checkoutService.checkout(order);</code></pre>
     <div class="intro">
         <p>The service still has dependencies, but they are dependencies on defined contracts instead of concrete infrastructure implementations.</p>
         <p class="minor-heading"><strong>Coupling vs Cohesion</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>High cohesion</th><th>Low coupling</th></tr></thead>
             <tbody>
                 <tr><td>Focuses on responsibilities inside a component</td><td>Focuses on dependencies between components</td></tr>
@@ -1434,7 +1434,7 @@ backupService.backup(<span class="code-string">"orders.dat"</span>, fileData);</
         <p>Changing compression or storage requires changing the composed object, not the <code>BackupService</code> implementation.</p>
         <p>The actual compressor and storage implementations would need to perform real compression and I/O; the methods above are illustrative placeholders.</p>
         <p class="minor-heading"><strong>Inheritance vs Composition</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Inheritance</th><th>Composition</th></tr></thead>
             <tbody>
                 <tr><td>Models subtype relationships</td><td>Models collaboration</td></tr>
@@ -1635,7 +1635,7 @@ backupService.backup(<span class="code-string">"orders.dat"</span>, fileData);</
         <p>Separation of Concerns states that different areas of responsibility should be separated to make software easier to understand and change.</p>
         <p>Unlike SRP, which is frequently applied to classes and modules, SoC applies across multiple architectural levels.</p>
         <p>For example, a typical Spring Boot application might separate:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Concern</th></tr></thead>
             <tbody>
                 <tr><td>Controller</td><td>HTTP request/response handling</td></tr>
@@ -1793,7 +1793,7 @@ backupService.backup(<span class="code-string">"orders.dat"</span>, fileData);</
     <div class="intro">
         <p>GRASP is a set of nine principles and patterns introduced by Craig Larman to guide the assignment of responsibilities in object-oriented systems.</p>
         <p>SOLID focuses heavily on maintainability and extensibility; GRASP is especially useful when deciding <strong>which object should perform which operation</strong>.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>GRASP principle</th><th>Central idea</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>Information Expert</td><td>Give a responsibility to the object possessing the necessary information</td><td><code>Order.calculateTotal()</code></td></tr>
@@ -1883,7 +1883,7 @@ backupService.backup(<span class="code-string">"orders.dat"</span>, fileData);</
     <div class="intro">
         <p>Object-oriented design also applies beyond individual classes.</p>
         <p>Robert C. Martin described principles for organizing packages and their dependencies, which remain useful when considering Java packages, modules and application boundaries.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Principle</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td>REP — Reuse/Release Equivalence</td><td>Group reusable elements into meaningful, releasable units</td></tr>
@@ -2293,7 +2293,7 @@ notification-module → order-module</code></pre>
 
     <div class="subheading">7.3 Which principles are applied?</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Component</th><th>Principles demonstrated</th></tr></thead>
             <tbody>
                 <tr><td><code>Order</code></td><td>Encapsulation, Immutability, Design by Contract</td></tr>
@@ -2323,7 +2323,7 @@ notification-module → order-module</code></pre>
     <div class="subheading">8. Common Object-Oriented Design Mistakes</div>
     <div class="intro">
         <p>Understanding design principles is also about recognizing situations where they have been violated.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Code smell</th><th>Meaning</th><th>Likely improvement</th></tr></thead>
             <tbody>
                 <tr><td>God Object</td><td>A class manages too many unrelated responsibilities</td><td>SRP, high cohesion</td></tr>
@@ -2350,7 +2350,7 @@ notification-module → order-module</code></pre>
     <div class="callout callout-note"><p>Add a new payment provider to an existing checkout application.</p></div>
     <div class="intro">
         <p>A well-designed system can apply several principles simultaneously.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Principle</th><th>How it helps</th></tr></thead>
             <tbody>
                 <tr><td>SRP</td><td>Checkout workflow and payment integration have different responsibilities</td></tr>
@@ -2371,7 +2371,7 @@ notification-module → order-module</code></pre>
     <div class="intro">
         <p>You do not need to introduce an interface, factory, strategy, or additional class every time you write a method.</p>
         <p>Instead, use the following questions while designing a component.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Design question</th><th>Relevant principle</th></tr></thead>
             <tbody>
                 <tr><td>Does this class have unrelated responsibilities?</td><td>SRP</td></tr>
@@ -2395,7 +2395,7 @@ notification-module → order-module</code></pre>
     <div class="subheading">11. Principle vs Design Pattern vs Architecture Pattern</div>
     <div class="intro">
         <p>These terms are related but should not be confused.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Description</th><th>Examples</th></tr></thead>
             <tbody>
                 <tr><td>Design Principle</td><td>General guidance for making design decisions</td><td>SRP, OCP, DIP, DRY</td></tr>

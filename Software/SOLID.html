@@ -18,105 +18,73 @@
         <p>They help break a big problem into smaller, easier-to-handle parts, reduce dependencies so a change in one area<br>won't break another and cut tight coupling to keep code flexible and maintainable.</p>
     </div>
 
-    <div class="solid-grid">
-        <div class="solid-card solid-s">
-            <div class="solid-badge">S</div>
-            <div class="solid-body">
-                <div class="solid-name">Single Responsibility</div>
-                <p class="solid-tag">A class should have one reason to change.</p>
+    <div class="badge-grid">
+        <div class="badge-card accent-blue">
+            <div class="badge-letter">S</div>
+            <div class="badge-body">
+                <div class="badge-name">Single Responsibility</div>
+                <p class="badge-tag">A class should have one reason to change.</p>
                 <p>Each class should own a single, well-defined responsibility. Mixing unrelated concerns &mdash; like business logic and persistence &mdash; makes a class fragile, because a change to one concern can break the other.</p>
             </div>
         </div>
 
-        <div class="solid-card solid-o">
-            <div class="solid-badge">O</div>
-            <div class="solid-body">
-                <div class="solid-name">Open / Closed</div>
-                <p class="solid-tag">Open for extension, closed for modification.</p>
+        <div class="badge-card accent-green">
+            <div class="badge-letter">O</div>
+            <div class="badge-body">
+                <div class="badge-name">Open / Closed</div>
+                <p class="badge-tag">Open for extension, closed for modification.</p>
                 <p>You should be able to add new behaviour without editing existing, tested code. Depend on an abstraction and add new implementations rather than adding branches to classes that already work.</p>
             </div>
         </div>
 
-        <div class="solid-card solid-l">
-            <div class="solid-badge">L</div>
-            <div class="solid-body">
-                <div class="solid-name">Liskov Substitution</div>
-                <p class="solid-tag">Subtypes must be usable as their base type.</p>
+        <div class="badge-card accent-amber">
+            <div class="badge-letter">L</div>
+            <div class="badge-body">
+                <div class="badge-name">Liskov Substitution</div>
+                <p class="badge-tag">Subtypes must be usable as their base type.</p>
                 <p>Objects of a subclass must work anywhere the superclass is expected without breaking correctness. A subtype that cannot honour the parent's contract signals a wrong hierarchy.</p>
             </div>
         </div>
 
-        <div class="solid-card solid-i">
-            <div class="solid-badge">I</div>
-            <div class="solid-body">
-                <div class="solid-name">Interface Segregation</div>
-                <p class="solid-tag">Many small interfaces beat one fat interface.</p>
+        <div class="badge-card accent-purple">
+            <div class="badge-letter">I</div>
+            <div class="badge-body">
+                <div class="badge-name">Interface Segregation</div>
+                <p class="badge-tag">Many small interfaces beat one fat interface.</p>
                 <p>Clients should not be forced to depend on methods they do not use. Fat interfaces push implementers into empty or dummy methods; small, focused interfaces keep them decoupled.</p>
             </div>
         </div>
 
-        <div class="solid-card solid-d">
-            <div class="solid-badge">D</div>
-            <div class="solid-body">
-                <div class="solid-name">Dependency Inversion</div>
-                <p class="solid-tag">Depend on abstractions, not concretions.</p>
+        <div class="badge-card accent-red">
+            <div class="badge-letter">D</div>
+            <div class="badge-body">
+                <div class="badge-name">Dependency Inversion</div>
+                <p class="badge-tag">Depend on abstractions, not concretions.</p>
                 <p>High-level and low-level modules should both depend on abstractions and details should depend on abstractions &mdash; not the other way round. Inject implementations instead of hard-wiring them.</p>
             </div>
         </div>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Maintainability</div>
-            <p>Small, single-purpose classes are easier to read, change and debug without unexpected side effects.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Extensibility</div>
-            <p>New behaviour is added by writing new classes, not editing tested code, so features grow with less risk.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Loose Coupling</div>
-            <p>Depending on abstractions keeps modules independent, so a change in one rarely ripples into others.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Testability</div>
-            <p>Injected abstractions are easy to replace with mocks, making units simple to test in isolation.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Reusability</div>
-            <p>Focused, decoupled components can be reused across features and projects with little modification.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Parallel Development</div>
-            <p>Clear boundaries and contracts let teams work on separate modules at the same time without collisions.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">More Classes And Files</div>
-            <p>Splitting responsibilities can produce many small types, adding navigation and boilerplate overhead.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Upfront Complexity</div>
-            <p>Extra interfaces and indirection can feel like over-engineering for small or short-lived projects.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Steeper Learning Curve</div>
-            <p>Applying the principles well takes experience; misapplied, they add abstraction without real benefit.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Harder To Trace Flow</div>
-            <p>Layers of abstraction and injection can make it less obvious which concrete code actually runs.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Risk Of Over-Abstraction</div>
-            <p>Designing for flexibility that never materialises wastes effort and complicates the codebase.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Slower Initial Delivery</div>
-            <p>The extra structure costs time early on, paying off only as the system grows and changes.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Maintainability:</strong> Small, single-purpose classes are easier to read, change and debug without unexpected side effects.</li>
+            <li><strong>Extensibility:</strong> New behaviour is added by writing new classes, not editing tested code, so features grow with less risk.</li>
+            <li><strong>Loose Coupling:</strong> Depending on abstractions keeps modules independent, so a change in one rarely ripples into others.</li>
+            <li><strong>Testability:</strong> Injected abstractions are easy to replace with mocks, making units simple to test in isolation.</li>
+            <li><strong>Reusability:</strong> Focused, decoupled components can be reused across features and projects with little modification.</li>
+            <li><strong>Parallel Development:</strong> Clear boundaries and contracts let teams work on separate modules at the same time without collisions.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>More Classes And Files:</strong> Splitting responsibilities can produce many small types, adding navigation and boilerplate overhead.</li>
+            <li><strong>Upfront Complexity:</strong> Extra interfaces and indirection can feel like over-engineering for small or short-lived projects.</li>
+            <li><strong>Steeper Learning Curve:</strong> Applying the principles well takes experience; misapplied, they add abstraction without real benefit.</li>
+            <li><strong>Harder To Trace Flow:</strong> Layers of abstraction and injection can make it less obvious which concrete code actually runs.</li>
+            <li><strong>Risk Of Over-Abstraction:</strong> Designing for flexibility that never materialises wastes effort and complicates the codebase.</li>
+            <li><strong>Slower Initial Delivery:</strong> The extra structure costs time early on, paying off only as the system grows and changes.</li>
+        </ul>
     </div>
 </div>
 </body>

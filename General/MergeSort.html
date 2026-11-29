@@ -63,7 +63,7 @@
     <div class="intro">
         <p class="minor-heading"><strong>Key characteristics</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Merge Sort</th></tr></thead>
         <tbody>
             <tr><td>Algorithm paradigm</td><td>Divide and Conquer</td></tr>
@@ -106,7 +106,7 @@
     <div class="intro">
         <p>The full merge sequence is:</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Merge operation</th><th>Sorted result</th></tr></thead>
         <tbody>
             <tr><td><code>[38]</code> + <code>[12]</code></td><td><code>[12, 38]</code></td></tr>
@@ -356,7 +356,7 @@ mergeSort(arr, temp, mid + <span class="code-number">1</span>, right);</code></p
         <p class="minor-heading"><strong>How many levels of division exist?</strong></p>
         <p>At every level, the input size is approximately halved.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Level</th><th>Subarrays</th><th>Elements per subarray</th></tr></thead>
         <tbody>
             <tr><td>0</td><td>1</td><td>n</td></tr>
@@ -381,7 +381,7 @@ mergeSort(arr, temp, mid + <span class="code-number">1</span>, right);</code></p
         <img src="../static/merge-work-per-level.svg" alt="Merging work per level for n = 8: level 1 merges 4 runs of 2, level 2 merges 2 runs of 4, level 3 merges 1 run of 8; every level processes all 8 elements" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">Every level processes all 8 elements, distributed across progressively larger merged runs.</p>
+        <p class="muted small">Every level processes all 8 elements, distributed across progressively larger merged runs.</p>
         <p>Each merge level takes O(n) time. There are O(log n) merge levels.</p>
         <p>Therefore:</p>
         <p class="math-display"><span class="math" data-tex="\boxed{T(n)=O(n\log n)}" data-display="1">\boxed{T(n)=O(n\log n)}</span></p>
@@ -397,7 +397,7 @@ mergeSort(arr, temp, mid + <span class="code-number">1</span>, right);</code></p
         <p>The bound is tight: both the upper and lower asymptotic bounds are n log n for the standard implementation.</p>
         <p class="minor-heading"><strong>Best, average, and worst cases</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Case</th><th>Input example</th><th>Time</th></tr></thead>
         <tbody>
             <tr><td>Best</td><td>Already sorted</td><td>Θ(n log n)</td></tr>
@@ -456,7 +456,7 @@ mergeSort(arr, temp, mid + <span class="code-number">1</span>, right);</code></p
         <img src="../static/merge-stability.svg" alt="Stability example: records A (30), B (25), C (30), D (20) sorted stably by age become D (20), B (25), A (30), C (30). A and C both have age 30, and A stays before C" style="width:100%;max-width:560px">
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">A and C both have age 30. A appeared before C originally, and remains before C after sorting.</p>
+        <p class="muted small">A and C both have age 30. A appeared before C originally, and remains before C after sorting.</p>
         <p>The stability comes from this line:</p>
     </div>
     <div class="code-block"><pre><code><span class="code-keyword">if</span> (arr[i] &lt;= arr[j])</code></pre></div>
@@ -520,7 +520,7 @@ Sorted!</code></pre></div>
         <p>Using <code>long</code> for the width and start calculations avoids integer overflow for very large arrays.</p>
         <p class="minor-heading"><strong>Top-Down vs Bottom-Up Merge Sort</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Feature</th><th>Top-Down</th><th>Bottom-Up</th></tr></thead>
         <tbody>
             <tr><td>Implementation</td><td>Recursive</td><td>Iterative</td></tr>
@@ -574,7 +574,7 @@ Sorted!</code></pre></div>
     <div class="intro">
         <p>This makes an important difference for already sorted input.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Input</th><th>Standard Merge Sort</th><th>Optimized version</th></tr></thead>
         <tbody>
             <tr><td>Already sorted</td><td>Θ(n log n)</td><td>Θ(n)</td></tr>
@@ -708,7 +708,7 @@ Final merge
     <div class="intro">
         <p class="minor-heading"><strong>Complexity for linked lists</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Complexity</th></tr></thead>
         <tbody>
             <tr><td>Time</td><td>O(n log n)</td></tr>
@@ -806,7 +806,7 @@ Employee[name=Charlie, age=30]</code></pre></div>
     <div class="intro">
         <p>These three algorithms all have O(n log n) average-case or better guarantees, but their tradeoffs differ significantly.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Feature</th><th>Merge Sort</th><th>Quick Sort</th><th>Heap Sort</th></tr></thead>
         <tbody>
             <tr><td>Best time</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td></tr>
@@ -848,7 +848,7 @@ Employee[name=Charlie, age=30]</code></pre></div>
     </div>
 
     <div class="subheading">Common Mistakes in Merge Sort Implementations</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Mistake</th><th>Problem</th><th>Correct approach</th></tr></thead>
         <tbody>
             <tr><td>Incorrect base condition</td><td>Infinite recursion or unnecessary calls</td><td>Stop when <code>left &gt;= right</code></td></tr>

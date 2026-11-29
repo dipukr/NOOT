@@ -57,7 +57,7 @@
 	<div class="subheading">Core concepts of concurrency</div>
     <div class="intro">
         <p class="minor-heading"><strong>Execution models</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td><a href="Process.html"><strong>Process</strong></a></td><td>A program in execution, with its own virtual address space and OS-managed resources</td></tr>
@@ -79,7 +79,7 @@
 	<div class="subheading">Core concurrency problems</div>
     <div class="intro">
         <p>Concurrency introduces correctness and progress problems when threads interact.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Problem</th><th>Explanation</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td><a href="RaceCondition.html">Race Condition</a></td><td>Outcome depends on execution order</td><td>Two threads updating a balance</td></tr>
@@ -106,7 +106,7 @@
     <div class="intro">
         <p>Three tasks execute at the same time on three CPU cores.</p>
         <p class="minor-heading"><strong>Concurrency vs parallelism</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concurrency</th><th>Parallelism</th></tr></thead>
             <tbody>
                 <tr><td>Multiple tasks make progress over overlapping time intervals</td><td>Multiple tasks execute at the same instant</td></tr>
@@ -163,7 +163,7 @@
     <div class="intro">
         <p>All three threads execute at the same time on separate cores.</p>
         <p class="minor-heading"><strong>Differences</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Aspect</th><th>Concurrency</th><th>Parallelism</th></tr></thead>
             <tbody>
                 <tr><td>Goal</td><td>Manage multiple tasks in progress</td><td>Execute tasks simultaneously</td></tr>
@@ -180,7 +180,7 @@
 	<div class="subheading">Multithreading vs Multiprocessing</div>
     <div class="intro">
         <p>These are different mechanisms for organizing concurrent execution.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Aspect</th><th>Multithreading</th><th>Multiprocessing</th></tr></thead>
             <tbody>
                 <tr><td>Execution units</td><td>Threads</td><td>Processes</td></tr>
@@ -273,7 +273,7 @@
 	<div class="subheading">Synchronization mechanisms</div>
     <div class="intro">
         <p>Synchronization coordinates concurrent threads to preserve correctness.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mechanism</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><a href="MutualExclusion.html">Mutex</a> / <a href="Locks.html">Lock</a></td><td>Allows exclusive access to a critical section</td></tr>
@@ -292,7 +292,7 @@
 
     <div class="subheading">Execution models</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td><a href="Process.html"><strong>Process</strong></a></td><td>A program in execution, with its own virtual address space and OS-managed resources</td></tr>
@@ -330,7 +330,7 @@
 	<div class="subheading">Synchronization mechanisms</div>
 	<div class="intro">
 		<p>Synchronization coordinates concurrent access to shared resources. Common mechanisms with their Java forms:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Mechanism</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Mutex / Lock</td><td>Protect access to a critical section</td></tr>
@@ -356,7 +356,7 @@
 	</div>
 	<div class="subheading">Common concurrency problems</div>
 	<div class="intro">
-		<div class="gpt-table-wrap"><table class="gpt-table">
+		<div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Problem</th><th>Explanation</th></tr></thead>
             <tbody>
                 <tr><td>Race condition</td><td>Execution timing changes the result</td></tr>
@@ -372,7 +372,7 @@
 	</div>
 	<div class="subheading">Common concurrency failures and how to avoid them</div>
 	<div class="intro">
-		<div class="gpt-table-wrap"><table class="gpt-table" style="table-layout:fixed">
+		<div class="data-table-wrap"><table class="data-table" style="table-layout:fixed">
 				<colgroup><col style="width:18%"><col style="width:40%"><col style="width:42%"></colgroup>
 				<thead><tr><th>Problem</th><th>Cause</th><th>Preferred mitigation</th></tr></thead>
 				<tbody>
@@ -426,7 +426,7 @@
     <div class="subheading">Advanced concurrency concepts</div>
     <div class="intro">
         <p>Once the fundamentals are understood, the following concepts become important in production applications.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concept</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td>Thread safety</td><td>Ensuring correctness under concurrent access</td></tr>
@@ -450,7 +450,7 @@
 	<div class="subheading">Advanced concepts worth learning</div>
     <div class="intro">
         <p>These topics become especially important when designing high-performance concurrent systems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Area</th><th>Concepts</th></tr></thead>
             <tbody>
                 <tr><td>Scheduling</td><td>Preemption, time quantum, fairness, CPU affinity, work stealing</td></tr>
@@ -497,7 +497,7 @@
 
     <div class="subheading">Other important distinctions</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Concepts</th><th>Difference</th></tr></thead>
             <tbody>
                 <tr><td>Concurrency vs. parallelism</td><td>Overlapping progress vs. simultaneous execution</td></tr>

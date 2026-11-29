@@ -256,7 +256,7 @@ Result: [2, 3, 6, 7, 8]</code></pre></div>
     <div class="intro">
         <p>The time complexity of Insertion Sort depends heavily on the initial arrangement of elements.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Case</th><th>Time complexity</th><th>Reason</th></tr></thead>
         <tbody>
             <tr><td>Best</td><td><span class="math" data-tex="O(n)">O(n)</span></td><td>Already sorted</td></tr>
@@ -290,7 +290,7 @@ i = 4 → Compare 4 &gt; 5 → false</code></pre></div>
     <div class="intro">
         <p>Every new element must be moved to the beginning of the sorted portion.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Pass</th><th>Key comparisons</th><th>Shifts</th></tr></thead>
         <tbody>
             <tr><td>1</td><td>1</td><td>1</td></tr>
@@ -318,7 +318,7 @@ i = 4 → Compare 4 &gt; 5 → false</code></pre></div>
         <img src="../static/insertion-shifts-chart.svg" alt="Line chart of shifts against array size n: expected shifts for a random permutation (average) are 22.5, 95, 390, 885, 1,580 and 2,475 for n = 10, 20, 40, 60, 80 and 100; worst-case shifts for reverse order are 45, 190, 780, 1,770, 3,160 and 4,950. Both curves grow quadratically" style="width:100%;max-width:760px">
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">These are theoretical shift counts, not measured execution times. Both curves grow quadratically.</p>
+        <p class="muted small">These are theoretical shift counts, not measured execution times. Both curves grow quadratically.</p>
     </div>
 
     <div class="subheading">Space Complexity</div>
@@ -335,7 +335,7 @@ i = 4 → Compare 4 &gt; 5 → false</code></pre></div>
     </div>
 
     <div class="subheading">Important Properties of Insertion Sort</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Insertion Sort</th></tr></thead>
         <tbody>
             <tr><td>Algorithm category</td><td>Comparison-based</td></tr>
@@ -506,7 +506,7 @@ Shifts: 12</code></pre></div>
         <p class="minor-heading"><strong>Does Binary Insertion Sort become O(n log n)?</strong></p>
         <p>No. Binary search reduces the number of comparisons, but <strong>not the number of required shifts</strong>.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Operation</th><th>Standard insertion</th><th>Binary insertion</th></tr></thead>
         <tbody>
             <tr><td>Find insertion position</td><td>O(n) worst case</td><td>O(log n)</td></tr>
@@ -548,7 +548,7 @@ Shifts: 12</code></pre></div>
     <div class="intro">
         <p>These three algorithms are often introduced together, but they behave differently.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Feature</th><th>Insertion Sort</th><th>Bubble Sort</th><th>Selection Sort</th></tr></thead>
         <tbody>
             <tr><td>Main technique</td><td>Insert key into sorted prefix</td><td>Swap adjacent out-of-order elements</td><td>Select minimum</td></tr>
@@ -595,7 +595,7 @@ Shifts: 12</code></pre></div>
     </div>
 
     <div class="subheading">Common Implementation Mistakes</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Mistake</th><th>Problem</th></tr></thead>
         <tbody>
             <tr><td>Starting the outer loop at <code>0</code> unnecessarily</td><td>The first element is already sorted</td></tr>

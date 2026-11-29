@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <img src="../static/linkers-pipeline.svg" alt="Build pipeline: main.c is translated by the compiler into main.s, the assembler turns it into the object file main.o; the linker combines main.o with util.o and the archive libc.a into the executable prog; the loader maps prog into a process with text, data, heap and stack" style="width:100%;max-width:760px">
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Stage</th><th>Input</th><th>Output</th><th>Key job</th></tr></thead>
             <tbody>
                 <tr><td>Compile</td><td>Source file (<code>main.c</code>)</td><td>Assembly (<code>main.s</code>)</td><td>Translate high-level constructs into instructions</td></tr>
@@ -69,7 +69,7 @@ gcc main.o util.o -o prog  <span class="code-comment"># link</span>
             <li><strong>Comment:</strong> everything after <code>;</code> is ignored by the assembler.</li>
         </ul>
         <p class="minor-heading"><strong>Kinds of Statements</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Kind</th><th>Produces machine code?</th><th>Examples</th></tr></thead>
             <tbody>
                 <tr><td>Instruction</td><td>Yes, one machine instruction</td><td><code>mov</code>, <code>add</code>, <code>call</code>, <code>syscall</code></td></tr>
@@ -110,7 +110,7 @@ ld hello.o -o hello                  <span class="code-comment"># link</span>
     <div class="intro">
         <p>Notice that <code>mov rsi, msg</code> needs the address of <code>msg</code>, but the assembler does not know where the linker will finally place the data section. It writes a placeholder and leaves a note, called a <strong>relocation</strong>, asking the linker to fill in the real address. This idea drives everything that follows.</p>
         <p class="minor-heading"><strong>When Assembly Is Worth It</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Good reasons</th><th>Costs</th></tr></thead>
             <tbody>
                 <tr><td>Learning how instructions, registers and memory really work</td><td>Much slower to write and read than a high-level language</td></tr>
@@ -147,7 +147,7 @@ done:   ret                    <span class="code-comment">; 1 byte</span></code>
     </div>
     <div class="intro">
         <p>Pass 1 produces this symbol table:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Symbol</th><th>Section</th><th>Offset</th><th>How it was found</th></tr></thead>
             <tbody>
                 <tr><td><code>start</code></td><td>.text</td><td>0</td><td>First line</td></tr>
@@ -164,7 +164,7 @@ done:   ret                    <span class="code-comment">; 1 byte</span></code>
     <div class="subheading">Object Files</div>
     <div class="intro">
         <p>An object file is a <em>relocatable</em> container of machine code: everything is addressed relative to the start of its own sections, because its final position is not yet known. On Linux the format is <strong>ELF</strong> (Executable and Linkable Format).</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Part</th><th>Holds</th></tr></thead>
             <tbody>
                 <tr><td><code>.text</code></td><td>Machine code</td></tr>
@@ -218,7 +218,7 @@ done:   ret                    <span class="code-comment">; 1 byte</span></code>
     <div class="intro">
         <p><code>T</code> means defined in the text section, <code>D</code> defined in the data section, and <code>U</code> <strong>undefined</strong>: used here but defined somewhere else. Both defined symbols sit at offset 0 because each is the first thing in its own section. The undefined ones are the linker&rsquo;s problem.</p>
         <p>The relocation entries for <code>main.o</code> say where its code needs patching. Simplified, they look like this:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Where in .text</th><th>Symbol</th><th>Kind of patch</th></tr></thead>
             <tbody>
                 <tr><td>The load of <code>count</code></td><td><code>count</code></td><td>PC-relative address of data</td></tr>
@@ -247,7 +247,7 @@ done:   ret                    <span class="code-comment">; 1 byte</span></code>
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Symbol Resolution Rules</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Situation</th><th>Result</th></tr></thead>
             <tbody>
                 <tr><td>One definition, any number of uses</td><td>All uses bind to that definition</td></tr>
@@ -284,7 +284,7 @@ gcc main.o -L. -lutil -o prog        <span class="code-comment"># -lutil searche
     <div class="subheading">Loading a Program</div>
     <div class="intro">
         <p>The loader copies the program into memory and starts it. How much work that takes depends on when final addresses are decided.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Approach</th><th>When addresses are fixed</th><th>Trade-off</th></tr></thead>
             <tbody>
                 <tr><td>Absolute loading</td><td>At link time, for one specific memory location</td><td>Simplest, but the program can only run at that address</td></tr>
@@ -306,7 +306,7 @@ gcc main.o -L. -lutil -o prog        <span class="code-comment"># -lutil searche
     <div class="subheading">Dynamic Linking and Shared Libraries</div>
     <div class="intro">
         <p>With static linking every program carries its own copy of the library code it uses. A <strong>shared library</strong> (<code>.so</code> on Linux, <code>.dll</code> on Windows, <code>.dylib</code> on macOS) is linked when the program is loaded or even later, so one copy on disk and in memory serves every program that uses it.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th></th><th>Static linking</th><th>Dynamic linking</th></tr></thead>
             <tbody>
                 <tr><td>Library code</td><td>Copied into each executable</td><td>One shared copy, mapped into each process</td></tr>
@@ -350,7 +350,7 @@ LD_LIBRARY_PATH=. ./prog                   <span class="code-comment"># tell the
     <div class="subheading">The Same Ideas in Java</div>
     <div class="intro">
         <p>Java has no separate link step, but the JVM performs the same jobs, lazily and per class:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Native toolchain</th><th>JVM equivalent</th></tr></thead>
             <tbody>
                 <tr><td>Object file</td><td><code>.class</code> file</td></tr>
@@ -366,7 +366,7 @@ LD_LIBRARY_PATH=. ./prog                   <span class="code-comment"># tell the
 
     <div class="subheading">Common Errors and What They Mean</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Message</th><th>Stage</th><th>Usual cause</th></tr></thead>
             <tbody>
                 <tr><td><em>undefined reference to `sum'</em></td><td>Link</td><td>The defining object file or library was not passed to the linker, or libraries are in the wrong order</td></tr>
@@ -377,7 +377,7 @@ LD_LIBRARY_PATH=. ./prog                   <span class="code-comment"># tell the
             </tbody>
         </table></div>
         <p class="minor-heading"><strong>Useful Tools</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Command</th><th>Shows</th></tr></thead>
             <tbody>
                 <tr><td><code>nm file.o</code></td><td>Defined and undefined symbols</td></tr>
@@ -391,7 +391,7 @@ LD_LIBRARY_PATH=. ./prog                   <span class="code-comment"># tell the
 
     <div class="subheading">Key Terms</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Assembler</td><td>Translates assembly language into machine code in an object file</td></tr>

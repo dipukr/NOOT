@@ -33,9 +33,9 @@
     <div class="title">Sorting Algorithms, from First Principles</div>
 
     <div class="intro">
-        <p class="sw-muted sw-small">Algorithms • Java • Interactive diagrams</p>
+        <p class="muted small">Algorithms • Java • Interactive diagrams</p>
         <p>A detailed, visual reference to 21 implemented algorithms—with interactive steps, complexity trade-offs, stability, and tested Java code.</p>
-        <p class="sw-muted sw-small">21 Java implementations · Interactive stepper · Offline-friendly · Randomized test harness</p>
+        <p class="muted small">21 Java implementations · Interactive stepper · Offline-friendly · Randomized test harness</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 120px minmax(0, 1fr)">
         <li><span class="ledger-label">21</span><span>Implementations in a single testable Java class</span></li>
@@ -51,7 +51,7 @@
         <img src="../static/sort-array.svg" alt="Array sorting illustration" style="width:100%;max-width:760px">
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">Same elements, new order; a correct sorting algorithm never loses or duplicates values.</p>
+        <p class="muted small">Same elements, new order; a correct sorting algorithm never loses or duplicates values.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 210px minmax(0, 1fr)">
         <li><span class="ledger-label">Stable vs. unstable</span><span>Stable sorting preserves the prior order of records with equal keys. Sorting (Alice, 25), (Bob, 20), (Carol, 25) by age keeps Alice before Carol.</span></li>
@@ -64,7 +64,7 @@
     <div class="intro">
         <p>n = elements; k = key range / number of buckets; d = digit passes; b = radix base. Bounds and storage can depend on implementations.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Stable</th></tr></thead>
         <tbody>
             <tr><td><a href="#bubble-sort">Bubble Sort</a></td><td>O(n) best · O(n²) worst</td><td>O(1)</td><td>Yes</td></tr>
@@ -105,7 +105,7 @@
         <p class="sort-caption" id="stepDesc">Choose an algorithm and press Next.</p>
         <div class="sort-controls"><button id="reset">↺ Reset</button><button id="prev">← Previous</button><span id="counter" class="sort-counter">Step 1/1</span><button class="primary" id="next">Next →</button><button id="play">▶ Play</button></div>
         <div class="sort-progress"><div id="progressInner"></div></div>
-        <p class="sw-muted sw-small" id="labInfo"></p>
+        <p class="muted small" id="labInfo"></p>
         <div class="sort-tags" id="stepTags"></div>
     </div>
 
@@ -127,7 +127,7 @@
 
     <div class="subheading" id="bubble-sort">Bubble Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 01 · Quadratic / exchange</p>
+        <p class="muted small">ALGORITHM 01 · Quadratic / exchange</p>
         <p>Swap adjacent out-of-order elements; the maximum bubbles to the end each pass.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -158,12 +158,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="selection-sort">Selection Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 02 · Quadratic / selection</p>
+        <p class="muted small">ALGORITHM 02 · Quadratic / selection</p>
         <p>Find the minimum in the unsorted suffix and swap it into the next output position.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -191,12 +191,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="insertion-sort">Insertion Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 03 · Quadratic / insertion</p>
+        <p class="muted small">ALGORITHM 03 · Quadratic / insertion</p>
         <p>Build a sorted prefix; take the next value and shift larger values one position right.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -218,12 +218,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="binary-insertion-sort">Binary Insertion Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 04 · Quadratic / insertion</p>
+        <p class="muted small">ALGORITHM 04 · Quadratic / insertion</p>
         <p>Binary-search the position within the sorted prefix, then shift elements to make room.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -254,12 +254,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="shell-sort">Shell Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 05 · Gap-based / insertion</p>
+        <p class="muted small">ALGORITHM 05 · Gap-based / insertion</p>
         <p>Insertion-sort interleaved subsequences separated by a shrinking gap.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -290,12 +290,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="merge-sort">Merge Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 06 · Divide and conquer</p>
+        <p class="muted small">ALGORITHM 06 · Divide and conquer</p>
         <p>Recursively split into halves, sort each half, and merge the two sorted halves.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -318,12 +318,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="quick-sort">Quick Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 07 · Divide and conquer</p>
+        <p class="muted small">ALGORITHM 07 · Divide and conquer</p>
         <p>Choose a pivot, partition smaller elements left and larger elements right, recurse on each side.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -343,12 +343,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="three-way-quick-sort">Three-way Quick Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 08 · Divide and conquer</p>
+        <p class="muted small">ALGORITHM 08 · Divide and conquer</p>
         <p>Partition into three bands: values &lt; pivot, == pivot, and &gt; pivot (Dutch national flag).</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -370,12 +370,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="heap-sort">Heap Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 09 · Selection / heap</p>
+        <p class="muted small">ALGORITHM 09 · Selection / heap</p>
         <p>Build a max heap; repeatedly move the root maximum to the right, shrink the heap, and restore heap order.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -397,12 +397,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="counting-sort">Counting Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 10 · Distribution / integer keys</p>
+        <p class="muted small">ALGORITHM 10 · Distribution / integer keys</p>
         <p>Count occurrences of each integer key; use cumulative counts to place items into exact output positions.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -436,12 +436,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="radix-sort-lsd">Radix Sort (LSD)</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 11 · Distribution / digits</p>
+        <p class="muted small">ALGORITHM 11 · Distribution / digits</p>
         <p>Sort by one digit at a time, starting at the least significant digit, using a stable digit sort.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -478,12 +478,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="bucket-sort">Bucket Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 12 · Distribution / numeric range</p>
+        <p class="muted small">ALGORITHM 12 · Distribution / numeric range</p>
         <p>Map values to buckets based on their interval, sort each bucket, then concatenate.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -526,12 +526,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="cocktail-shaker-sort">Cocktail Shaker Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 13 · Quadratic / exchange</p>
+        <p class="muted small">ALGORITHM 13 · Quadratic / exchange</p>
         <p>Bubble forward to place a maximum, then backward to place a minimum.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -567,12 +567,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="comb-sort">Comb Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 14 · Gap-based / exchange</p>
+        <p class="muted small">ALGORITHM 14 · Gap-based / exchange</p>
         <p>Compare and swap pairs separated by a large gap; shrink the gap toward 1.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -602,12 +602,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="gnome-sort">Gnome Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 15 · Quadratic / insertion</p>
+        <p class="muted small">ALGORITHM 15 · Quadratic / insertion</p>
         <p>Walk forward if ordered; otherwise swap the offending pair and step backward.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -633,12 +633,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="odd-even-sort">Odd–Even Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 16 · Quadratic / parallel phases</p>
+        <p class="muted small">ALGORITHM 16 · Quadratic / parallel phases</p>
         <p>Alternate compare-exchange operations on odd-start and even-start neighboring index pairs.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -669,12 +669,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="cycle-sort">Cycle Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 17 · Quadratic / minimum writes</p>
+        <p class="muted small">ALGORITHM 17 · Quadratic / minimum writes</p>
         <p>For each value, count how many elements rank before it, then rotate the permutation cycle into place.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -708,12 +708,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="pancake-sort">Pancake Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 18 · Quadratic / prefix reversal</p>
+        <p class="muted small">ALGORITHM 18 · Quadratic / prefix reversal</p>
         <p>Use only prefix reversals to bring the maximum to the front, then flip it to the end of the unsorted section.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -741,12 +741,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="tree-sort">Tree Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 19 · Tree / insertion</p>
+        <p class="muted small">ALGORITHM 19 · Tree / insertion</p>
         <p>Insert values into a binary search tree and read them with in-order traversal.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -771,12 +771,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="introsort">IntroSort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 20 · Hybrid / production</p>
+        <p class="muted small">ALGORITHM 20 · Hybrid / production</p>
         <p>Start with quicksort, switch to heapsort if recursion depth gets excessive, use insertion sort on small pieces.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -800,12 +800,12 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="bitonic-sort">Bitonic Sort</div>
     <div class="intro">
-        <p class="sw-muted sw-small">ALGORITHM 21 · Sorting network / parallel</p>
+        <p class="muted small">ALGORITHM 21 · Sorting network / parallel</p>
         <p>Construct bitonic sequences and apply a fixed compare-exchange network in ascending/descending halves.</p>
     </div>
     <div class="folio"><ol class="ledger" style="grid-template-columns: 170px minmax(0, 1fr)">
@@ -829,7 +829,7 @@
         </div>
     </div>
     <div class="intro">
-        <p class="sw-muted sw-small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
+        <p class="muted small">This method may call helpers in the complete, compiled Java source file linked at the top of the page.</p>
     </div>
 
     <div class="subheading" id="advanced">Additional algorithms & families</div>
@@ -1317,7 +1317,7 @@
     <div class="callout callout-note"><p>Compile: <code>javac SortingAlgorithmsGuide.java</code><br>Run tests: <code>java SortingAlgorithmsGuide</code><br>The demonstration supports negative values unless noted: LSD Radix is nonnegative; Bucket expects doubles in [0,1); Bitonic expects a power-of-two length.</p></div>
 
     <div class="intro">
-        <p class="sw-muted sw-small">Sorting Algorithms — Visual Java reference • All diagrams, styles and playback work offline</p>
+        <p class="muted small">Sorting Algorithms — Visual Java reference • All diagrams, styles and playback work offline</p>
     </div>
 </div>
 <script>

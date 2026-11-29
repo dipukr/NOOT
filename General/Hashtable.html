@@ -59,7 +59,7 @@
     <div class="intro">
         <p>Consider a system that stores employee information.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Key (Employee ID)</th><th>Value (Employee Name)</th></tr></thead>
         <tbody>
             <tr><td>101</td><td>Rahul</td></tr>
@@ -88,7 +88,7 @@
     </div>
 
     <div class="subheading">Core characteristics</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Characteristic</th><th>Description</th></tr></thead>
         <tbody>
             <tr><td>Data representation</td><td>Key-value pairs</td></tr>
@@ -194,7 +194,7 @@
     <div class="intro">
         <p>For a capacity of 7:</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Key</th><th>Calculation</th><th>Index</th></tr></thead>
         <tbody>
             <tr><td>10</td><td>10 % 7</td><td>3</td></tr>
@@ -270,7 +270,7 @@
         <p>The bit spreading allows higher bits of the original hash code to influence the lower bits used for indexing.</p>
         <p class="minor-heading"><strong>Other hashing algorithms</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Algorithm</th><th>Typical application</th></tr></thead>
         <tbody>
             <tr><td>Polynomial hashing</td><td>Strings</td></tr>
@@ -298,7 +298,7 @@
         <p>Consider:</p>
     </div>
     <div class="code-block"><pre><code><span class="code-keyword">int</span> capacity = <span class="code-number">5</span>;</code></pre></div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Key</th><th>Hash calculation</th><th>Bucket</th></tr></thead>
         <tbody>
             <tr><td>12</td><td>12 % 5</td><td>2</td></tr>
@@ -316,7 +316,7 @@
         <p>For example, if there are 100 possible keys and only 10 buckets, at least some keys must share a bucket.</p>
         <p class="minor-heading"><strong>Types of collisions</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Type</th><th>Example</th></tr></thead>
         <tbody>
             <tr><td>Hash code collision</td><td><code>&quot;Aa&quot;.hashCode()</code> and <code>&quot;BB&quot;.hashCode()</code> both return 2112</td></tr>
@@ -376,7 +376,7 @@
         <p>This is the core probing logic; a complete map must also check for existing keys, deleted entries and a full table.</p>
         <p>Consider inserting <code>10</code>, <code>17</code>, <code>24</code> and <code>31</code> into a table with capacity 7.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Key</th><th>Initial index</th><th>Final index</th></tr></thead>
         <tbody>
             <tr><td>10</td><td>3</td><td>3</td></tr>
@@ -398,7 +398,7 @@
     <div class="intro">
         <p>For initial index 3 and capacity 7:</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Attempt</th><th>Calculation</th><th>Index</th></tr></thead>
         <tbody>
             <tr><td>0</td><td>(3 + 0²) % 7</td><td>3</td></tr>
@@ -433,7 +433,7 @@
     <div class="ht-block ht-live" data-block="9"></div>
 
     <div class="subheading">Comparison of collision resolution techniques</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Chaining</th><th>Linear probing</th><th>Quadratic probing</th><th>Double hashing</th></tr></thead>
         <tbody>
             <tr><td>Extra node memory</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
@@ -1235,7 +1235,7 @@ Mango</code></pre></div>
         <p class="minor-heading"><strong>Time complexity</strong></p>
         <p>Let <span class="math" data-tex="n">n</span> be the number of entries and <span class="math" data-tex="m">m</span> be the number of buckets.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Operation</th><th>Best</th><th>Average / expected</th><th>Worst</th></tr></thead>
         <tbody>
             <tr><td><code>put()</code></td><td>O(1)</td><td>O(1) amortized</td><td>O(n)*</td></tr>
@@ -1512,7 +1512,7 @@ table.put(<span class="code-string">"Banana"</span>, <span class="code-number">2
     <div class="intro">
         <p>Java provides several hash-table-based collections.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Feature</th><th>Hashtable</th><th>HashMap</th><th>ConcurrentHashMap</th><th>LinkedHashMap</th></tr></thead>
         <tbody>
             <tr><td>Thread-safe</td><td>Yes</td><td>No</td><td>Yes</td><td>No</td></tr>
@@ -1697,7 +1697,7 @@ map.merge(key, <span class="code-number">1</span>, <span class="code-class">Inte
     <div class="intro">
         <p>The major advantage is that searching requires checking only a fixed number of possible locations.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
         <tbody>
             <tr><td>Search</td><td>O(1) for a fixed number of candidate locations</td></tr>
@@ -1747,7 +1747,7 @@ map.merge(key, <span class="code-number">1</span>, <span class="code-class">Inte
         <p>Common applications include static dictionaries, reserved programming language keywords and read-only indexes.</p>
         <p class="minor-heading"><strong>Comparison of advanced techniques</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Technique</th><th>Main advantage</th><th>Typical application</th></tr></thead>
         <tbody>
             <tr><td>Cuckoo hashing</td><td>Bounded candidate lookups</td><td>Fast membership and lookup</td></tr>
@@ -1881,7 +1881,7 @@ target = <span class="code-number">9</span></code></pre></div>
         <p>Input:</p>
     </div>
     <div class="code-block"><pre><code>["eat", "tea", "tan", "ate", "nat", "bat"]</code></pre></div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Hash table key</th><th>Grouped values</th></tr></thead>
         <tbody>
             <tr><td>aet</td><td>eat, tea, ate</td></tr>
@@ -2032,7 +2032,7 @@ JOIN DEPARTMENT d
         <p>Real database performance also depends on available memory, disk I/O, partitioning and whether the hash table spills to disk.</p>
         <p class="minor-heading"><strong>Other real-world applications</strong></p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Application</th><th>Key</th><th>Value</th></tr></thead>
         <tbody>
             <tr><td>Compiler symbol table</td><td>Variable name</td><td>Type, scope, metadata</td></tr>
@@ -2101,7 +2101,7 @@ JOIN DEPARTMENT d
         <p class="minor-heading"><strong>Hashing vs encryption</strong></p>
         <p>These are different concepts.</p>
     </div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Property</th><th>Hash table hashing</th><th>Cryptographic hashing</th><th>Encryption</th></tr></thead>
         <tbody>
             <tr><td>Main purpose</td><td>Fast data lookup</td><td>Integrity and fingerprints</td><td>Confidentiality</td></tr>
@@ -2116,7 +2116,7 @@ JOIN DEPARTMENT d
     </div>
 
     <div class="subheading">Hash table vs other data structures</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Data structure</th><th>Search</th><th>Insertion</th><th>Deletion</th><th>Sorted order</th></tr></thead>
         <tbody>
             <tr><td>Unsorted array</td><td>O(n)</td><td>O(1)*</td><td>O(n)</td><td>No</td></tr>
@@ -2162,7 +2162,7 @@ treeMap.subMap(<span class="code-number">100</span>, <span class="code-keyword">
     <div class="ht-block"><div class="ht-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="ht-grid-item"><div class="ht-box" style="display:flex;flex-direction:column;gap:8px;"><div class="ht-row" style="align-items:center;"><span class="ht-icon ht-icon-check-circle ht-icon-lg" style="color:#0d9488">✓</span> <strong>Advantages</strong> </div><hr class="ht-divider"><div class="ht-text ht-sm" style="">O(1) expected key lookup</div><div class="ht-text ht-sm" style="">Fast insertion and deletion</div><div class="ht-text ht-sm" style="">Flexible key types</div><div class="ht-text ht-sm" style="">Efficient duplicate detection</div><div class="ht-text ht-sm" style="">Dynamic capacity growth</div><div class="ht-text ht-sm" style="">Useful for indexing and caching</div><div class="ht-text ht-sm" style="">Suitable for large lookup workloads</div></div></div><div class="ht-grid-item"><div class="ht-box" style="display:flex;flex-direction:column;gap:8px;"><div class="ht-row" style="align-items:center;"><span class="ht-icon ht-icon-alert-circle ht-icon-lg" style="color:#d97706">!</span> <strong>Disadvantages</strong> </div><hr class="ht-divider"><div class="ht-text ht-sm" style="">Hash collisions</div><div class="ht-text ht-sm" style="">No inherent sorted ordering</div><div class="ht-text ht-sm" style="">Additional memory overhead</div><div class="ht-text ht-sm" style="">Occasional resizing latency</div><div class="ht-text ht-sm" style="">Poor range query performance</div><div class="ht-text ht-sm" style="">Depends on hash quality</div><div class="ht-text ht-sm" style="">Concurrency requires special handling</div></div></div></div></div>
 
     <div class="subheading">Common mistakes and best practices</div>
-    <div class="gpt-table-wrap"><table class="gpt-table">
+    <div class="data-table-wrap"><table class="data-table">
         <thead><tr><th>Mistake</th><th>Correct approach</th></tr></thead>
         <tbody>
             <tr><td>Assuming hash codes are unique</td><td>Always check key equality</td></tr>

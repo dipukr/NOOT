@@ -17,7 +17,7 @@
 
     <div class="subheading">Features by Release</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Version</th><th>Year</th><th>Key features</th></tr></thead>
             <tbody>
                 <tr><td>Java 9</td><td>2017</td><td>Module system (JPMS), <code>jshell</code>, collection factory methods (<code>List.of</code>), private interface methods, Stream and <code>Optional</code> additions, Process API, G1 as the default GC, multi-release JARs</td></tr>
@@ -456,7 +456,7 @@ client.sendAsync(request, <span class="code-class">HttpResponse</span>.<span cla
 
     <div class="subheading">23. Other Useful API Additions</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>API</th><th>Version</th><th>What it does</th></tr></thead>
             <tbody>
                 <tr><td><code>ProcessHandle.current().pid()</code></td><td>9</td><td>Process API: PID, parent, children and info of operating system processes</td></tr>
@@ -580,7 +580,7 @@ client.sendAsync(request, <span class="code-class">HttpResponse</span>.<span cla
     <div class="subheading">28. JVM and Performance</div>
     <div class="intro">
         <p class="minor-heading"><strong>Garbage collectors</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Collector</th><th>Since</th><th>Best for</th><th>Enable with</th></tr></thead>
             <tbody>
                 <tr><td>G1</td><td>Default since Java 9</td><td>Balanced throughput and pause times for most applications</td><td>Default, or <code>-XX:+UseG1GC</code></td></tr>

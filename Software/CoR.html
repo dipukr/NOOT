@@ -601,7 +601,7 @@ Alert: Database connection failed</code></pre></div>
         <p>The central idea is that the client sends a request to the beginning of the chain, while the handlers collectively determine how far it travels and what processing occurs.</p>
         <p>This makes the pattern especially useful for extensible approval systems, request-processing middleware, security filters and other workflows where responsibilities must be separated into modular stages.</p>
     </div>
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Java Servlet Filter chain</strong> &mdash; each filter processes the request and calls FilterChain.doFilter to pass it on.</li>

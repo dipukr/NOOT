@@ -15,7 +15,7 @@
         <p>Only one thread should execute the critical section at a time to prevent race conditions.</p>
         <p>Access is controlled with synchronization techniques such as locks or synchronized blocks.</p>
         <p>When one thread is inside, others must wait until it exits.</p>
-        <p>A <strong>critical section</strong></a> is code that accesses shared state requiring controlled access.</p>
+        <p>A <strong>critical section</strong> is code that accesses shared state requiring controlled access.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
@@ -32,44 +32,30 @@
         </div>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Wherever mutable shared state is read and written by several threads.</li>
             <li>Keep the section as small as possible to maximise concurrency.</li>
             <li>Mutual exclusion ensures write functionality is thread-safe.</li>
             <li>Achievable via synchronized block, synchronized method, static synchronization or a monitor.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Prevents Race Conditions</div>
-            <p>Guarding shared state prevents race conditions and memory inconsistency.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Simple Mental Model</div>
-            <p>The model is easy to reason about: only one thread is inside at a time.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Language Built-in</div>
-            <p>It is built into the language via the <code>synchronized</code> keyword.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Reduced Parallelism</div>
-            <p>Serialising access to the section reduces parallelism.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Potential Bottleneck</div>
-            <p>Large critical sections become performance bottlenecks.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Deadlock Risk</div>
-            <p>Poor lock ordering across sections can cause deadlock.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Prevents Race Conditions:</strong> Guarding shared state prevents race conditions and memory inconsistency.</li>
+            <li><strong>Simple Mental Model:</strong> The model is easy to reason about: only one thread is inside at a time.</li>
+            <li><strong>Language Built-in:</strong> It is built into the language via the <code>synchronized</code> keyword.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Reduced Parallelism:</strong> Serialising access to the section reduces parallelism.</li>
+            <li><strong>Potential Bottleneck:</strong> Large critical sections become performance bottlenecks.</li>
+            <li><strong>Deadlock Risk:</strong> Poor lock ordering across sections can cause deadlock.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

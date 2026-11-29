@@ -17,30 +17,30 @@
         <p>This separation of concerns makes applications easier to develop, test and maintain.</p>
     </div>
 
-    <div class="solid-grid">
-        <div class="solid-card mvc-m">
-            <div class="solid-badge">M</div>
-            <div class="solid-body">
-                <div class="solid-name">Model</div>
-                <p class="solid-tag">Data, state and business rules.</p>
+    <div class="badge-grid">
+        <div class="badge-card accent-purple">
+            <div class="badge-letter">M</div>
+            <div class="badge-body">
+                <div class="badge-name">Model</div>
+                <p class="badge-tag">Data, state and business rules.</p>
                 <p>Holds the application's data and logic. It knows nothing about the UI &mdash; in classic MVC it notifies its observers (views) whenever its state changes.</p>
             </div>
         </div>
 
-        <div class="solid-card mvc-v">
-            <div class="solid-badge">V</div>
-            <div class="solid-body">
-                <div class="solid-name">View</div>
-                <p class="solid-tag">Renders the UI, holds no logic.</p>
+        <div class="badge-card accent-blue">
+            <div class="badge-letter">V</div>
+            <div class="badge-body">
+                <div class="badge-name">View</div>
+                <p class="badge-tag">Renders the UI, holds no logic.</p>
                 <p>The presentation layer. It renders the model's data to the user and forwards user actions to the controller, without any business logic of its own.</p>
             </div>
         </div>
 
-        <div class="solid-card mvc-c">
-            <div class="solid-badge">C</div>
-            <div class="solid-body">
-                <div class="solid-name">Controller</div>
-                <p class="solid-tag">Handles input, coordinates the two.</p>
+        <div class="badge-card accent-green">
+            <div class="badge-letter">C</div>
+            <div class="badge-body">
+                <div class="badge-name">Controller</div>
+                <p class="badge-tag">Handles input, coordinates the two.</p>
                 <p>Receives user input (clicks, requests), translates it into operations on the model and selects which view to render.</p>
             </div>
         </div>
@@ -50,7 +50,7 @@
         <img src="../static/mvc.svg" alt="MVC triangle: the user sends input to the Controller, which updates the Model; the Model notifies the View, which renders output the user sees">
     </div>
 
-    <div class="section when-use">
+    <div class="section teal-box">
         <div class="section-title">Interaction flow</div>
         <div class="section-content"><ul>
             <li>The user acts on the <strong>View</strong> (e.g. clicks a button).</li>
@@ -62,43 +62,29 @@
         </ul></div>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
             <li>Interactive applications where the same data is shown in multiple ways or must stay in sync across views.</li>
             <li>The backbone of web frameworks (Spring MVC, ASP.NET MVC, Rails) and desktop UI toolkits (Java Swing).</li>
             <li>Whenever you want UI, logic and input handling to evolve and be tested independently.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Separation of Concerns</div>
-            <p>The pattern gives each responsibility its own layer, keeping data, presentation and input handling cleanly separated.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Independent Development</div>
-            <p>Views and models can be developed and tested independently of each other.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Multiple Views</div>
-            <p>A single model can support multiple views presenting the same data in different ways.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Added Boilerplate</div>
-            <p>The extra layers add boilerplate that is overkill for simple screens.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Bloated Controllers</div>
-            <p>Controllers can grow bloated if business logic leaks into them.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Learning Curve</div>
-            <p>Navigating the separate layers has a learning curve for newcomers.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Separation of Concerns:</strong> The pattern gives each responsibility its own layer, keeping data, presentation and input handling cleanly separated.</li>
+            <li><strong>Independent Development:</strong> Views and models can be developed and tested independently of each other.</li>
+            <li><strong>Multiple Views:</strong> A single model can support multiple views presenting the same data in different ways.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Added Boilerplate:</strong> The extra layers add boilerplate that is overkill for simple screens.</li>
+            <li><strong>Bloated Controllers:</strong> Controllers can grow bloated if business logic leaks into them.</li>
+            <li><strong>Learning Curve:</strong> Navigating the separate layers has a learning curve for newcomers.</li>
+        </ul>
     </div>
     <div class="subheading">Java Swing Example &mdash; a Calculator</div>
 

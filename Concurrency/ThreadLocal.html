@@ -17,44 +17,30 @@
         <p>Values must be removed explicitly to avoid leaks in pooled threads.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use / Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">When to use / Key points</div>
+    <div class="intro">
+        <ul>
             <li>Wrap non-thread-safe objects like <code>SimpleDateFormat</code> for reuse.</li>
             <li>Carry request-scoped context (user, tenant, correlation id).</li>
             <li>Always call <code>remove()</code> in a <code>finally</code> block in thread pools.</li>
             <li><code>InheritableThreadLocal</code> passes values to child threads.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">No Synchronization</div>
-            <p>Each thread gets its own isolated copy, so no locking or synchronization is required.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Avoids Parameter Passing</div>
-            <p>Context is available anywhere on the thread without threading it through every method parameter.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Safe Object Reuse</div>
-            <p>Non-thread-safe objects become safe to reuse by giving each thread its own instance.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Memory Leaks</div>
-            <p>Pooled threads leak memory if <code>remove()</code> is forgotten.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Hidden Global State</div>
-            <p>It acts as hidden global state, making code harder to reason about and test.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">No Async Propagation</div>
-            <p>Values do not propagate across asynchronous task boundaries by default.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>No Synchronization:</strong> Each thread gets its own isolated copy, so no locking or synchronization is required.</li>
+            <li><strong>Avoids Parameter Passing:</strong> Context is available anywhere on the thread without threading it through every method parameter.</li>
+            <li><strong>Safe Object Reuse:</strong> Non-thread-safe objects become safe to reuse by giving each thread its own instance.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Memory Leaks:</strong> Pooled threads leak memory if <code>remove()</code> is forgotten.</li>
+            <li><strong>Hidden Global State:</strong> It acts as hidden global state, making code harder to reason about and test.</li>
+            <li><strong>No Async Propagation:</strong> Values do not propagate across asynchronous task boundaries by default.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

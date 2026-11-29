@@ -123,7 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p><strong>3. Cache miss:</strong> When a requested data item or computation result is not found in the cache and needs to be fetched from the original data source or recalculated.</p>
         <p><strong>4. Cache eviction:</strong> The process of removing data from the cache, typically to make room for new data or based on a predefined cache eviction policy.</p>
         <p><strong>5. Cache staleness:</strong> When the data in the cache is outdated compared to the original data source.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
             <tbody>
                 <tr><td>Hit ratio</td><td>Fraction of cache lookups that are hits</td></tr>
@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="intro">
         <p>Caching can be implemented in various ways, including in-memory caching, disk caching, database caching and CDN caching. In-memory caching stores data in the main memory of the computer, which is faster to access than disk storage. Disk caching stores data on the hard disk, which is slower than main memory but faster than retrieving data from a remote source. Database caching stores frequently accessed data in the database itself, reducing the need to access external storage. CDN caching stores data on a distributed network of servers, reducing the latency of accessing data from remote locations.</p>
         <p>Caching can be classified by where the data is stored and what is being cached.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Cache type</th><th>Location</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>CPU cache</td><td>Processor L1/L2/L3</td><td>Frequently accessed memory</td></tr>
@@ -328,7 +328,7 @@ Read:  Application → Cache → Database on miss</code></pre></div>
         <p>The application must also invalidate an existing cached value for the affected key.</p>
         <p>This is useful for write-heavy workloads where newly written data is unlikely to be read soon.</p>
         <p class="minor-heading"><strong>Strategy comparison</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Strategy</th><th>Reads</th><th>Writes</th><th>Suitable for</th></tr></thead>
             <tbody>
                 <tr><td>Cache-aside</td><td>Application checks and fills cache</td><td>DB + invalidate or update cache</td><td>General microservices</td></tr>
@@ -356,7 +356,7 @@ New entry D arrives.
 Which entry should be removed?</code></pre></div>
     <div class="intro">
         <p>Different eviction algorithms make different decisions.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Algorithm</th><th>Full name</th><th>Eviction decision</th><th>Typical complexity</th></tr></thead>
             <tbody>
                 <tr><td>FIFO</td><td>First In, First Out</td><td>Oldest inserted item</td><td>O(1)</td></tr>
@@ -526,7 +526,7 @@ cache.put(<span class="code-number">4</span>, <span class="code-string">"D"</spa
 <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">1</span>)); <span class="code-comment">A</span></code></pre></div>
     <div class="intro">
         <p>Complexity:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Time</th></tr></thead>
             <tbody>
                 <tr><td><code>get()</code></td><td>O(1) average</td></tr>
@@ -539,7 +539,7 @@ cache.put(<span class="code-number">4</span>, <span class="code-string">"D"</spa
         <p class="minor-heading"><strong>5.3 LFU — Least Frequently Used</strong></p>
         <p>LFU evicts the item with the lowest access count.</p>
         <p>Suppose capacity is 3:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Key</th><th>Access frequency</th></tr></thead>
             <tbody>
                 <tr><td>A</td><td>8</td></tr>
@@ -858,7 +858,7 @@ Reference bit:  1     0     1     1
 }</code></pre></div>
     <div class="intro">
         <p>What this configuration does:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Configuration</th><th>Purpose</th></tr></thead>
             <tbody>
                 <tr><td><code>@EnableCaching</code></td><td>Activates Spring&rsquo;s cache interceptor</td></tr>
@@ -947,7 +947,7 @@ Reference bit:  1     0     1     1
     <div class="intro">
         <p>Imports and the validated ProductRequest record are included in the downloadable project.</p>
         <p>The three primary Spring Cache annotations behave differently:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Annotation</th><th>Does method execute?</th><th>Cache operation</th></tr></thead>
             <tbody>
                 <tr><td><code>@Cacheable</code></td><td>Only on miss</td><td>Read, then populate</td></tr>
@@ -1161,7 +1161,7 @@ Next request repeats the same process</code></pre></div>
         <p class="minor-heading"><strong>8.4 Cache inconsistency and stale data</strong></p>
         <p>Cache consistency is among the hardest parts of caching.</p>
         <p>Consider this sequence:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Time</th><th>Request A (reader)</th><th>Request B (writer)</th></tr></thead>
             <tbody>
                 <tr><td>T1</td><td>Cache miss</td><td></td></tr>
@@ -1186,7 +1186,7 @@ Next request repeats the same process</code></pre></div>
         <p>Consider a workload that scans millions of unique records once. A pure LRU cache may repeatedly admit these one-time-use records, evicting frequently used entries.</p>
         <p>Admission policies help decide whether a new entry deserves space at all. This is one reason advanced cache algorithms may outperform simple LRU.</p>
         <p class="minor-heading"><strong>Other important challenges</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Challenge</th><th>Why it matters</th><th>Common mitigation</th></tr></thead>
             <tbody>
                 <tr><td>Cold start</td><td>Empty caches increase DB traffic</td><td>Warmup and staged traffic</td></tr>
@@ -1204,7 +1204,7 @@ Next request repeats the same process</code></pre></div>
     <div class="subheading">9. Cache invalidation strategies</div>
     <div class="intro">
         <p>Invalidation determines when an existing cache entry must no longer be trusted.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Strategy</th><th>Behavior</th><th>Trade-off</th></tr></thead>
             <tbody>
                 <tr><td>TTL-based</td><td>Automatically expire after a duration</td><td>Simple but allows stale data</td></tr>
@@ -1222,7 +1222,7 @@ Next request repeats the same process</code></pre></div>
     <div class="subheading">10. Redis eviction policies</div>
     <div class="intro">
         <p>Redis supports memory-pressure eviction policies including LRU, LFU, random eviction and TTL-based selection. Its LRU and LFU mechanisms use approximations rather than the exact textbook implementations we wrote earlier.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Redis policy</th><th>Behavior</th></tr></thead>
             <tbody>
                 <tr><td><code>noeviction</code></td><td>Reject memory-increasing writes when the memory limit is reached</td></tr>
@@ -1289,7 +1289,7 @@ CONFIG SET maxmemory-policy allkeys-lfu</code></pre></div>
 
     <div class="subheading">12. Advantages and disadvantages of caching</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Advantages</th><th>Disadvantages</th></tr></thead>
             <tbody>
                 <tr><td>Lower response latency</td><td>Stale data</td></tr>

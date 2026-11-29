@@ -16,65 +16,40 @@
             This is commonly used for shared resources such as configuration holders, logging, caches, thread pools and connection managers.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">When to use</div>
-        <div class="section-content">
-            <ul>
-                <li>When exactly one instance of a class must exist across the application.</li>
-                <li>When you need a single, shared point of access to a resource.</li>
-                <li>For managing shared state such as configuration, caches, or logging.</li>
-                <li>When creating the object is expensive and it should be reused.</li>
-                <li>When stricter control over global variables is required.</li>
-            </ul>
-        </div>
+    <div class="subheading">When to use</div>
+    <div class="intro">
+        <ul>
+            <li>When exactly one instance of a class must exist across the application.</li>
+            <li>When you need a single, shared point of access to a resource.</li>
+            <li>For managing shared state such as configuration, caches, or logging.</li>
+            <li>When creating the object is expensive and it should be reused.</li>
+            <li>When stricter control over global variables is required.</li>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Single Instance</div>
-            <p>Guarantees that a class has only a single instance across the application.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Global Access Point</div>
-            <p>Provides a global point of access to that shared instance.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Created Once</div>
-            <p>The instance is created only once through lazy or eager initialization.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Saves Memory</div>
-            <p>Saves memory by avoiding repeated object creation.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Coordinates Actions</div>
-            <p>Useful for coordinating actions across a system.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Global State</div>
-            <p>Introduces global state, which can make code harder to test and reason about.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Hidden Dependencies</div>
-            <p>Can hide dependencies instead of exposing them explicitly.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Thread Safety</div>
-            <p>Requires careful handling to remain thread-safe.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Violates SRP</div>
-            <p>Violates the single responsibility principle by controlling both logic and its own lifecycle.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Single Instance:</strong> Guarantees that a class has only a single instance across the application.</li>
+            <li><strong>Global Access Point:</strong> Provides a global point of access to that shared instance.</li>
+            <li><strong>Created Once:</strong> The instance is created only once through lazy or eager initialization.</li>
+            <li><strong>Saves Memory:</strong> Saves memory by avoiding repeated object creation.</li>
+            <li><strong>Coordinates Actions:</strong> Useful for coordinating actions across a system.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Global State:</strong> Introduces global state, which can make code harder to test and reason about.</li>
+            <li><strong>Hidden Dependencies:</strong> Can hide dependencies instead of exposing them explicitly.</li>
+            <li><strong>Thread Safety:</strong> Requires careful handling to remain thread-safe.</li>
+            <li><strong>Violates SRP:</strong> Violates the single responsibility principle by controlling both logic and its own lifecycle.</li>
+        </ul>
     </div>
 
     <div class="subheading">
         
     </div>
-    <div class="section realworld">
+    <div class="section teal-panel">
         <div class="section-title">Real-world example</div>
         <div class="section-content"><ul>
             <li><strong>Runtime</strong> &mdash; Runtime.getRuntime() always returns the one JVM runtime instance per application.</li>

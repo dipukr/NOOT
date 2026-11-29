@@ -27,44 +27,30 @@
         <p>Correct signalling prevents lost updates, busy waiting and race conditions on the shared buffer.</p>
     </div>
 
-    <div class="section when-use">
-        <div class="section-title">Key points</div>
-        <div class="section-content"><ul>
+    <div class="subheading">Key points</div>
+    <div class="intro">
+        <ul>
             <li>Decouple work generation from work processing at different rates.</li>
             <li>Use a bounded buffer to apply back-pressure and cap memory use.</li>
             <li>Prefer <code>BlockingQueue</code> which handles the wait/notify internally.</li>
             <li>Always call <code>wait</code>/<code>notify</code> inside a synchronized block owning the monitor.</li>
-        </ul></div>
+        </ul>
     </div>
 
     <div class="subheading">Pros and Cons</div>
-    <div class="pc-grid">
-        <div class="pc-card pro">
-            <div class="pc-title">Smooths Bursty Load</div>
-            <p>Buffering absorbs uneven production rates so downstream work is smoothed out over time.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">Clean Separation</div>
-            <p>Producer and consumer responsibilities are cleanly decoupled from each other.</p>
-        </div>
-        <div class="pc-card pro">
-            <div class="pc-title">No Manual Locking</div>
-            <p>Blocking queues handle the wait and notify internally, removing the need for manual locking.</p>
-        </div>
-    
-
-        <div class="pc-card con">
-            <div class="pc-title">Buffer Sizing</div>
-            <p>Choosing a buffer size is a tuning trade-off between latency and memory use.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Error-Prone Signalling</div>
-            <p>Manual wait-notify is error-prone, risking missed signals and spurious wakeups.</p>
-        </div>
-        <div class="pc-card con">
-            <div class="pc-title">Slow Consumer Throttles</div>
-            <p>A slow consumer can throttle the throughput of the whole pipeline.</p>
-        </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Pros</strong></p>
+        <ul>
+            <li><strong>Smooths Bursty Load:</strong> Buffering absorbs uneven production rates so downstream work is smoothed out over time.</li>
+            <li><strong>Clean Separation:</strong> Producer and consumer responsibilities are cleanly decoupled from each other.</li>
+            <li><strong>No Manual Locking:</strong> Blocking queues handle the wait and notify internally, removing the need for manual locking.</li>
+        </ul>
+        <p class="minor-heading"><strong>Cons</strong></p>
+        <ul>
+            <li><strong>Buffer Sizing:</strong> Choosing a buffer size is a tuning trade-off between latency and memory use.</li>
+            <li><strong>Error-Prone Signalling:</strong> Manual wait-notify is error-prone, risking missed signals and spurious wakeups.</li>
+            <li><strong>Slow Consumer Throttles:</strong> A slow consumer can throttle the throughput of the whole pipeline.</li>
+        </ul>
     </div>
 
     <div class="section code-section">

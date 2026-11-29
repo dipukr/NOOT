@@ -199,7 +199,7 @@ Removal order:
 
     <div class="subheading">Basic stack operations</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Description</th><th>Time complexity*</th></tr></thead>
             <tbody>
                 <tr><td><code>push(x)</code></td><td>Inserts an element at the top</td><td>O(1)</td></tr>
@@ -291,7 +291,7 @@ Removal order:
     <div class="subheading">Implementation of a stack</div>
     <div class="intro">
         <p>There are three primary implementations:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Implementation</th><th>Storage</th><th>Capacity</th></tr></thead>
             <tbody>
                 <tr><td>Array</td><td>Indexed array slots</td><td>Fixed</td></tr>
@@ -377,7 +377,7 @@ Removal order:
     <div class="intro">
         <p class="minor-heading"><strong>Why is push amortized O(1)?</strong></p>
         <p>Consider inserting nine elements into a stack with an initial capacity of two.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Insertion</th><th>Capacity</th><th>Existing elements copied</th></tr></thead>
             <tbody>
                 <tr><td>1–2</td><td>2</td><td>0</td></tr>
@@ -519,7 +519,7 @@ Removal order:
     </div>
     <div class="intro">
         <p><code>ArrayDeque</code> is implemented using a resizable circular array. When used as a stack, both insertion and removal occur at the front of the deque.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Stack operation</th><th>Equivalent Deque operation</th></tr></thead>
             <tbody>
                 <tr><td><code>push(x)</code></td><td><code>addFirst(x)</code></td></tr>
@@ -531,7 +531,7 @@ Removal order:
         </table></div>
         <p><code>ArrayDeque</code> does not permit null elements. Its <code>pop()</code> throws <code>NoSuchElementException</code> when empty, whereas <code>pollFirst()</code> and <code>peek()</code> return null.</p>
         <p class="minor-heading"><strong>Stack vs ArrayDeque vs LinkedList</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Stack</th><th>ArrayDeque</th><th>LinkedList</th></tr></thead>
             <tbody>
                 <tr><td>Internal structure</td><td>Dynamic array</td><td>Circular array</td><td>Doubly linked list</td></tr>
@@ -554,7 +554,7 @@ Removal order:
 
     <div class="subheading">Real-world applications of stacks</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Application</th><th>What the stack stores</th></tr></thead>
             <tbody>
                 <tr><td>Function calls</td><td>Method frames</td></tr>
@@ -619,7 +619,7 @@ Removal order:
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Complexity</th><th>Recursive</th><th>Iterative</th></tr></thead>
             <tbody>
                 <tr><td>Time</td><td>O(n)</td><td>O(n)</td></tr>
@@ -717,7 +717,7 @@ Removal order:
         <p><strong>Time:</strong> O(n) | <strong>Auxiliary space:</strong> O(n)</p>
         <p class="minor-heading"><strong>Postfix expression evaluation</strong></p>
         <p>Arithmetic expressions can be represented in three forms.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Notation</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>Infix</td><td><code>(5 + 3) * 2</code></td></tr>
@@ -848,7 +848,7 @@ Output: [5, 10, 10, -1, -1]</code></pre>
         <p class="minor-heading"><strong>Why is this O(n) despite the nested while loop?</strong></p>
         <p>Every array index is pushed at most once and popped at most once.</p>
         <p>Therefore, at most n push operations and n pop operations occur across the entire algorithm.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Approach</th><th>Time complexity</th><th>Auxiliary space</th></tr></thead>
             <tbody>
                 <tr><td>Nested loop (brute force)</td><td>O(n²)</td><td>O(1)</td></tr>
@@ -1075,7 +1075,7 @@ stack.push(<span class="code-number">30</span>);
         <img src="../static/stack-vs-queue-deque.svg" alt="Stack is LIFO with in and out at the top, queue is FIFO with in at the rear and out at the front, and a deque allows insertion and removal at both ends" style="width:100%;max-width:576px">
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Stack</th><th>Queue</th><th>Deque</th></tr></thead>
             <tbody>
                 <tr><td>Ordering</td><td>LIFO</td><td>FIFO</td><td>Flexible</td></tr>
@@ -1090,7 +1090,7 @@ stack.push(<span class="code-number">30</span>);
 
     <div class="subheading">Complexity analysis</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Fixed array</th><th>Dynamic array</th><th>Linked list</th></tr></thead>
             <tbody>
                 <tr><td>Push</td><td>O(1)</td><td>Amortized O(1)</td><td>O(1)</td></tr>

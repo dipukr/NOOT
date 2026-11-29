@@ -138,7 +138,7 @@
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Major types of trees</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Data Structure</th><th>Characteristics</th><th>Primary Usage</th></tr></thead>
             <tbody>
                 <tr><td>General Tree</td><td>Each node may have any number of children</td><td>File systems, DOM</td></tr>
@@ -177,7 +177,7 @@
         </ul>
         <p>A heap does not provide the full ordering of a BST.</p>
         <p>Typical binary heap operations:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
             <tbody>
                 <tr><td>Peek highest-priority element</td><td>O(1)</td></tr>
@@ -199,7 +199,7 @@
     <div class="intro">
         <p>An undirected graph: vertices A&ndash;E connected by edges.</p>
         <p>Graphs are classified along several dimensions:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Classification</th><th>Description</th></tr></thead>
             <tbody>
                 <tr><td>Directed / Undirected</td><td>Edges have direction or do not</td></tr>
@@ -212,7 +212,7 @@
             </tbody>
         </table></div>
         <p><strong>Common graph representations:</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Representation</th><th>Storage</th><th>Check if edge exists</th><th>Enumerate neighbors</th></tr></thead>
             <tbody>
                 <tr><td>Adjacency List</td><td>O(V + E)</td><td>O(degree) generally</td><td>O(degree)</td></tr>
@@ -228,7 +228,7 @@
     <div class="subheading">Associative Data Structures</div>
     <div class="intro">
         <p>These structures are selected primarily for lookup by key, membership testing, ordering or grouping.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Structure</th><th>How it works</th><th>Use Case</th></tr></thead>
             <tbody>
 				<tr><td>Trie</td><td>Indexes sequences by prefixes</td><td>Prefix lookup</td></tr>
@@ -256,7 +256,7 @@
     <div class="subheading">Specialized and Advanced Data Structures</div>
     <div class="intro">
         <p>Beyond the foundational structures, many are designed for specific query patterns or workloads.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Family</th><th>Important Structures</th><th>Solves</th></tr></thead>
             <tbody>
                 <tr><td>Range Query</td><td>Fenwick Tree, Segment Tree, Sparse Table</td><td>Aggregate sums, mins, maxs over ranges</td></tr>
@@ -290,7 +290,7 @@
         <p>This is one of the most important distinctions in data structure design.</p>
         <p>An Abstract Data Type (ADT) defines <em>what operations are supported and what behavior they guarantee</em>.
 		<br>A concrete data structure defines <em>how that behavior is implemented</em>.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>ADT / Interface Concept</th><th>Possible Implementation</th></tr></thead>
             <tbody>
                 <tr><td>List</td><td>Dynamic Array, Linked List</td></tr>
@@ -314,7 +314,7 @@
     <div class="intro">
         <p>The following table compares common operations for important in-memory structures.</p>
         <p>n = number of elements; L = length of a key; &alpha;(n) = inverse Ackermann function. Average-case assumptions are noted.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Data Structure</th><th>Access / Search</th><th>Insert</th><th>Delete</th></tr></thead>
             <tbody>
                 <tr><td>Array</td><td>Index O(1), search O(n)</td><td>O(n) shifting</td><td>O(n) shifting</td></tr>
@@ -334,7 +334,7 @@
         <p>*For suitable implementations, O(1) may be amortized rather than worst-case, due to resizing or other implementation costs. Hash-table performance assumes reasonably distributed hashes; pathological cases can degrade significantly.</p>
 
         <p class="minor-heading"><strong>Understanding Big-O</strong></p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Complexity</th><th>Meaning</th><th>Example</th></tr></thead>
             <tbody>
                 <tr><td>O(1)</td><td>Constant time</td><td>Array index access</td></tr>
@@ -359,7 +359,7 @@
     <div class="subheading">Choosing the Right Data Structure</div>
     <div class="intro">
         <p>Choosing a structure means understanding the workload, not simply choosing the one with the fastest advertised<br> Big-O complexity.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Requirement</th><th>Common Choice</th><th>Reason</th></tr></thead>
             <tbody>
                 <tr><td>Fast access by index</td><td>Array / ArrayList</td><td>O(1) indexing</td></tr>
@@ -393,7 +393,7 @@
     <!-- 10 -->
     <div class="subheading">Data Structures in Real-World Systems</div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Real-World System</th><th>Common Data Structures</th><th>Why They Are Used</th></tr></thead>
             <tbody>
                 <tr><td>Java applications</td><td>ArrayList, HashMap, HashSet</td><td>General collection management</td></tr>
@@ -417,7 +417,7 @@
     <div class="subheading">Important Properties Beyond Big-O</div>
     <div class="intro">
         <p>Several considerations determine whether a structure is appropriate in production systems.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Property</th><th>Explanation</th></tr></thead>
             <tbody>
                 <tr><td>Memory overhead</td><td>Extra node references, metadata, and unused capacity</td></tr>
@@ -447,7 +447,7 @@
     <div class="subheading">Final Mental Model</div>
     <div class="intro">
         <p>The entire field becomes easier to navigate by grouping data structures according to the main problem they solve.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Main Problem</th><th>Data Structure Family</th></tr></thead>
             <tbody>
                 <tr><td>Store a sequence</td><td>Array, List, Linked List</td></tr>
