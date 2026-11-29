@@ -989,14 +989,14 @@ br {
     padding: 18px 22px;
     overflow-x: auto;
     color: #383a42;
-    font-family: Consolas, "Source Code Pro", "Courier New", monospace;
+    font-family: Consolas, "Courier New", "Source Code Pro", monospace;
     font-size: 17px;
     line-height: 1.65;
     white-space: pre;
 }
 
 /* same font as code sections: without an explicit family, browsers shrink a bare monospace <code> to about 11.4px */
-.code-block code { font-family: Consolas, "Source Code Pro", "Courier New", monospace; }
+.code-block code { font-family: Consolas, "Courier New", "Source Code Pro", monospace; }
 
 /* directory trees: tighter lines so the box-drawing edges join up */
 .code-block.tree pre { line-height: 1.3; }
@@ -1058,7 +1058,7 @@ br {
 
 /* ChatGPT-style syntax colours */
 .code-comment { color: #8b9098; font-style: italic; }
-.code-keyword { color: #c2185b; }
+.code-keyword { color: #e2136b; }   /* brighter than #c2185b so keywords stand apart from plain text in thin Courier New */
 .code-class { color: #6f42c1; }
 .code-string { color: #2e7d32; }
 .code-number { color: #c45500; }
