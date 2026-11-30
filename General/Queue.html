@@ -187,7 +187,9 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>The second approach is typically more efficient.</p>
     </div>
 
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">final</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">final</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
     <span class="code-keyword">private</span> <span class="code-keyword">int</span>[] data;
     <span class="code-keyword">private</span> <span class="code-keyword">int</span> front;
     <span class="code-keyword">private</span> <span class="code-keyword">int</span> rear;
@@ -216,7 +218,9 @@ document.addEventListener("DOMContentLoaded", function () {
     <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> rear - front + <span class="code-number">1</span>; }
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() { <span class="code-keyword">return</span> front &gt; rear; }
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> full() { <span class="code-keyword">return</span> rear == data.length - <span class="code-number">1</span>; }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="subheading">Circular Queue (Ring Buffer)</div>
 
@@ -235,13 +239,17 @@ document.addEventListener("DOMContentLoaded", function () {
         <p class="math-display"><span class="math" data-tex="\text{nextIndex}=(\text{currentIndex}+1)\bmod C" data-display="1">nextIndex=(currentIndex+1) mod C</span></p>
         <p>Where <span class="math" data-tex="C">C</span> is the capacity of the array.</p>
     </div>
-    <div class="code-block"><pre><code>Capacity = 5
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Capacity = 5
 
 (0 + 1) % 5 = 1
 (1 + 1) % 5 = 2
 (2 + 1) % 5 = 3
 (3 + 1) % 5 = 4
-(4 + 1) % 5 = 0   ← Wrap around</code></pre></div>
+(4 + 1) % 5 = 0   ← Wrap around</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Front, rear and size</strong></p>
@@ -334,35 +342,55 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>With an explicitly maintained <code>size</code>:</p>
         <p>Queue is empty:</p>
     </div>
-    <div class="code-block"><pre><code>size == <span class="code-number">0</span></code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>size == <span class="code-number">0</span></code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Queue is full:</p>
     </div>
-    <div class="code-block"><pre><code>size == capacity</code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>size == capacity</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Insert element:</p>
     </div>
-    <div class="code-block"><pre><code>elements[rear] = value;
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>elements[rear] = value;
 rear = (rear + <span class="code-number">1</span>) % capacity;
-size++;</code></pre></div>
+size++;</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Remove element:</p>
     </div>
-    <div class="code-block"><pre><code>E value = elements[front];
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>E value = elements[front];
 front = (front + <span class="code-number">1</span>) % capacity;
-size--;</code></pre></div>
+size--;</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>There is an alternative design without a <code>size</code> variable:</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-comment">Empty</span>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-comment">Empty</span>
 front == rear
 
 <span class="code-comment">Full, when one slot is deliberately left unused</span>
-(rear + <span class="code-number">1</span>) % capacity == front</code></pre></div>
+(rear + <span class="code-number">1</span>) % capacity == front</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>That alternative uses one array slot to distinguish full from empty.
@@ -370,7 +398,9 @@ front == rear
         <p class="minor-heading"><strong>Complete Java implementation: Circular Queue</strong></p>
     </div>
 
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">CircularQueue</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">CircularQueue</span> {
     <span class="code-keyword">private</span> <span class="code-class">Object</span>[] data;
     <span class="code-keyword">private</span> <span class="code-keyword">int</span> capacity;
     <span class="code-keyword">private</span> <span class="code-keyword">int</span> front;
@@ -409,7 +439,9 @@ front == rear
     <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> size; }
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() { <span class="code-keyword">return</span> size == <span class="code-number">0</span>; }
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> full() { <span class="code-keyword">return</span> size == capacity; }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Complexity</strong></p>
@@ -429,14 +461,18 @@ front == rear
         <p>A dynamically growing queue can double its internal array when full, similar to an <code>ArrayList</code>.</p>
         <p>The important detail is that elements must be copied in logical queue order, starting from <code>front</code>.</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> grow() {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> grow() {
     <span class="code-keyword">var</span> expanded = <span class="code-keyword">new</span> <span class="code-class">Object</span>[elements.length * <span class="code-number">2</span>];
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; size; i++)
         expanded[i] = elements[(front + i) % elements.length];
     elements = expanded;
     front = <span class="code-number">0</span>;
     rear = size;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>A resize takes O(n) but if the array doubles geometrically, enqueue remains amortized O(1): the average cost over<br> a long sequence of operations is constant.</p>
@@ -472,7 +508,9 @@ front == rear
         <p>This also requires O(1) time.</p>
         <p class="minor-heading"><strong>Complete Java implementation</strong></p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
 
     <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
         <span class="code-keyword">public</span> <span class="code-keyword">int</span> data;
@@ -513,7 +551,9 @@ front == rear
 
     <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-keyword">return</span> nodeCount; }
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() { <span class="code-keyword">return</span> size() == <span class="code-number">0</span>; }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Advantages and disadvantages</strong></p>
@@ -551,7 +591,9 @@ front == rear
     <div class="intro">
         <p class="minor-heading"><strong>Java implementation</strong></p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Queue</span> {
     <span class="code-keyword">private</span> <span class="code-class">Stack</span> inStack = <span class="code-keyword">new</span> <span class="code-class">Stack</span>();
     <span class="code-keyword">private</span> <span class="code-class">Stack</span> outStack = <span class="code-keyword">new</span> <span class="code-class">Stack</span>();
 
@@ -581,7 +623,9 @@ front == rear
     <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() {
         <span class="code-keyword">return</span> inStack.empty() &amp;&amp; outStack.empty();
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Amortized time complexity</strong></p>
@@ -636,7 +680,9 @@ front == rear
         <p class="minor-heading"><strong>Java implementation</strong></p>
         <p>Java provides <code>java.util.PriorityQueue</code>.</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> main() {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> main() {
     <span class="code-class">Queue</span>&lt;<span class="code-class">Integer</span>&gt; minQueue = <span class="code-keyword">new</span> <span class="code-class">PriorityQueue</span>&lt;Integer&gt;();
     minQueue.offer(<span class="code-number">30</span>);
     minQueue.offer(<span class="code-number">10</span>);
@@ -652,7 +698,9 @@ front == rear
     <span class="code-class">System</span>.out.println(maxQueue.poll());
     <span class="code-class">System</span>.out.println(maxQueue.poll());
     <span class="code-class">System</span>.out.println(maxQueue.poll());
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Java's <code>PriorityQueue</code> is not stable. Two tasks with equal priority are not guaranteed to execute in insertion order.
@@ -695,7 +743,9 @@ front == rear
         </table></div>
         <p class="minor-heading"><strong>Java example</strong></p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> main() {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> main() {
     <span class="code-class">Deque</span>&lt;<span class="code-class">Integer</span>&gt; deque = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;Integer&gt;();
     deque.addLast(<span class="code-number">10</span>);
     deque.addLast(<span class="code-number">20</span>);
@@ -706,7 +756,9 @@ front == rear
     <span class="code-class">System</span>.out.println(deque.pollFirst());
     <span class="code-class">System</span>.out.println(deque.pollLast());
     <span class="code-class">System</span>.out.println(deque);
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Input-restricted and output-restricted deques</strong></p>
@@ -743,7 +795,9 @@ front == rear
         </table></div>
         <p>Examples:</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-class">Queue</span>&lt;<span class="code-class">Integer</span>&gt; queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;Integer&gt;();
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Queue</span>&lt;<span class="code-class">Integer</span>&gt; queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;Integer&gt;();
 
 queue.offer(<span class="code-number">10</span>);
 queue.offer(<span class="code-number">20</span>);
@@ -755,7 +809,9 @@ queue.offer(<span class="code-number">20</span>);
 <span class="code-class">System</span>.out.println(queue.remove()); 
 
 <span class="code-class">System</span>.out.println(queue.poll());
-<span class="code-class">System</span>.out.println(queue.remove());</code></pre></div>
+<span class="code-class">System</span>.out.println(queue.remove());</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p><code>add</code> can throw <code>IllegalStateException</code> for a capacity-restricted queue if an element cannot be inserted because
@@ -780,7 +836,11 @@ queue.offer(<span class="code-number">20</span>);
         <p class="minor-heading"><strong>Which ordinary Java queue should you use</strong></p>
         <p>For most non-concurrent FIFO requirements prefer:</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-class">Queue</span>&lt;<span class="code-class">Integer</span>&gt; queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Integer</span>&gt;();</code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Queue</span>&lt;<span class="code-class">Integer</span>&gt; queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Integer</span>&gt;();</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p><code>ArrayDeque</code> typically offers better cache locality and lower per-element memory overhead than a linked list.</p>
@@ -809,7 +869,9 @@ queue.offer(<span class="code-number">20</span>);
         <p>This behavior helps control the rate of work being submitted and processed.</p>
         <p class="minor-heading"><strong>Java producer-consumer example</strong></p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">ArrayBlockingQueue</span>;
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">ArrayBlockingQueue</span>;
 <span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">BlockingQueue</span>;
 
 <span class="code-keyword">static</span> <span class="code-keyword">final</span> <span class="code-class">String</span> <span class="code-class">STOP</span> = <span class="code-string">"STOP"</span>;
@@ -846,7 +908,9 @@ queue.offer(<span class="code-number">20</span>);
     } <span class="code-keyword">catch</span> (<span class="code-class">InterruptedException</span> e) {
         <span class="code-class">Thread</span>.currentThread().interrupt();
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>The exact interleaving of printed producer/consumer messages depends on thread scheduling. The order in which the consumer receives the tasks remains FIFO.</p>
@@ -874,7 +938,9 @@ queue.offer(<span class="code-number">20</span>);
         <p class="minor-heading"><strong>ConcurrentLinkedQueue</strong></p>
         <p><code>ConcurrentLinkedQueue</code> is a non-blocking, thread-safe FIFO queue.</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">import</span> java.util.<span class="code-class">Queue</span>;
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">import</span> java.util.<span class="code-class">Queue</span>;
 <span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">ConcurrentLinkedQueue</span>;
 
 <span class="code-class">Queue</span>&lt;<span class="code-class">String</span>&gt; queue = <span class="code-keyword">new</span> <span class="code-class">ConcurrentLinkedQueue</span>&lt;&gt;();
@@ -883,7 +949,9 @@ queue.offer(<span class="code-string">"Task-A"</span>);
 queue.offer(<span class="code-string">"Task-B"</span>);
 
 <span class="code-class">System</span>.out.println(queue.poll()); <span class="code-comment">// Task-A</span>
-<span class="code-class">System</span>.out.println(queue.poll()); <span class="code-comment">// Task-B</span></code></pre></div>
+<span class="code-class">System</span>.out.println(queue.poll()); <span class="code-comment">// Task-B</span></code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Key properties:</p>
@@ -918,7 +986,9 @@ queue.offer(<span class="code-string">"Task-B"</span>);
         <p>FIFO ensures vertices are explored in nondecreasing distance (number of edges) from the starting vertex.</p>
         <p class="minor-heading"><strong>Java BFS implementation</strong></p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> <span class="code-class">BFS</span>(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; graph, <span class="code-keyword">int</span> start) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> <span class="code-class">BFS</span>(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; graph, <span class="code-keyword">int</span> start) {
     <span class="code-keyword">var</span> visited = <span class="code-keyword">new</span> <span class="code-keyword">boolean</span>[graph.size()];
     <span class="code-keyword">var</span> queue = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;<span class="code-class">Integer</span>&gt;();
     visited[start] = <span class="code-keyword">true</span>;
@@ -933,7 +1003,9 @@ queue.offer(<span class="code-string">"Task-B"</span>);
                 queue.offer(neighbor);
             }
     }
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Complexity: O(V + E) time and O(V) auxiliary space, where V is the number of vertices and E is the number of edges.</p>
@@ -942,8 +1014,12 @@ queue.offer(<span class="code-string">"Task-B"</span>);
         <p>A monotonic deque maintains candidates in increasing or decreasing value order.</p>
         <p>Suppose:</p>
     </div>
-    <div class="code-block"><pre><code>Array = [1, 3, -1, -3, 5, 3, 6, 7]
-Window size = 3</code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Array = [1, 3, -1, -3, 5, 3, 6, 7]
+Window size = 3</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Find the maximum element in every contiguous window.</p>
@@ -960,13 +1036,19 @@ Window size = 3</code></pre></div>
         </table></div>
         <p>Result:</p>
     </div>
-    <div class="code-block"><pre><code>[3, 3, 5, 5, 6, 7]</code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>[3, 3, 5, 5, 6, 7]</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>A naive approach checks all k items per window: O(nk).</p>
         <p>Using a monotonic deque, this becomes O(n).</p>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] maxSlidingWindow(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> k) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] maxSlidingWindow(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> k) {
     <span class="code-keyword">assert</span> k &gt; <span class="code-number">0</span> &amp;&amp; k &lt;= nums.length : <span class="code-string">"Invalid window size"</span>;
 
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[nums.length - k + <span class="code-number">1</span>];
@@ -982,7 +1064,9 @@ Window size = 3</code></pre></div>
             result[i - k + <span class="code-number">1</span>] = nums[deque.peekFirst()];
     }
     <span class="code-keyword">return</span> result;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Each index enters the deque exactly once and is removed at most once. Therefore, the total time is O(n), with O(k) auxiliary deque space.</p>
@@ -991,7 +1075,9 @@ Window size = 3</code></pre></div>
         <p>The algorithm:</p>
         <ol><li>Calculate the in-degree of each vertex.</li><li>Enqueue all vertices with in-degree zero.</li><li>Remove a vertex and output it.</li><li>Decrease the in-degree of each outgoing neighbor.</li><li>Enqueue any neighbor whose in-degree becomes zero.</li><li>Repeat until the queue is empty.</li></ol>
     </div>
-    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; topologicalSort(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; graph) {
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; topologicalSort(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; graph) {
     <span class="code-keyword">var</span> inDegree = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[graph.size()];
     <span class="code-keyword">for</span> (<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; edges : graph)
         <span class="code-keyword">for</span> (<span class="code-keyword">int</span> v : edges)
@@ -1013,7 +1099,9 @@ Window size = 3</code></pre></div>
 
     <span class="code-keyword">assert</span> order.size() == graph.size() : <span class="code-string">"Graph contains a cycle"</span>;
     <span class="code-keyword">return</span> order;
-}</code></pre></div>
+}</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>If fewer than V vertices are output, the graph contains a cycle.</p>
@@ -1102,7 +1190,11 @@ Window size = 3</code></pre></div>
         <p class="minor-heading"><strong>Memory management</strong></p>
         <p>In array-based queues, clear removed references:</p>
     </div>
-    <div class="code-block"><pre><code>elements[front] = <span class="code-keyword">null</span>;</code></pre></div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>elements[front] = <span class="code-keyword">null</span>;</code></pre>
+        </div>
+    </div>
 
     <div class="intro">
         <p>Otherwise, the internal array may continue retaining objects that are no longer logically stored in the queue.</p>
