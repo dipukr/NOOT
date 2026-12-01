@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConcurrentHashMap</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+.chm-legend { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: #5d5d5d; }
+.chm-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chm-legend i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid; display: inline-block; }
+.chm-calc { font-family: Consolas, "Source Code Pro", "Courier New", monospace; font-size: 14px; white-space: pre; background: #f9f9f9; border-radius: 3px; padding: 10px 12px; margin: 12px 0; }
+.chm-cells { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chm-cell { width: 36px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(13, 13, 13, 0.12); border-radius: 3px; font-size: 12px; background: #fff; }
+.chm-cell.on { background: rgba(13, 148, 136, 0.15); border-color: #0d9488; font-weight: 600; }
+.chm-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.chm-fields input, .chm-fields select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid rgba(13, 13, 13, 0.15); border-radius: 3px; }
+.chm-cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.chm-cards .gw-card { margin: 0; }
+.chm-cards p { margin: 0 0 8px; }
+</style>
+<script>
+// Interactive widgets: hash distribution, linked-list insertion, read-write lock steps and resizing.
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.katex) {
+        document.querySelectorAll("[data-tex]").forEach(function (el) {
+            katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+        });
+    }
+    var HEAD = '<svg font-family="system-ui, -apple-system, \'Segoe UI\', Helvetica, Arial, sans-serif" fill="currentColor" width="100%" style="color:rgb(13, 13, 13)" xmlns="http://www.w3.org/2000/svg" viewBox="';
+    function svg(viewBox, body) { return HEAD + viewBox + '">' + body + "</svg>"; }
+    function text(x, y, s, extra) { return '<text x="' + x + '" y="' + y + '" ' + (extra || 'font-size="12"') + ' fill="currentColor">' + s + "</text>"; }
+
+    // Hash distribution
+    var hw = document.getElementById("chm-hash");
+    if (hw) {
+        var keyIn = hw.querySelector("[data-key]"), capSel = hw.querySelector("[data-cap]");
+        var updateHash = function () {
+            var k = parseInt(keyIn.value, 10);
+            if (isNaN(k)) k = 0;
+            k = k | 0;
+            var h = k ^ (k >>> 16), cap = +capSel.value, idx = h & (cap - 1);
+            hw.querySelector("[data-calc]").textContent = "Hash          = " + h + "\nCapacity - 1  = " + (cap - 1) + "\nBucket index  = " + idx;
+            var cells = hw.querySelector("[data-cells]");
+            cells.textContent = "";
+            for (var i = 0; i < cap; i++) {
+                var c = document.createElement("span");
+                c.className = "chm-cell" + (i === idx ? " on" : "");
+                c.textContent = i;
+                cells.appendChild(c);
+            }
+            hw.querySelector("[data-result]").textContent = "Key " + k + " will be stored in bucket " + idx + ".";
+        };
+        keyIn.addEventListener("input", updateHash);
+        capSel.addEventListener("change", updateHash);
+        updateHash();
+    }
+
+    // Generic stepper: Reset, Previous, Next and an optional slider
+    function stepper(root, count, render) {
+        var step = 0, slider = root.querySelector("[data-slider]");
+        var show = function () {
+            render(step);
+            root.querySelector("[data-prev]").disabled = step === 0;
+            root.querySelector("[data-next]").disabled = step === count - 1;
+            if (slider) slider.value = step;
+        };
+        root.querySelector("[data-reset]").addEventListener("click", function () { step = 0; show(); });
+        root.querySelector("[data-prev]").addEventListener("click", function () { if (step > 0) step--; show(); });
+        root.querySelector("[data-next]").addEventListener("click", function () { if (step < count - 1) step++; show(); });
+        if (slider) slider.addEventListener("input", function () { step = +slider.value; show(); });
+        show();
+    }
+
+    // Linked-list insertion
+    var ll = document.getElementById("chm-list");
+    if (ll) {
+        var llSteps = [
+            {msg: "Initially, all buckets are empty.", nodes: []},
+            {msg: "put(1, 100): Insert the first node.", nodes: ["1 : 100"]},
+            {msg: "put(5, 200): Insert at the head of bucket 1.", nodes: ["5 : 200", "1 : 100"]},
+            {msg: "put(9, 300): Insert another node at the head.", nodes: ["9 : 300", "5 : 200", "1 : 100"]}
+        ];
+        stepper(ll, llSteps.length, function (s) {
+            var st = llSteps[s], body = "";
+            for (var b = 0; b < 4; b++) {
+                var y = 12 + 52 * b, used = b === 1 && st.nodes.length > 0;
+                body += '<rect x="10" y="' + y + '" width="108" height="40" rx="5" fill="' + (used ? "#0d94881a" : "#64748b0d") + '" stroke="' + (used ? "#0d9488" : "#94a3b8") + '"/>';
+                body += text(64, y + 24, "Bucket " + b, 'text-anchor="middle" font-size="12"');
+                body += '<path d="M118 ' + (y + 20) + ' H145" fill="none" stroke="#94a3b8"/>';
+                if (b !== 1 || st.nodes.length === 0) body += '<text x="153" y="' + (y + 24) + '" font-size="12" fill="#94a3b8">null</text>';
+            }
+            st.nodes.forEach(function (n, i) {
+                var x = 145 + 137 * i, head = i === 0;
+                body += '<rect x="' + x + '" y="64" width="112" height="40" rx="5" fill="' + (head ? "#0d94882b" : "#3b82f612") + '" stroke="' + (head ? "#0d9488" : "#3b82f6") + '"/>';
+                body += text(x + 56, 88, n, 'text-anchor="middle" font-size="13" font-family="monospace"');
+                body += '<path d="M' + (x + 112) + ' 84 h25 m-5 -4 l5 4 -5 4" stroke="#94a3b8" fill="none"/>';
+                if (i === st.nodes.length - 1) body += '<text x="' + (x + 141) + '" y="88" font-size="12" fill="#94a3b8">null</text>';
+            });
+            ll.querySelector("[data-svg]").innerHTML = svg("0 0 620 225", body);
+            ll.querySelector("[data-step]").textContent = "Step " + s + " of " + (llSteps.length - 1);
+            ll.querySelector("[data-msg]").textContent = st.msg;
+            ll.querySelector("[data-size]").textContent = "Map size: " + st.nodes.length;
+        });
+    }
+
+    // Read-write lock simulation
+    var rw = document.getElementById("chm-rw");
+    if (rw) {
+        var rwSteps = [
+            {msg: "Initially, no thread holds a lock.", lock: ["Unlocked", "Available"], t: ["IDLE", "IDLE", "IDLE"], foot: "No locks held"},
+            {msg: "Reader 1 acquires a read lock.", lock: ["Read locks: 1", "Shared access"], t: ["ACTIVE", "IDLE", "IDLE"], foot: "Concurrent reads are allowed"},
+            {msg: "Reader 2 also acquires a read lock.", lock: ["Read locks: 2", "Shared access"], t: ["ACTIVE", "ACTIVE", "IDLE"], foot: "Concurrent reads are allowed"},
+            {msg: "Writer requests a write lock and must wait.", lock: ["Read locks: 2", "Shared access"], t: ["ACTIVE", "ACTIVE", "WAITING"], foot: "Writer waits until all readers leave"},
+            {msg: "Reader 1 releases its lock. Writer still waits.", lock: ["Read locks: 1", "Shared access"], t: ["RELEASED", "ACTIVE", "WAITING"], foot: "Writer waits until all readers leave"},
+            {msg: "Reader 2 releases its lock. Writer acquires the write lock.", lock: ["Write lock: 1", "Exclusive access"], t: ["RELEASED", "RELEASED", "ACTIVE"], foot: "Writer can modify the bucket"}
+        ];
+        var names = ["Reader 1", "Reader 2", "Writer 1"], ends = [240, 300, 360];
+        stepper(rw, rwSteps.length, function (s) {
+            var st = rwSteps[s];
+            var body = '<rect x="210" y="88" width="180" height="90" rx="8" fill="#64748b0d" stroke="#64748b"/>';
+            body += text(300, 111, "Bucket 1", 'font-size="14" font-weight="bold" text-anchor="middle"');
+            body += text(300, 136, st.lock[0], 'font-size="12" text-anchor="middle"');
+            body += text(300, 159, st.lock[1], 'font-size="11" text-anchor="middle"');
+            st.t.forEach(function (status, i) {
+                var x = 15 + 200 * i, cx = 100 + 200 * i;
+                var color = status === "ACTIVE" ? "#0d9488" : status === "WAITING" ? "#d97706" : "#94a3b8";
+                var fill = status === "ACTIVE" ? "#0d94881a" : status === "WAITING" ? "#d977061a" : "#64748b0d";
+                body += '<rect x="' + x + '" y="8" width="170" height="46" rx="6" fill="' + fill + '" stroke="' + color + '"/>';
+                body += text(cx, 27, names[i], 'font-size="12" text-anchor="middle"');
+                body += text(cx, 43, status, 'font-size="10" text-anchor="middle"');
+                var solid = status === "ACTIVE";
+                body += '<path d="M' + cx + " 54 L" + ends[i] + ' 88" stroke="' + color + '" stroke-width="' + (solid ? 2 : 1) + '" stroke-dasharray="' + (solid ? "none" : "4 4") + '"/>';
+            });
+            body += '<rect x="165" y="197" width="270" height="34" rx="5" fill="#64748b10"/>';
+            body += text(300, 218, st.foot, 'text-anchor="middle" font-size="12"');
+            rw.querySelector("[data-svg]").innerHTML = svg("0 0 600 244", body);
+            rw.querySelector("[data-msg]").textContent = st.msg;
+        });
+    }
+
+    // Resizing: before and after
+    var rs = document.getElementById("chm-resize");
+    if (rs) {
+        var views = {
+            before: {cap: 4, lf: "1.00", chains: {1: ["Key 13", "Key 9", "Key 5", "Key 1"]}, note: "All four entries collide in bucket 1. The resize threshold has been exceeded.", btn: "Resize to capacity 8", other: "after"},
+            after: {cap: 8, lf: "0.50", chains: {1: ["Key 9", "Key 1"], 5: ["Key 13", "Key 5"]}, note: "The entries are distributed between buckets 1 and 5. Linked-list order may change during transfer.", btn: "Reset to capacity 4", other: "before"}
+        };
+        var showView = function (name) {
+            var v = views[name], body = "";
+            for (var b = 0; b < v.cap; b++) {
+                var y = 10 + 42 * b, chain = v.chains[b] || [];
+                body += '<rect x="10" y="' + y + '" width="100" height="32" rx="5" stroke="#94a3b8" fill="#64748b0d"/>';
+                body += text(60, y + 20, "Bucket " + b, 'text-anchor="middle" font-size="12"');
+                body += '<path d="M110 ' + (y + 16) + ' H135" stroke="#94a3b8"/>';
+                chain.forEach(function (k, i) {
+                    var x = 135 + 110 * i;
+                    body += '<rect x="' + x + '" y="' + y + '" width="86" height="32" rx="4" fill="#0d948815" stroke="#0d9488"/>';
+                    body += text(x + 43, y + 20, k, 'font-size="12" text-anchor="middle"');
+                    body += '<path d="M' + (x + 86) + " " + (y + 16) + ' h24 m-5 -4 l5 4 -5 4" stroke="#94a3b8" fill="none"/>';
+                });
+                body += '<text x="' + (139 + 110 * chain.length) + '" y="' + (y + 20) + '" font-size="11" fill="#94a3b8">null</text>';
+            }
+            rs.querySelector("[data-svg]").innerHTML = svg("0 0 620 " + (v.cap * 42 + 14), body);
+            rs.querySelector("[data-cap]").textContent = v.cap;
+            rs.querySelector("[data-lf]").textContent = v.lf;
+            rs.querySelector("[data-note]").textContent = v.note;
+            var toggle = rs.querySelector("[data-toggle]");
+            toggle.textContent = v.btn;
+            toggle.dataset.target = v.other;
+            rs.querySelectorAll("[data-view]").forEach(function (t) { t.classList.toggle("active", t.dataset.view === name); });
+        };
+        rs.querySelectorAll("[data-view]").forEach(function (t) {
+            t.addEventListener("click", function () { showView(t.dataset.view); });
+        });
+        rs.querySelector("[data-toggle]").addEventListener("click", function () { showView(this.dataset.target); });
+        showView("before");
+    }
+});
+</script>
+</head>
+<body>
+<div class="note">
+    <div class="title">ConcurrentHashMap implementation from scratch in Java</div>
+
+    <div class="intro">
+        <p>A <code>ConcurrentHashMap</code> is a thread-safe hash-based data structure that allows multiple threads to read and write key-value pairs concurrently without unnecessarily locking the entire map.</p>
+        <p>We will implement our own generic <code>ConcurrentHashMap&lt;K, V&gt;</code> without using Java&rsquo;s built-in <code>HashMap</code>, <code>ConcurrentHashMap</code> or <code>Hashtable</code>.</p>
+        <p>Our implementation will support:</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Method</th><th>Description</th><th>Average time</th></tr></thead>
+            <tbody>
+                <tr><td><code>put(K key, V value)</code></td><td>Insert or update an entry</td><td>O(1)</td></tr>
+                <tr><td><code>get(K key)</code></td><td>Retrieve a value</td><td>O(1)</td></tr>
+                <tr><td><code>contains(K key)</code></td><td>Check whether a key exists</td><td>O(1)</td></tr>
+                <tr><td><code>size()</code></td><td>Return the number of entries</td><td>O(1)</td></tr>
+                <tr><td><code>isEmpty()</code></td><td>Check whether the map is empty</td><td>O(1)</td></tr>
+                <tr><td><code>empty()</code></td><td>Alias for <code>isEmpty()</code></td><td>O(1)</td></tr>
+            </tbody>
+        </table></div>
+        <p>We will also implement hash collision handling, fine-grained locking, concurrent reads, atomic size tracking and dynamic resizing.</p>
+    </div>
+
+    <div class="subheading">1. Internal architecture</div>
+    <div class="intro">
+        <p>Instead of maintaining a single lock for the entire hash map, we maintain multiple buckets with an independent read-write lock for each bucket.</p>
+        <p>Each bucket contains a singly linked list to handle hash collisions.</p>
+    </div>
+    <div class="gw-card">
+        <img src="../static/chm-architecture.svg" alt="ConcurrentHashMap with a bucket array; each bucket has its own read-write lock and a linked list of key-value nodes" style="width:100%;max-width:680px;margin:0 auto;display:block">
+        <div class="chm-legend"><span><i style="background:rgba(217,119,6,.12);border-color:#d97706"></i>Bucket lock</span><span><i style="background:rgba(13,148,136,.12);border-color:#0d9488"></i>Key-value node</span></div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Why use a ReadWriteLock?</strong></p>
+        <p><code>ReentrantReadWriteLock</code> provides two types of locks:</p>
+        <ul>
+            <li><strong>Read lock:</strong> Multiple threads can simultaneously read from the same bucket.</li>
+            <li><strong>Write lock:</strong> Only one thread can modify a particular bucket at a time.</li>
+        </ul>
+        <p>Operations on different buckets can proceed independently.</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Thread 1</th><th>Thread 2</th><th>Concurrent execution?</th></tr></thead>
+            <tbody>
+                <tr><td>Read bucket 0</td><td>Read bucket 0</td><td>Yes</td></tr>
+                <tr><td>Read bucket 0</td><td>Write bucket 0</td><td>No</td></tr>
+                <tr><td>Write bucket 0</td><td>Write bucket 0</td><td>No</td></tr>
+                <tr><td>Write bucket 0</td><td>Write bucket 1</td><td>Yes</td></tr>
+                <tr><td>Read bucket 0</td><td>Write bucket 1</td><td>Yes</td></tr>
+            </tbody>
+        </table></div>
+        <p>This technique is commonly called <strong>fine-grained locking</strong>.</p>
+    </div>
+
+    <div class="subheading">2. Complete Java implementation</div>
+    <div class="intro">
+        <p>The following implementation uses only core Java arrays, custom linked-list nodes, locks and atomic variables.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">MyConcurrentHashMap</span>&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">int</span> DEFAULT_CAPACITY = <span class="code-number">16</span>;
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">int</span> MAX_CAPACITY = <span class="code-number">1</span> &lt;&lt; <span class="code-number">30</span>;
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">float</span> LOAD_FACTOR = <span class="code-number">0.75f</span>;
+    <span class="code-keyword">private</span> <span class="code-class">Bucket</span>&lt;K, V&gt;[] buckets;
+    <span class="code-keyword">private</span> <span class="code-class">AtomicInteger</span> count = <span class="code-keyword">new</span> <span class="code-class">AtomicInteger</span>(<span class="code-number">0</span>);
+    <span class="code-comment">Protects the bucket array during resizing</span>
+    <span class="code-keyword">private</span> <span class="code-class">ReentrantReadWriteLock</span> tableLock = <span class="code-keyword">new</span> <span class="code-class">ReentrantReadWriteLock</span>();
+
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;K, V&gt; {
+        <span class="code-keyword">int</span> hash;
+        K key;
+        V value;
+        <span class="code-class">Node</span>&lt;K, V&gt; next;
+
+        <span class="code-class">Node</span>(<span class="code-keyword">int</span> hash, K key, V value, <span class="code-class">Node</span>&lt;K, V&gt; next) {
+            <span class="code-keyword">this</span>.hash = hash;
+            <span class="code-keyword">this</span>.key = key;
+            <span class="code-keyword">this</span>.value = value;
+            <span class="code-keyword">this</span>.next = next;
+        }
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Bucket</span>&lt;K, V&gt; {
+        <span class="code-class">Node</span>&lt;K, V&gt; head;
+        <span class="code-class">ReentrantReadWriteLock</span> lock = <span class="code-keyword">new</span> <span class="code-class">ReentrantReadWriteLock</span>();
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">MyConcurrentHashMap</span>() {
+        <span class="code-keyword">this</span>(DEFAULT_CAPACITY);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">MyConcurrentHashMap</span>(<span class="code-keyword">int</span> capacity) {
+        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span> || capacity &gt; MAX_CAPACITY) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Invalid capacity: "</span> + capacity);
+        }
+        <span class="code-keyword">int</span> actualCapacity = <span class="code-number">1</span>; <span class="code-comment">Round up to a power of 2</span>
+        <span class="code-keyword">while</span> (actualCapacity &lt; capacity) {
+            actualCapacity &lt;&lt;= <span class="code-number">1</span>;
+        }
+        buckets = createBuckets(actualCapacity);
+    }
+
+    <span class="code-annotation">@SuppressWarnings</span>(<span class="code-string">"unchecked"</span>)
+    <span class="code-keyword">private</span> <span class="code-class">Bucket</span>&lt;K, V&gt;[] createBuckets(<span class="code-keyword">int</span> capacity) {
+        <span class="code-class">Bucket</span>&lt;K, V&gt;[] array = (<span class="code-class">Bucket</span>&lt;K, V&gt;[]) <span class="code-keyword">new</span> <span class="code-class">Bucket</span>&lt;?, ?&gt;[capacity];
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; capacity; i++) {
+            array[i] = <span class="code-keyword">new</span> <span class="code-class">Bucket</span>&lt;&gt;();
+        }
+        <span class="code-keyword">return</span> array;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> hash(<span class="code-class">Object</span> key) {
+        <span class="code-keyword">int</span> h = key.hashCode();
+        <span class="code-keyword">return</span> h ^ (h &gt;&gt;&gt; <span class="code-number">16</span>);
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> index(<span class="code-keyword">int</span> hash, <span class="code-keyword">int</span> capacity) {
+        <span class="code-keyword">return</span> hash &amp; (capacity - <span class="code-number">1</span>);
+    }
+
+    <span class="code-keyword">public</span> V put(K key, V value) {
+        <span class="code-class">Objects</span>.requireNonNull(key);
+        <span class="code-class">Objects</span>.requireNonNull(value);
+        <span class="code-keyword">int</span> hash = hash(key);
+        tableLock.readLock().lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">int</span> index = index(hash, buckets.length);
+            <span class="code-class">Bucket</span>&lt;K, V&gt; bucket = buckets[index];
+            bucket.lock.writeLock().lock();
+            <span class="code-keyword">try</span> {
+                <span class="code-class">Node</span>&lt;K, V&gt; current = bucket.head;
+                <span class="code-keyword">while</span> (current != <span class="code-keyword">null</span>) { <span class="code-comment">Search for an existing key</span>
+                    <span class="code-keyword">if</span> (current.hash == hash &amp;&amp; current.key.equals(key)) {
+                        V oldValue = current.value;
+                        current.value = value;
+                        <span class="code-keyword">return</span> oldValue;
+                    }
+                    current = current.next;
+                }
+                <span class="code-comment">Insert new node at the beginning</span>
+                bucket.head = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(hash, key, value, bucket.head);
+                count.incrementAndGet();
+            } <span class="code-keyword">finally</span> {
+                bucket.lock.writeLock().unlock();
+            }
+        } <span class="code-keyword">finally</span> {
+            tableLock.readLock().unlock();
+        }
+        resizeIfNeeded();
+        <span class="code-keyword">return</span> <span class="code-keyword">null</span>; <span class="code-comment">Null indicates that a new key was inserted</span>
+    }
+
+    <span class="code-keyword">public</span> V get(K key) {
+        <span class="code-class">Objects</span>.requireNonNull(key);
+        <span class="code-keyword">int</span> hash = hash(key);
+        tableLock.readLock().lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">int</span> index = index(hash, buckets.length);
+            <span class="code-class">Bucket</span>&lt;K, V&gt; bucket = buckets[index];
+            bucket.lock.readLock().lock();
+            <span class="code-keyword">try</span> {
+                <span class="code-class">Node</span>&lt;K, V&gt; current = bucket.head;
+                <span class="code-keyword">while</span> (current != <span class="code-keyword">null</span>) {
+                    <span class="code-keyword">if</span> (current.hash == hash &amp;&amp; current.key.equals(key)) {
+                        <span class="code-keyword">return</span> current.value;
+                    }
+                    current = current.next;
+                }
+                <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+            } <span class="code-keyword">finally</span> {
+                bucket.lock.readLock().unlock();
+            }
+        } <span class="code-keyword">finally</span> {
+            tableLock.readLock().unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(K key) {
+        <span class="code-keyword">return</span> get(key) != <span class="code-keyword">null</span>;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> containsKey(K key) {
+        <span class="code-keyword">return</span> contains(key);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() {
+        <span class="code-keyword">return</span> count.get();
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isEmpty() {
+        <span class="code-keyword">return</span> count.get() == <span class="code-number">0</span>;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> empty() {
+        <span class="code-keyword">return</span> isEmpty();
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">boolean</span> needsResize() {
+        <span class="code-keyword">return</span> buckets.length &lt; MAX_CAPACITY
+                &amp;&amp; count.get() &gt; buckets.length * LOAD_FACTOR;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> resizeIfNeeded() {
+        tableLock.readLock().lock(); <span class="code-comment">First check with a shared lock</span>
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">if</span> (!needsResize()) {
+                <span class="code-keyword">return</span>;
+            }
+        } <span class="code-keyword">finally</span> {
+            tableLock.readLock().unlock();
+        }
+        <span class="code-comment">Exclusive lock prevents concurrent access to the bucket array while resizing</span>
+        tableLock.writeLock().lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">if</span> (!needsResize()) { <span class="code-comment">Another thread might have already resized</span>
+                <span class="code-keyword">return</span>;
+            }
+            <span class="code-keyword">int</span> newCapacity = buckets.length * <span class="code-number">2</span>;
+            <span class="code-class">Bucket</span>&lt;K, V&gt;[] newBuckets = createBuckets(newCapacity);
+            <span class="code-keyword">for</span> (<span class="code-class">Bucket</span>&lt;K, V&gt; oldBucket : buckets) {
+                <span class="code-class">Node</span>&lt;K, V&gt; current = oldBucket.head;
+                <span class="code-keyword">while</span> (current != <span class="code-keyword">null</span>) {
+                    <span class="code-class">Node</span>&lt;K, V&gt; next = current.next;
+                    <span class="code-keyword">int</span> newIndex = index(current.hash, newCapacity);
+                    <span class="code-class">Bucket</span>&lt;K, V&gt; newBucket = newBuckets[newIndex];
+                    current.next = newBucket.head; <span class="code-comment">Transfer node to the new bucket</span>
+                    newBucket.head = current;
+                    current = next;
+                }
+            }
+            buckets = newBuckets;
+        } <span class="code-keyword">finally</span> {
+            tableLock.writeLock().unlock();
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This implementation does not allow null keys or null values, matching the null-handling behavior of Java&rsquo;s built-in <code>ConcurrentHashMap</code>.</p>
+    </div>
+
+    <div class="subheading">3. Testing the implementation</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Basic operations</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+    <span class="code-class">MyConcurrentHashMap</span>&lt;<span class="code-class">String</span>, <span class="code-class">Integer</span>&gt; map = <span class="code-keyword">new</span> <span class="code-class">MyConcurrentHashMap</span>&lt;&gt;(<span class="code-number">4</span>);
+    <span class="code-class">System</span>.out.println(map.isEmpty());
+    map.put(<span class="code-string">"A"</span>, <span class="code-number">100</span>);
+    map.put(<span class="code-string">"B"</span>, <span class="code-number">200</span>);
+    map.put(<span class="code-string">"C"</span>, <span class="code-number">300</span>);
+    <span class="code-class">System</span>.out.println(map.get(<span class="code-string">"A"</span>));
+    <span class="code-class">System</span>.out.println(map.get(<span class="code-string">"B"</span>));
+    <span class="code-class">System</span>.out.println(map.contains(<span class="code-string">"C"</span>));
+    <span class="code-class">System</span>.out.println(map.contains(<span class="code-string">"D"</span>));
+    <span class="code-class">System</span>.out.println(map.size());
+    map.put(<span class="code-string">"A"</span>, <span class="code-number">500</span>);
+    <span class="code-class">System</span>.out.println(map.get(<span class="code-string">"A"</span>));
+    <span class="code-class">System</span>.out.println(map.size());
+    <span class="code-class">System</span>.out.println(map.isEmpty());
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Output:</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>true
+100
+200
+true
+false
+3
+500
+3
+false</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Updating an existing key does not increase the size of the map.</p>
+        <p class="minor-heading"><strong>Multithreaded testing</strong></p>
+        <p>The following example creates 10 threads, each inserting 10,000 unique entries.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+    <span class="code-class">MyConcurrentHashMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; map = <span class="code-keyword">new</span> <span class="code-class">MyConcurrentHashMap</span>&lt;&gt;();
+    <span class="code-keyword">int</span> numberOfThreads = <span class="code-number">10</span>;
+    <span class="code-keyword">int</span> entriesPerThread = <span class="code-number">10_000</span>;
+    <span class="code-class">ExecutorService</span> executor = <span class="code-class">Executors</span>.newFixedThreadPool(numberOfThreads);
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> t = <span class="code-number">0</span>; t &lt; numberOfThreads; t++) {
+        <span class="code-keyword">final</span> <span class="code-keyword">int</span> threadId = t;
+        executor.submit(() -&gt; {
+            <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; entriesPerThread; i++) {
+                <span class="code-keyword">int</span> key = threadId * entriesPerThread + i;
+                map.put(key, key);
+            }
+        });
+    }
+    executor.shutdown();
+    <span class="code-keyword">if</span> (!executor.awaitTermination(<span class="code-number">1</span>, <span class="code-class">TimeUnit</span>.MINUTES)) {
+        <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">"Test timed out"</span>);
+    }
+    <span class="code-keyword">int</span> expected = numberOfThreads * entriesPerThread;
+    <span class="code-keyword">if</span> (map.size() != expected) {
+        <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">AssertionError</span>(<span class="code-string">"Incorrect size"</span>);
+    }
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; expected; i++) { <span class="code-comment">Verify that no entry was lost</span>
+        <span class="code-keyword">if</span> (!<span class="code-class">Integer</span>.valueOf(i).equals(map.get(i))) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">AssertionError</span>(<span class="code-string">"Missing or incorrect key: "</span> + i);
+        }
+    }
+    <span class="code-class">System</span>.out.println(<span class="code-string">"Expected size: {expected}"</span>);
+    <span class="code-class">System</span>.out.println(<span class="code-string">"Actual size: {map.size()}"</span>);
+    <span class="code-class">System</span>.out.println(<span class="code-string">"All entries verified successfully"</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Expected output:</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Expected size: 100000
+Actual size: 100000
+All entries verified successfully</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading">4. How hashing works internally</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Step 1: Calculate the hash</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-keyword">int</span> hash(<span class="code-class">Object</span> key) {
+    <span class="code-keyword">int</span> h = key.hashCode();
+    <span class="code-keyword">return</span> h ^ (h &gt;&gt;&gt; <span class="code-number">16</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The expression <code>h ^ (h &gt;&gt;&gt; 16)</code> mixes the higher 16 bits of the hash with its lower 16 bits.</p>
+        <p>This improves hash distribution because bucket selection for smaller tables primarily depends on the lower bits.</p>
+    </div>
+    <div class="gw-card">
+        <img src="../static/chm-hash-spread.svg" alt="Original hash, the hash shifted right by 16 bits, and their XOR, split into higher and lower 16 bits" style="width:100%;max-width:640px;margin:0 auto;display:block">
+        <div class="chm-legend"><span><i style="background:rgba(59,130,246,.1);border-color:#3b82f6"></i>Higher 16 bits</span><span><i style="background:rgba(13,148,136,.1);border-color:#0d9488"></i>Lower 16 bits</span></div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Step 2: Calculate the bucket index</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-keyword">int</span> index(<span class="code-keyword">int</span> hash, <span class="code-keyword">int</span> capacity) {
+    <span class="code-keyword">return</span> hash &amp; (capacity - <span class="code-number">1</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>When capacity is a power of two, bitwise AND can be used to calculate the bucket index.</p>
+        <p>For example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Hash      = 37
+Capacity  = 16
+
+37       = 0010 0101
+16 - 1   = 0000 1111
+           ---------
+Index    = 0000 0101 = 5</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The entry will be stored in bucket 5.</p>
+        <p class="minor-heading"><strong>Interactive hash distribution</strong></p>
+        <p>Change the key and capacity to see how a bucket is selected for an Integer key.</p>
+    </div>
+    <div class="gw-card" id="chm-hash">
+        <div class="chm-fields">
+            <div class="gw-field"><label for="chm-key">Integer key</label><input id="chm-key" type="number" value="37" min="-2147483648" max="2147483647" data-key></div>
+            <div class="gw-field"><label for="chm-cap">Bucket capacity</label><select id="chm-cap" data-cap><option>4</option><option selected>8</option><option>16</option><option>32</option></select></div>
+        </div>
+        <div class="chm-calc" data-calc></div>
+        <div class="chm-cells" data-cells></div>
+        <p class="gw-note" style="text-align:center" data-result></p>
+    </div>
+
+    <div class="subheading">5. How put() works internally</div>
+    <div class="intro">
+        <p>Consider the following operation:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>map.put(<span class="code-string">"A"</span>, <span class="code-number">100</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The algorithm performs these steps:</p>
+        <ol>
+            <li>Calculate the hash of the key.</li>
+            <li>Acquire the table&rsquo;s read lock to prevent concurrent resizing.</li>
+            <li>Identify the corresponding bucket.</li>
+            <li>Acquire that bucket&rsquo;s write lock.</li>
+            <li>Search for the key in the linked list.</li>
+            <li>Update the value if the key exists; otherwise, insert a new node and increment the count.</li>
+            <li>Release both locks.</li>
+            <li>Check whether resizing is required after a new insertion.</li>
+        </ol>
+        <p class="minor-heading"><strong>Handling hash collisions</strong></p>
+        <p>Suppose we have a capacity of 4 and insert the following integer keys:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>map.put(<span class="code-number">1</span>, <span class="code-number">100</span>);
+map.put(<span class="code-number">5</span>, <span class="code-number">200</span>);
+map.put(<span class="code-number">9</span>, <span class="code-number">300</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>All three keys produce the same bucket index.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>1 &amp; 3 = 1
+5 &amp; 3 = 1
+9 &amp; 3 = 1</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Our implementation handles collisions using <strong>separate chaining</strong>.</p>
+    </div>
+    <div class="gw-card" id="chm-list">
+        <div class="gw-status" style="margin-top:0"><p class="gw-label" style="margin:0">Linked-list insertion</p><span class="gw-small" data-step></span></div>
+        <p class="gw-op" style="margin:0 0 8px" data-msg></p>
+        <div data-svg></div>
+        <div class="gw-status" style="margin-bottom:0">
+            <span class="gw-small" data-size></span>
+            <div class="gw-btns"><button class="gw-btn" data-reset>Reset</button><button class="gw-btn" data-prev>Previous</button><button class="gw-btn primary" data-next>Next</button></div>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The insertion happens at the head of the linked list:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>bucket.head = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(hash, key, value, bucket.head);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Head insertion takes O(1) time, although searching for an existing key before insertion takes O(k), where k is the number of nodes in that bucket.</p>
+    </div>
+
+    <div class="subheading">6. How concurrent writes work</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Scenario 1: Two threads writing to different buckets</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>map.put(<span class="code-number">1</span>, <span class="code-number">100</span>); <span class="code-comment">Thread 1</span>
+map.put(<span class="code-number">2</span>, <span class="code-number">200</span>); <span class="code-comment">Thread 2</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Both threads can execute simultaneously because they acquire different bucket locks.</p>
+        <p>There is no conflict between the two threads.</p>
+        <p class="minor-heading"><strong>Scenario 2: Two threads writing to the same bucket</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-comment">Capacity = 4</span>
+map.put(<span class="code-number">1</span>, <span class="code-number">100</span>); <span class="code-comment">Thread 1</span>
+map.put(<span class="code-number">5</span>, <span class="code-number">500</span>); <span class="code-comment">Thread 2</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Both keys map to bucket 1.</p>
+        <p>Without a lock, the following race condition could occur:</p>
+    </div>
+    <div class="gw-card">
+        <img src="../static/chm-race.svg" alt="Both threads read head as null, then each sets head to its own node, so Node(1) is lost" style="width:100%;max-width:640px;margin:0 auto;display:block">
+        <p class="gw-note" style="text-align:center">Without synchronization, one thread can overwrite another thread&rsquo;s insertion.</p>
+    </div>
+    <div class="intro">
+        <p>Both threads read the same original head. When Thread 2 assigns its new node to <code>bucket.head</code>, it overwrites Thread 1&rsquo;s insertion.</p>
+        <p>Our bucket-level write lock prevents this problem.</p>
+    </div>
+    <div class="gw-card">
+        <img src="../static/chm-locked-insert.svg" alt="Thread 1 holds the bucket write lock while Thread 2 waits; after Thread 1 releases it, Thread 2 inserts its node" style="width:100%;max-width:640px;margin:0 auto;display:block">
+        <div class="gw-panel" style="margin-top:12px">
+            <img src="../static/chm-final-list.svg" alt="Bucket list: head, 5 : 500, 1 : 100, null" style="width:100%;max-width:400px;margin:0 auto;display:block">
+            <p class="gw-note" style="text-align:center">Final result: both entries are preserved.</p>
+        </div>
+    </div>
+
+    <div class="subheading">7. How get() works concurrently</div>
+    <div class="intro">
+        <p>Unlike <code>put()</code>, the <code>get()</code> method acquires a shared read lock on the bucket.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>bucket.lock.readLock().lock();
+<span class="code-keyword">try</span> {
+    <span class="code-class">Node</span>&lt;K, V&gt; current = bucket.head;
+    <span class="code-keyword">while</span> (current != <span class="code-keyword">null</span>) {
+        <span class="code-keyword">if</span> (current.hash == hash &amp;&amp; current.key.equals(key)) {
+            <span class="code-keyword">return</span> current.value;
+        }
+        current = current.next;
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+} <span class="code-keyword">finally</span> {
+    bucket.lock.readLock().unlock();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Multiple readers can access the same bucket simultaneously, but writers must wait until those readers release their locks.</p>
+    </div>
+    <div class="gw-card" id="chm-rw">
+        <p class="gw-label">Read-write lock simulation</p>
+        <input class="gw-range" type="range" min="0" max="5" step="1" value="0" aria-label="Simulation step" data-slider>
+        <p class="gw-op" style="margin:8px 0" data-msg></p>
+        <div data-svg></div>
+        <div class="gw-btns" style="justify-content:flex-end;margin-top:8px"><button class="gw-btn" data-reset>Reset</button><button class="gw-btn" data-prev>Previous</button><button class="gw-btn primary" data-next>Next</button></div>
+    </div>
+
+    <div class="subheading">8. Why AtomicInteger is required for size()</div>
+    <div class="intro">
+        <p>Consider using a normal integer variable:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-keyword">int</span> count = <span class="code-number">0</span>;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>And incrementing it after every insertion:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>count++;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The increment operation is not atomic. Conceptually, it consists of three operations:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">int</span> temp = count; <span class="code-comment">Read</span>
+temp = temp + <span class="code-number">1</span>; <span class="code-comment">Modify</span>
+count = temp; <span class="code-comment">Write</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Even though individual buckets are protected by locks, two threads modifying different buckets can access <code>count</code> simultaneously.</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Step</th><th>Thread 1</th><th>Thread 2</th><th>Count</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>Read count = 10</td><td></td><td>10</td></tr>
+                <tr><td>2</td><td></td><td>Read count = 10</td><td>10</td></tr>
+                <tr><td>3</td><td>Calculate 11</td><td></td><td>10</td></tr>
+                <tr><td>4</td><td></td><td>Calculate 11</td><td>10</td></tr>
+                <tr><td>5</td><td>Write 11</td><td></td><td>11</td></tr>
+                <tr><td>6</td><td></td><td>Write 11</td><td>11</td></tr>
+            </tbody>
+        </table></div>
+        <p>Expected count: <strong>12</strong></p>
+        <p>Actual count: <strong>11</strong></p>
+        <p class="minor-heading"><strong>Solution: AtomicInteger</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-class">AtomicInteger</span> count = <span class="code-keyword">new</span> <span class="code-class">AtomicInteger</span>(<span class="code-number">0</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Increment the count atomically:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>count.incrementAndGet();</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Retrieve the count:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> size() {
+    <span class="code-keyword">return</span> count.get();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Check whether the map is empty:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isEmpty() {
+    <span class="code-keyword">return</span> count.get() == <span class="code-number">0</span>;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>An atomic increment can be implemented using a Compare-And-Swap (CAS) loop, conceptually like this:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> incrementAndGet() {
+    <span class="code-keyword">while</span> (<span class="code-keyword">true</span>) {
+        <span class="code-keyword">int</span> current = count.get();
+        <span class="code-keyword">int</span> next = current + <span class="code-number">1</span>;
+        <span class="code-keyword">if</span> (count.compareAndSet(current, next)) {
+            <span class="code-keyword">return</span> next;
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>CAS prevents lost increments without requiring a separate explicit lock for the counter. Java&rsquo;s actual atomic implementation may use hardware-supported atomic read-modify-write instructions instead of this explicit loop.</p>
+        <p>Using <code>volatile int count</code> would not solve the problem because <code>volatile</code> guarantees visibility, not the atomicity of compound operations such as <code>count++</code>.</p>
+    </div>
+
+    <div class="subheading">9. How resizing works</div>
+    <div class="intro">
+        <p>A hash map becomes inefficient when too many entries occupy the same buckets.</p>
+        <p>To prevent this, we maintain a load factor of 0.75.</p>
+        <div data-tex="Load\ Factor = \frac{Number\ of\ entries}{Number\ of\ buckets}" data-display="1">Load Factor = Number of entries / Number of buckets</div>
+        <p>When the number of entries exceeds the threshold, the capacity is doubled.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">if</span> (count.get() &gt; buckets.length * <span class="code-number">0.75f</span>) {
+    <span class="code-comment">Double capacity</span>
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Capacity</th><th>Resize threshold</th><th>Resize on insertion</th></tr></thead>
+            <tbody>
+                <tr><td>4</td><td>3</td><td>4th</td></tr>
+                <tr><td>8</td><td>6</td><td>7th</td></tr>
+                <tr><td>16</td><td>12</td><td>13th</td></tr>
+                <tr><td>32</td><td>24</td><td>25th</td></tr>
+                <tr><td>64</td><td>48</td><td>49th</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>Interactive resizing visualization</strong></p>
+        <p>Consider four integer keys: 1, 5, 9 and 13.</p>
+        <p>With capacity 4, all four keys are stored in the same bucket. After resizing to capacity 8, the entries are redistributed.</p>
+    </div>
+    <div class="gw-card" id="chm-resize">
+        <div class="gw-tabs" role="tablist"><button class="gw-tab" role="tab" data-view="before">Before resizing</button><button class="gw-tab" role="tab" data-view="after">After resizing</button></div>
+        <div class="gw-kv" style="margin:12px 0">
+            <div class="gw-panel"><p class="gw-small" style="margin:0">Capacity</p><p style="margin:2px 0 0;font-weight:600" data-cap></p></div>
+            <div class="gw-panel"><p class="gw-small" style="margin:0">Load factor</p><p style="margin:2px 0 0;font-weight:600" data-lf></p></div>
+        </div>
+        <div data-svg></div>
+        <div class="gw-status" style="margin-bottom:0">
+            <span class="gw-small" data-note></span>
+            <button class="gw-btn primary" data-toggle></button>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Why do we need a global table lock?</strong></p>
+        <p>Imagine one thread is resizing the bucket array while another thread is inserting an entry.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Bucket</span>[] newBuckets = <span class="code-keyword">new</span> <span class="code-class">Bucket</span>[<span class="code-number">32</span>]; <span class="code-comment">Thread 1</span>
+oldBuckets[<span class="code-number">5</span>].head = newNode; <span class="code-comment">Thread 2</span>
+buckets = newBuckets; <span class="code-comment">Thread 1</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>If Thread 2 inserts into an old bucket after that bucket has already been transferred, its entry could be lost.</p>
+        <p>We solve this using two levels of locking.</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Operation</th><th>Table lock</th><th>Bucket lock</th></tr></thead>
+            <tbody>
+                <tr><td><code>get()</code></td><td>Read</td><td>Read</td></tr>
+                <tr><td><code>put()</code></td><td>Read</td><td>Write</td></tr>
+                <tr><td><code>contains()</code></td><td>Read</td><td>Read</td></tr>
+                <tr><td><code>size()</code></td><td>None</td><td>None</td></tr>
+                <tr><td><code>isEmpty()</code></td><td>None</td><td>None</td></tr>
+                <tr><td><code>resize()</code></td><td>Write</td><td>Not required</td></tr>
+            </tbody>
+        </table></div>
+        <p>During ordinary operations, multiple threads can simultaneously hold the table&rsquo;s read lock.</p>
+        <p>During resizing, the table&rsquo;s write lock ensures no other thread is accessing the bucket array.</p>
+        <p class="minor-heading"><strong>Preventing deadlocks during resizing</strong></p>
+        <p>This is extremely important.</p>
+        <p>The following implementation is incorrect:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>tableLock.readLock().lock();
+<span class="code-keyword">try</span> {
+    <span class="code-comment">Insert entry</span>
+    tableLock.writeLock().lock(); <span class="code-comment">DEADLOCK RISK</span>
+} <span class="code-keyword">finally</span> {
+    tableLock.readLock().unlock();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><code>ReentrantReadWriteLock</code> does not support upgrading a held read lock directly into a write lock.</p>
+        <p>The thread would wait for all read locks to be released, including its own read lock.</p>
+        <p>Our implementation avoids this by releasing the read lock before acquiring the write lock:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>tableLock.readLock().lock();
+<span class="code-keyword">try</span> {
+    <span class="code-comment">Insert entry</span>
+} <span class="code-keyword">finally</span> {
+    tableLock.readLock().unlock();
+}
+resizeIfNeeded(); <span class="code-comment">Read lock has already been released</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>We also check the resize condition again after acquiring the exclusive lock because another thread might have already resized the map.</p>
+        <p>This is a form of double-checking under synchronization.</p>
+    </div>
+
+    <div class="subheading">10. Why Node fields are not volatile</div>
+    <div class="intro">
+        <p>You may have noticed that none of these fields are declared <code>volatile</code>:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;K, V&gt; {
+    <span class="code-keyword">int</span> hash;
+    K key;
+    V value;
+    <span class="code-class">Node</span>&lt;K, V&gt; next;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Even the bucket array is not volatile:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-class">Bucket</span>&lt;K, V&gt;[] buckets;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is intentional.</p>
+        <p>Lock acquisition and release provide memory visibility guarantees under the Java Memory Model.</p>
+        <p>When a writer releases the bucket&rsquo;s write lock, its modifications become visible to a subsequent reader acquiring the corresponding read lock.</p>
+        <p>Similarly, modifications to the bucket array during resizing are protected by the table lock.</p>
+        <p>Therefore, additional <code>volatile</code> declarations are unnecessary in this implementation.</p>
+    </div>
+
+    <div class="subheading">11. Why null values are not allowed</div>
+    <div class="intro">
+        <p>Suppose null values were permitted.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>map.put(<span class="code-string">"A"</span>, <span class="code-keyword">null</span>);
+map.get(<span class="code-string">"A"</span>); <span class="code-comment">null</span>
+map.get(<span class="code-string">"B"</span>); <span class="code-comment">null</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>There would be two possible interpretations of a null result:</p>
+        <ul>
+            <li>The key does not exist.</li>
+            <li>The key exists, but its value is null.</li>
+        </ul>
+        <p>By disallowing null values, we can implement <code>contains()</code> simply as:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> contains(K key) {
+    <span class="code-keyword">return</span> get(key) != <span class="code-keyword">null</span>;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>We enforce this restriction through:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Objects</span>.requireNonNull(key);
+<span class="code-class">Objects</span>.requireNonNull(value);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Note that our <code>contains()</code> checks for a <strong>key</strong>, not a value. Java&rsquo;s built-in <code>ConcurrentHashMap</code> has a legacy <code>contains()</code> method that checks values; its <code>containsKey()</code> method corresponds to our implementation.</p>
+    </div>
+
+    <div class="subheading">12. Thread safety of compound operations</div>
+    <div class="intro">
+        <p>A thread-safe map does not automatically make a sequence of operations atomic.</p>
+        <p>For example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">if</span> (!map.contains(<span class="code-string">"A"</span>)) {
+    map.put(<span class="code-string">"A"</span>, <span class="code-number">100</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is a check-then-act race condition.</p>
+        <p>Another example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Integer</span> value = map.get(<span class="code-string">"A"</span>);
+map.put(<span class="code-string">"A"</span>, value + <span class="code-number">1</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Two threads can read the same value and overwrite each other&rsquo;s increments.</p>
+        <p>Both <code>get()</code> and <code>put()</code> are individually thread-safe, but their combination is not atomic.</p>
+        <p>For such cases, additional atomic methods need to be implemented, such as:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>putIfAbsent(key, value);
+computeIfAbsent(key, mappingFunction);
+compute(key, remappingFunction);
+merge(key, value, remappingFunction);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>These operations would need to hold the appropriate bucket write lock across the entire read-modify-write operation.</p>
+    </div>
+
+    <div class="subheading">13. Comparison with Java&rsquo;s actual ConcurrentHashMap</div>
+    <div class="intro">
+        <p>Our implementation is designed to demonstrate concurrency mechanisms clearly. Java&rsquo;s standard <code>ConcurrentHashMap</code> (Java 8 and later) employs more advanced optimization techniques.</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Feature</th><th>Our implementation</th><th>Java ConcurrentHashMap</th></tr></thead>
+            <tbody>
+                <tr><td>Data storage</td><td>Array of buckets</td><td>Array of nodes</td></tr>
+                <tr><td>Collision handling</td><td>Linked list</td><td>Linked list and red-black tree</td></tr>
+                <tr><td>Read operation</td><td>Read lock</td><td>Generally lock-free retrieval</td></tr>
+                <tr><td>Empty bucket insertion</td><td>Write lock</td><td>CAS</td></tr>
+                <tr><td>Non-empty bucket insertion</td><td>Bucket write lock</td><td>Bin-level synchronization</td></tr>
+                <tr><td>Size tracking</td><td>AtomicInteger</td><td>Base count and striped counters</td></tr>
+                <tr><td>Resizing</td><td>Exclusive table lock</td><td>Cooperative resizing</td></tr>
+                <tr><td>Null keys</td><td>Not allowed</td><td>Not allowed</td></tr>
+                <tr><td>Null values</td><td>Not allowed</td><td>Not allowed</td></tr>
+                <tr><td>Memory visibility</td><td>Locks</td><td>Volatile fields, atomic accesses and synchronization</td></tr>
+                <tr><td>Worst-case collision search</td><td>O(n)</td><td>Can benefit from tree bins</td></tr>
+                <tr><td>Lock granularity</td><td>Individual bucket</td><td>Individual bin</td></tr>
+                <tr><td>Implementation complexity</td><td>Moderate</td><td>Very high</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>Java 7 vs Java 8+ vs our implementation</strong></p>
+    </div>
+    <div class="chm-cards">
+        <div class="gw-card">
+            <p><strong>Java 7 &mdash; Segment-based locking</strong></p>
+            <img src="../static/chm-java7.svg" alt="Three segment locks, each protecting three buckets" style="width:100%;max-width:600px;margin:0 auto;display:block">
+            <p class="gw-note">One segment lock protects multiple buckets.</p>
+        </div>
+        <div class="gw-card">
+            <p><strong>Our implementation &mdash; Bucket-level read-write locks</strong></p>
+            <img src="../static/chm-ours.svg" alt="Six buckets, each with its own read-write lock" style="width:100%;max-width:600px;margin:0 auto;display:block">
+            <p class="gw-note">Each bucket has a separate lock. A global read-write lock protects resizing.</p>
+        </div>
+        <div class="gw-card">
+            <p><strong>Java 8+ &mdash; CAS and bin-level synchronization</strong></p>
+            <img src="../static/chm-java8.svg" alt="Six bins, alternating CAS insert and bin monitor; reads generally do not acquire locks" style="width:100%;max-width:600px;margin:0 auto;display:block">
+            <p class="gw-note">Empty bins support atomic CAS insertion; occupied bins use synchronization when necessary.</p>
+        </div>
+    </div>
+
+    <div class="subheading">14. Time and space complexity</div>
+    <div class="intro">
+        <p>Assuming a reasonably uniform hash distribution:</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Operation</th><th>Average</th><th>Worst case</th></tr></thead>
+            <tbody>
+                <tr><td><code>put()</code> without resize</td><td>O(1)</td><td>O(n)</td></tr>
+                <tr><td><code>put()</code> with resize</td><td>O(n + b)</td><td>O(n + b)</td></tr>
+                <tr><td><code>put()</code> amortized</td><td>O(1)</td><td>&mdash;</td></tr>
+                <tr><td><code>get()</code></td><td>O(1)</td><td>O(n)</td></tr>
+                <tr><td><code>contains()</code></td><td>O(1)</td><td>O(n)</td></tr>
+                <tr><td><code>size()</code></td><td>O(1)</td><td>O(1)</td></tr>
+                <tr><td><code>isEmpty()</code></td><td>O(1)</td><td>O(1)</td></tr>
+                <tr><td>Space complexity</td><td>O(n + b)</td><td>O(n + b)</td></tr>
+            </tbody>
+        </table></div>
+        <p>Where:</p>
+        <ul>
+            <li>n = number of entries.</li>
+            <li>b = number of buckets.</li>
+        </ul>
+        <p>These complexities describe computational work and do not include time spent waiting to acquire locks.</p>
+    </div>
+
+    <div class="subheading">15. Limitations and possible optimizations</div>
+    <div class="intro">
+        <p>Although our implementation is thread-safe, it has several performance limitations compared to the production implementation.</p>
+        <div class="gpt-table-wrap"><table class="gpt-table">
+            <thead><tr><th>Limitation</th><th>Possible optimization</th></tr></thead>
+            <tbody>
+                <tr><td>Every bucket requires a lock object</td><td>Lock striping</td></tr>
+                <tr><td>Readers acquire two shared locks</td><td>Volatile fields and lock-free reads</td></tr>
+                <tr><td>A single atomic counter may become a contention point</td><td>Striped counters or <code>LongAdder</code></td></tr>
+                <tr><td>Resizing blocks all readers and writers</td><td>Cooperative resizing</td></tr>
+                <tr><td>Long collision chains degrade performance</td><td>Red-black tree conversion</td></tr>
+                <tr><td>Non-fair locks may postpone waiting writers</td><td>Fair locks, with a throughput trade-off</td></tr>
+            </tbody>
+        </table></div>
+        <p>These optimizations introduce additional complexity. For example, replacing <code>AtomicInteger</code> with <code>LongAdder</code> can improve write throughput under contention, but <code>sum()</code> is not an atomic snapshot during concurrent updates.</p>
+        <p>The implementation above deliberately favors correctness and readability over maximum throughput. The test output shown is expected output, not a benchmark or an executed test result.</p>
+    </div>
+
+    <div class="subheading">16. Summary</div>
+    <div class="intro">
+        <p>The implementation combines six fundamental concepts:</p>
+    </div>
+    <div class="gw-card">
+        <img src="../static/chm-summary.svg" alt="ConcurrentHashMap combines hashing, separate chaining, AtomicInteger, read-write locks, memory visibility and dynamic resizing" style="width:100%;max-width:600px;margin:0 auto;display:block">
+    </div>
+    <div class="intro">
+        <p>The most important principle behind a <code>ConcurrentHashMap</code> is to <strong>minimize the scope of synchronization while maintaining data consistency and memory visibility</strong>.</p>
+        <p>Instead of locking the entire hash map for every operation, we lock only the portion of the data structure that needs protection. This allows unrelated operations to execute concurrently while preventing race conditions on shared entries.</p>
+    </div>
+</div>
+</body>
+</html>
