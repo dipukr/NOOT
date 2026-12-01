@@ -54,7 +54,7 @@ br {
     font-family: Arial, Helvetica, sans-serif;
     font-size: 14px;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
     color: #155e63;
     text-transform: uppercase;
     margin: 18px calc(-1 * var(--note-pad-x, 0px)) 12px;

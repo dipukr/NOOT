@@ -37,6 +37,187 @@ executor.shutdown();</code></pre>
         <p>Ten tasks are submitted, but at most four pool worker threads execute tasks concurrently.<br> The executor manages queuing and scheduling work onto its workers.</p>
         <p>For production systems, queue bounds, rejection behavior, shutdown and workload characteristics also matter.</p>
     </div>
+
+    <div class="subheading">Thread pool from scratch</div>
+    <div class="intro">
+        <p>Two minimal fixed-size pools, each followed by its worker thread. A worker loops: get the next task, run it, repeat.</p>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Using a lock and condition</strong></p>
+        <p>Tasks live in a <code>LinkedList</code> guarded by a <code>ReentrantLock</code>. Workers <code>await()</code> on <code>notEmpty</code>; after <code>shutdown()</code>, <code>next()</code> returns <code>null</code> once the list is drained and <code>LockWorker</code> exits.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public class</span> <span class="code-class">LockThreadPool</span> {
+    <span class="code-keyword">private final</span> <span class="code-class">LinkedList</span>&lt;<span class="code-class">Runnable</span>&gt; tasks = <span class="code-keyword">new</span> <span class="code-class">LinkedList</span>&lt;&gt;();
+    <span class="code-keyword">private final</span> <span class="code-class">List</span>&lt;<span class="code-class">LockWorker</span>&gt; workers = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
+    <span class="code-keyword">private final</span> <span class="code-class">ReentrantLock</span> lock = <span class="code-keyword">new</span> <span class="code-class">ReentrantLock</span>();
+    <span class="code-keyword">private final</span> <span class="code-class">Condition</span> notEmpty = lock.newCondition();
+    <span class="code-keyword">private boolean</span> shutdown;
+
+    <span class="code-keyword">public</span> <span class="code-class">LockThreadPool</span>(<span class="code-keyword">int</span> size) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; size; i++) {
+            <span class="code-class">var</span> worker = <span class="code-keyword">new</span> <span class="code-class">LockWorker</span>(<span class="code-string">"lock-worker-"</span> + i, <span class="code-keyword">this</span>);
+            workers.add(worker);
+            worker.start();
+        }
+    }
+
+    <span class="code-keyword">public void</span> submit(<span class="code-class">Runnable</span> task) {
+        lock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">if</span> (shutdown)
+                <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">"Pool is shut down"</span>);
+            tasks.addLast(task);
+            notEmpty.signal();
+        } <span class="code-keyword">finally</span> {
+            lock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public void</span> shutdown() {
+        lock.lock();
+        <span class="code-keyword">try</span> {
+            shutdown = <span class="code-keyword">true</span>;
+            notEmpty.signalAll();
+        } <span class="code-keyword">finally</span> {
+            lock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public void</span> awaitTermination() <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        <span class="code-keyword">for</span> (<span class="code-class">LockWorker</span> worker : workers)
+            worker.join();
+    }
+
+    <span class="code-class">Runnable</span> next() <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        lock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">while</span> (tasks.isEmpty() &amp;&amp; !shutdown)
+                notEmpty.await();
+            <span class="code-keyword">return</span> tasks.pollFirst();
+        } <span class="code-keyword">finally</span> {
+            lock.unlock();
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public class</span> <span class="code-class">LockWorker</span> <span class="code-keyword">extends</span> <span class="code-class">Thread</span> {
+    <span class="code-keyword">private final</span> <span class="code-class">LockThreadPool</span> pool;
+
+    <span class="code-keyword">public</span> <span class="code-class">LockWorker</span>(<span class="code-class">String</span> name, <span class="code-class">LockThreadPool</span> pool) {
+        <span class="code-keyword">super</span>(name);
+        <span class="code-keyword">this</span>.pool = pool;
+    }
+
+    <span class="code-keyword">public void</span> run() {
+        <span class="code-keyword">try</span> {
+            <span class="code-class">Runnable</span> task;
+            <span class="code-keyword">while</span> ((task = pool.next()) != <span class="code-keyword">null</span>) {
+                <span class="code-keyword">try</span> {
+                    task.run();
+                } <span class="code-keyword">catch</span> (<span class="code-class">RuntimeException</span> e) {
+                    <span class="code-class">System</span>.out.println(<span class="code-string">"Task failed: {e.getMessage()}"</span>);
+                }
+            }
+        } <span class="code-keyword">catch</span> (<span class="code-class">InterruptedException</span> e) {
+            <span class="code-class">Thread</span>.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Using a BlockingQueue</strong></p>
+        <p>The queue does the waiting: <code>take()</code> blocks until a task arrives. <code>shutdown()</code> enqueues one poison-pill task per worker, so each <code>QueueWorker</code> drains the queue and then exits.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public class</span> <span class="code-class">QueueThreadPool</span> {
+    <span class="code-keyword">static final</span> <span class="code-class">Runnable</span> POISON = () -&gt; {};
+    <span class="code-keyword">private final</span> <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Runnable</span>&gt; tasks = <span class="code-keyword">new</span> <span class="code-class">LinkedBlockingQueue</span>&lt;&gt;();
+    <span class="code-keyword">private final</span> <span class="code-class">List</span>&lt;<span class="code-class">QueueWorker</span>&gt; workers = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
+    <span class="code-keyword">private boolean</span> shutdown;
+
+    <span class="code-keyword">public</span> <span class="code-class">QueueThreadPool</span>(<span class="code-keyword">int</span> size) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; size; i++) {
+            <span class="code-class">var</span> worker = <span class="code-keyword">new</span> <span class="code-class">QueueWorker</span>(<span class="code-string">"queue-worker-"</span> + i, tasks);
+            workers.add(worker);
+            worker.start();
+        }
+    }
+
+    <span class="code-keyword">public synchronized void</span> submit(<span class="code-class">Runnable</span> task) {
+        <span class="code-keyword">if</span> (shutdown)
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">"Pool is shut down"</span>);
+        tasks.add(task);
+    }
+
+    <span class="code-keyword">public synchronized void</span> shutdown() {
+        <span class="code-keyword">if</span> (shutdown)
+            <span class="code-keyword">return</span>;
+        shutdown = <span class="code-keyword">true</span>;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; workers.size(); i++)
+            tasks.add(POISON);
+    }
+
+    <span class="code-keyword">public void</span> awaitTermination() <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        <span class="code-keyword">for</span> (<span class="code-class">QueueWorker</span> worker : workers)
+            worker.join();
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public class</span> <span class="code-class">QueueWorker</span> <span class="code-keyword">extends</span> <span class="code-class">Thread</span> {
+    <span class="code-keyword">private final</span> <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Runnable</span>&gt; tasks;
+
+    <span class="code-keyword">public</span> <span class="code-class">QueueWorker</span>(<span class="code-class">String</span> name, <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Runnable</span>&gt; tasks) {
+        <span class="code-keyword">super</span>(name);
+        <span class="code-keyword">this</span>.tasks = tasks;
+    }
+
+    <span class="code-keyword">public void</span> run() {
+        <span class="code-keyword">try</span> {
+            <span class="code-class">Runnable</span> task;
+            <span class="code-keyword">while</span> ((task = tasks.take()) != <span class="code-class">QueueThreadPool</span>.POISON) {
+                <span class="code-keyword">try</span> {
+                    task.run();
+                } <span class="code-keyword">catch</span> (<span class="code-class">RuntimeException</span> e) {
+                    <span class="code-class">System</span>.out.println(<span class="code-string">"Task failed: {e.getMessage()}"</span>);
+                }
+            }
+        } <span class="code-keyword">catch</span> (<span class="code-class">InterruptedException</span> e) {
+            <span class="code-class">Thread</span>.currentThread().interrupt();
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Usage</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">void</span> main() <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+    <span class="code-class">var</span> lockPool = <span class="code-keyword">new</span> <span class="code-class">LockThreadPool</span>(<span class="code-number">4</span>);
+    <span class="code-class">var</span> queuePool = <span class="code-keyword">new</span> <span class="code-class">QueueThreadPool</span>(<span class="code-number">4</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">10</span>; i++) {
+        <span class="code-keyword">int</span> taskId = i;
+        lockPool.submit(() -&gt; <span class="code-class">System</span>.out.println(<span class="code-string">"Task {taskId} executed by {Thread.currentThread().getName()}"</span>));
+        queuePool.submit(() -&gt; <span class="code-class">System</span>.out.println(<span class="code-string">"Task {taskId} executed by {Thread.currentThread().getName()}"</span>));
+    }
+    lockPool.shutdown();
+    queuePool.shutdown();
+    lockPool.awaitTermination();
+    queuePool.awaitTermination();
+}</code></pre>
+        </div>
+    </div>
 </div>
 </body>
 </html>

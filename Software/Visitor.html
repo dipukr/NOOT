@@ -438,8 +438,8 @@ Grand Total: 4722.0</code></pre></div>
 
 <span class="code-keyword">public class</span> <span class="code-class">PrintVisitor</span> <span class="code-keyword">implements</span> Visitor&lt;String&gt; {
     <span class="code-keyword">public</span> String visit(Num n) { <span class="code-keyword">return</span> String.valueOf(n.value); }
-    <span class="code-keyword">public</span> String visit(Add a) { <span class="code-keyword">return</span> <span class="code-string">"("</span> + a.left.accept(<span class="code-keyword">this</span>) + <span class="code-string">" + "</span> + a.right.accept(<span class="code-keyword">this</span>) + <span class="code-string">")"</span>; }
-    <span class="code-keyword">public</span> String visit(Mul m) { <span class="code-keyword">return</span> <span class="code-string">"("</span> + m.left.accept(<span class="code-keyword">this</span>) + <span class="code-string">" * "</span> + m.right.accept(<span class="code-keyword">this</span>) + <span class="code-string">")"</span>; }
+    <span class="code-keyword">public</span> String visit(Add a) { <span class="code-keyword">return</span> a.left.accept(<span class="code-keyword">this</span>) + <span class="code-string">"+"</span> + a.right.accept(<span class="code-keyword">this</span>); }
+    <span class="code-keyword">public</span> String visit(Mul m) { <span class="code-keyword">return</span> m.left.accept(<span class="code-keyword">this</span>) + <span class="code-string">"*"</span> + m.right.accept(<span class="code-keyword">this</span>); }
 }
 
 <span class="code-keyword">void</span> main() {
