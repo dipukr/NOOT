@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caching</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* Layout rules for the widgets copied from the ChatGPT answer (cards, rows, boxes, grids) */
+.dil { margin: 12px 0 16px; color: #0d0d0d; font-size: 16px; line-height: 1.5;
+    --spacing: 0.25rem; --color-border: rgba(13, 13, 13, 0.1); --color-surface: #fff; --color-surface-elevated: #fff;
+    --color-surface-secondary: #f9f9f9; --color-surface-tertiary: #ececec; --color-text-prose: #0d0d0d;
+    --color-text-secondary: #5d5d5d; --color-text-tertiary: #8f8f8f; --color-text-success: #00a240; --color-text-danger: #e02e2a;
+    --gray-75: #f3f3f3; --dil-radius-sm: 3px; --dil-radius-md: 3px; --dil-radius-lg: 3px; --dil-radius-xl: 3px; }
+.dil [data-d-direction="col"] { display: flex; flex-direction: column; min-width: 0; }
+.dil [data-d-direction="row"] { display: flex; flex-direction: row; min-width: 0; }
+.dil [data-d-auto-spacing][data-d-direction="row"] { gap: 8px; }
+.dil [data-d-auto-spacing][data-d-direction="col"] { gap: 4px; }
+.dil [data-d-align="center"] { align-items: center; }
+.dil [data-d-align="end"] { align-items: flex-end; }
+.dil [data-d-align="stretch"] { align-items: stretch; }
+.dil [data-d-justify="center"] { justify-content: center; }
+.dil [data-d-wrap="wrap"] { flex-wrap: wrap; }
+.dil [data-d-component="grid"] { display: grid; }
+.dil [data-d-component="spacer"] { flex: 1 1 auto; }
+.dil [data-d-component="divider"] { flex: none; align-self: stretch; height: var(--divider-size, 1px); background: var(--divider-color, var(--color-border)); }
+.dil [data-d-direction="row"] > [data-d-component="divider"] { height: auto; width: var(--divider-size, 1px); }
+.dil [data-d-component="title"] { margin: 0; font-family: inherit; font-weight: 600; line-height: 1.3; color: inherit; }
+.dil [data-d-component="title"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="title"][data-d-size="md"] { font-size: 16px; }
+.dil [data-d-component="title"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="title"][data-d-size="xl"] { font-size: 20px; }
+.dil [data-d-component="title"][data-d-size="2xl"] { font-size: 24px; }
+.dil p, .dil [data-d-component="text"] { margin: 0; }
+.dil [data-d-component="text"][data-d-size="3xs"] { font-size: 10px; }
+.dil [data-d-component="text"][data-d-size="xs"] { font-size: 12px; }
+.dil [data-d-component="text"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="text"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="caption"] { font-size: 14px; line-height: 1.4; color: var(--color-text-secondary); }
+.dil [data-d-weight="normal"] { font-weight: 400; }
+.dil [data-d-weight="medium"] { font-weight: 500; }
+.dil [data-d-weight="semibold"], .dil strong { font-weight: 600; }
+.dil strong, .dil p:not([class]) strong { color: inherit; }   /* widget text stays dark; the site colors prose bold teal */
+.dil [data-d-tabular-nums] { font-variant-numeric: tabular-nums; }
+.dil [data-d-truncate] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dil [data-d-component="icon"] { flex: none; }
+.dil img[data-d-component="svg"] { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+.dil code { font-size: 0.9em; }
+.dil .data-table-wrap { margin: 0; }
+.dil .gw-btns { margin: 0; }
+.dil .gw-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dil .gw-btn svg { width: 16px; height: 16px; }
+.dil .gw-tabs { background: #f9f9f9; border-radius: 3px; padding: 2px; }
+.dil .gw-tab.active { background: #fff; box-shadow: 0 0 0 1px rgba(13, 13, 13, 0.08); }
+.cache-num { font: inherit; font-size: 15px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid rgba(13, 13, 13, 0.15); border-radius: 3px; background: #fff; color: #0d0d0d; }
+.cache-key { font: inherit; min-width: 40px; padding: 6px 12px; border-radius: 3px; border: 1px solid rgba(13, 13, 13, 0.1); background: var(--color-surface-secondary); color: #0d0d0d; cursor: pointer; }
+.cache-key.on { border: 2px solid #0d0d0d; padding: 5px 11px; background: var(--color-surface-tertiary); font-weight: 600; }
+.cache-badge { font-size: 12px; font-weight: 500; border-radius: 9999px; padding: 2px 10px; background: #f3f3f3; color: #5d5d5d; }
+.cache-badge.hit { background: rgba(0, 162, 64, 0.1); color: #008635; }
+.cache-slot { height: 68px; justify-content: center; align-items: center; gap: 4px; background: var(--color-surface-secondary); border: 1px solid var(--color-border); border-radius: var(--dil-radius-md); }
+</style>
+<script>
+// Renders formulas and wires the two interactive widgets: cache performance calculator and eviction simulator.
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.katex) {
+        document.querySelectorAll("[data-tex]").forEach(function (el) {
+            katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+        });
+    }
+    var BOX = function (radius) { return 'data-d-component="box" data-d-direction="col" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-' + radius + '); padding: 12px; gap: 12px;"'; };
+    var ROW = 'data-d-component="row" data-d-direction="row" data-d-auto-spacing';
+    var SPACER = '<div data-d-component="spacer"></div>';
+    var ICON_LEFT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.7 4.3a1 1 0 0 1 0 1.4L9.41 12l6.3 6.3a1 1 0 0 1-1.42 1.4l-7-7a1 1 0 0 1 0-1.4l7-7a1 1 0 0 1 1.42 0Z"></path></svg>';
+    var ICON_RIGHT = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.3 4.3a1 1 0 0 1 1.4 0l7 7a1 1 0 0 1 0 1.4l-7 7a1 1 0 0 1-1.4-1.4l6.29-6.3-6.3-6.3a1 1 0 0 1 0-1.4Z"></path></svg>';
+
+    // Cache performance calculator
+    var calc = document.getElementById("cache-calc");
+    if (calc) {
+        calc.innerHTML = '<div ' + BOX("xl") + '>' +
+            '<div data-d-component="title" data-d-size="md"><strong>Interactive cache performance calculator</strong></div>' +
+            '<div ' + ROW + ' data-d-align="center"><p data-d-component="text" data-d-size="sm" data-d-weight="medium" style="color: var(--color-text-secondary);">Cache hit ratio</p>' + SPACER +
+            '<div data-d-component="title" data-d-size="lg" data-d-tabular-nums><strong data-out="ratio"></strong></div></div>' +
+            '<input class="gw-range" type="range" min="0" max="100" step="5" value="80" aria-label="Cache hit ratio" data-ratio>' +
+            '<div data-d-component="grid" style="gap: 12px; grid-template-columns: repeat(2, minmax(0px, 1fr));">' +
+            '<div class="gw-field"><label for="cache-hit-ms">Cache-hit latency (ms)</label><input class="cache-num" id="cache-hit-ms" type="number" min="0" value="2" data-hit></div>' +
+            '<div class="gw-field"><label for="cache-miss-ms">Full miss latency (ms)</label><input class="cache-num" id="cache-miss-ms" type="number" min="0" value="52" data-miss></div></div>' +
+            '<div data-d-component="divider"></div>' +
+            '<div data-d-component="grid" style="gap: 12px; grid-template-columns: repeat(2, minmax(0px, 1fr));">' +
+            '<div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><p data-d-component="text" data-d-size="xs" style="color: var(--color-text-secondary);">Average latency</p>' +
+            '<div data-d-component="title" data-d-size="2xl" data-d-tabular-nums><strong data-out="avg"></strong></div></div>' +
+            '<div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><p data-d-component="text" data-d-size="xs" style="color: var(--color-text-secondary);">Backend requests per 10,000 reads</p>' +
+            '<div data-d-component="title" data-d-size="2xl" data-d-tabular-nums><strong data-out="backend"></strong></div></div></div>' +
+            '<span data-d-component="caption">Assumes one backend fetch per miss, no background refresh, and fixed hit/miss latencies.</span></div>';
+        var ratioIn = calc.querySelector("[data-ratio]"), hitIn = calc.querySelector("[data-hit]"), missIn = calc.querySelector("[data-miss]");
+        var out = function (k, v) { calc.querySelector('[data-out="' + k + '"]').textContent = v; };
+        var update = function () {
+            var h = +ratioIn.value / 100;
+            var hit = Math.max(0, Number(hitIn.value) || 0), miss = Math.max(0, Number(missIn.value) || 0);
+            out("ratio", ratioIn.value + "%");
+            out("avg", (h * hit + (1 - h) * miss).toFixed(1) + " ms");
+            out("backend", Math.round(10000 * (1 - h)).toLocaleString("en-US"));
+        };
+        [ratioIn, hitIn, missIn].forEach(function (el) { el.addEventListener("input", update); });
+        update();
+    }
+
+    // Eviction simulator
+    var sim = document.getElementById("cache-evict");
+    if (sim) {
+        var seq = ["A", "B", "C", "A", "A", "D"];
+        var policy = "LRU", step = 5;
+        var simulate = function () {
+            var items = [], clock = 0, histories = [];
+            seq.forEach(function (key) {
+                clock++;
+                var hit = items.filter(function (e) { return e.key === key; })[0], evicted = null;
+                if (hit) { hit.last = clock; hit.freq++; }
+                else {
+                    if (items.length === 3) {
+                        var victim = items[0];
+                        if (policy === "FIFO") victim = items.reduce(function (a, b) { return a.created < b.created ? a : b; });
+                        if (policy === "LRU") victim = items.reduce(function (a, b) { return a.last < b.last ? a : b; });
+                        if (policy === "LFU") victim = items.reduce(function (a, b) { return a.freq < b.freq || a.freq === b.freq && a.last < b.last ? a : b; });
+                        evicted = victim.key;
+                        items = items.filter(function (e) { return e !== victim; });
+                    }
+                    items.push({key: key, created: clock, last: clock, freq: 1});
+                }
+                histories.push({items: items.map(function (x) { return {key: x.key, freq: x.freq}; }), hit: !!hit, evicted: evicted});
+            });
+            return histories;
+        };
+        var render = function () {
+            var s = simulate()[step];
+            var keys = seq.map(function (k, i) { return '<button class="cache-key' + (step === i ? " on" : "") + '" data-step="' + i + '">' + k + '</button>'; }).join("");
+            var slots = [0, 1, 2].map(function (i) {
+                var it = s.items[i];
+                return '<div data-d-component="grid-item" data-d-direction="col"><div class="cache-slot" data-d-direction="col">' +
+                    '<div data-d-component="title" data-d-size="xl"><strong>' + (it ? it.key : "—") + '</strong></div>' +
+                    '<span data-d-component="caption">' + (it ? "Hits: " + it.freq : "Empty") + '</span></div></div>';
+            }).join("");
+            sim.innerHTML = '<div ' + BOX("lg") + '>' +
+                '<div data-d-component="title" data-d-size="md"><strong>Interactive eviction simulator</strong></div>' +
+                '<div class="gw-tabs" role="tablist">' + ["FIFO", "LRU", "LFU"].map(function (p) { return '<button class="gw-tab' + (policy === p ? " active" : "") + '" data-policy="' + p + '">' + p + '</button>'; }).join("") + '</div>' +
+                '<p data-d-component="text" data-d-size="xs" data-d-weight="medium" style="color: var(--color-text-secondary);">Access sequence: A → B → C → A → A → D</p>' +
+                '<div data-d-component="row" data-d-direction="row" data-d-wrap="wrap" style="gap: 4px;">' + keys + '</div>' +
+                '<div ' + ROW + ' data-d-align="center"><p data-d-component="text" data-d-size="sm" style="color: var(--color-text-secondary);">Step ' + (step + 1) + ' of 6</p>' + SPACER +
+                '<span class="cache-badge' + (s.hit ? " hit" : "") + '">' + (s.hit ? "Cache hit" : "Cache miss") + '</span></div>' +
+                '<div data-d-component="grid" style="gap: 8px; grid-template-columns: repeat(3, minmax(0px, 1fr));">' + slots + '</div>' +
+                '<p data-d-component="text" data-d-size="sm" style="color: var(--color-text-secondary);">' + (s.evicted ? "Evicted: " + s.evicted + ". The new entry " + seq[step] + " takes its place." : "No eviction at this step.") + '</p>' +
+                '<div class="gw-btns"><button class="gw-btn" data-prev' + (step === 0 ? " disabled" : "") + '>' + ICON_LEFT + 'Previous</button>' + SPACER +
+                '<button class="gw-btn primary" data-next' + (step === 5 ? " disabled" : "") + '>Next' + ICON_RIGHT + '</button></div></div>';
+        };
+        sim.addEventListener("click", function (e) {
+            var b = e.target.closest("button");
+            if (!b || b.disabled) return;
+            if (b.dataset.policy) { policy = b.dataset.policy; step = 5; }
+            else if (b.dataset.step) step = +b.dataset.step;
+            else if (b.hasAttribute("data-prev")) step = Math.max(0, step - 1);
+            else if (b.hasAttribute("data-next")) step = Math.min(5, step + 1);
+            render();
+        });
+        render();
+    }
+});
+</script>
+</head>
+<body>
+<div class="note">
+    <div class="title">Complete Guide to Caching in Software Engineering and System Design</div>
+
+    <div class="intro">
+        <p>Caching is one of the most important techniques for improving <strong>application performance, scalability, throughput, and system efficiency</strong>. It is widely used in operating systems, databases, browsers, distributed systems, microservices, API gateways, and large-scale applications.</p>
+        <p>This guide covers caching from fundamentals to advanced system design, with Java implementations of caching algorithms and practical Spring Boot, Caffeine, and Redis examples.</p>
+    </div>
+
+    <div class="subheading">1. What is Caching?</div>
+    <div class="intro">
+        <p><strong>Caching is a technique of temporarily storing copies of frequently accessed or computationally expensive data in a faster storage layer, allowing subsequent requests to retrieve that data without repeatedly accessing the original, slower source or recomputing the result.</strong></p>
+        <p>The primary objective of caching is to reduce data access latency, minimize expensive operations, reduce load on backend systems, and improve overall application performance.</p>
+        <p>For example, consider an e-commerce application where thousands of users frequently request the same product information.</p>
+        <p><strong>Without caching:</strong></p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/caching2-01.svg" style="aspect-ratio: auto 330 / 100; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Every request for the product causes a database query, even if the product information has not changed.</p>
+        <p><strong>With caching:</strong></p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/caching2-02.svg" style="aspect-ratio: auto 340 / 144; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Cache hits avoid database access. Cache misses fall back to the original data source.</span></div></div>
+    <div class="intro">
+        <p>Suppose a database query takes 50 ms, whereas retrieving the cached result takes 2 ms.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Latency</th></tr></thead>
+            <tbody>
+                <tr><td>Database query</td><td>50 ms</td></tr>
+                <tr><td>Cache lookup</td><td>2 ms</td></tr>
+                <tr><td>Potential improvement on a hit</td><td>25× faster</td></tr>
+            </tbody>
+        </table></div>
+        <p>These are illustrative numbers, not guaranteed performance benchmarks.</p>
+        <p class="minor-heading"><strong>1.1 Cache hit and cache miss</strong></p>
+        <p>A <strong>cache hit</strong> happens when requested data is already present in the cache and can be returned.</p>
+        <p>A <strong>cache miss</strong> happens when requested data is absent, expired, or unusable. The system must fetch it from the original source, potentially store it in the cache, and then return it.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">String</span> getProduct(<span class="code-class">String</span> productId) {
+    <span class="code-class">String</span> product = cache.get(productId);
+    <span class="code-keyword">if</span> (product != <span class="code-keyword">null</span>) {
+        <span class="code-keyword">return</span> product; <span class="code-comment">Cache HIT</span>
+    }
+    product = database.findProduct(productId); <span class="code-comment">Cache MISS</span>
+    <span class="code-keyword">if</span> (product != <span class="code-keyword">null</span>) {
+        cache.put(productId, product);
+    }
+    <span class="code-keyword">return</span> product;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is an example of the <strong>Cache-Aside pattern</strong>, which we will implement in more detail later.</p>
+        <p class="minor-heading"><strong>1.2 Cache hit ratio</strong></p>
+        <p>Cache hit ratio measures how often requests are successfully served from the cache.</p>
+        <div data-tex="\text{Hit Ratio} = \frac{\text{Cache Hits}}{\text{Cache Hits}+\text{Cache Misses}}" data-display="1">\text{Hit Ratio} = \frac{\text{Cache Hits}}{\text{Cache Hits}+\text{Cache Misses}}</div>
+        <p>If an application receives 10,000 requests and 8,000 are served from cache:</p>
+        <div data-tex="\text{Hit Ratio}=\frac{8000}{10000}=80\%" data-display="1">\text{Hit Ratio}=\frac{8000}{10000}=80\%</div>
+        <p>The miss ratio is 20%.</p>
+        <p class="minor-heading"><strong>1.3 Average memory access time</strong></p>
+        <p>A simplified formula for average request latency is:</p>
+        <div data-tex="T_{\text{avg}}=H \cdot T_{\text{hit}}+(1-H)\cdot T_{\text{miss}}" data-display="1">T_{\text{avg}}=H \cdot T_{\text{hit}}+(1-H)\cdot T_{\text{miss}}</div>
+        <p>Here, <span data-tex="H">H</span> is the cache hit ratio, <span data-tex="T_{\text{hit}}">T_{\text{hit}}</span> is the latency of a cache hit, and <span data-tex="T_{\text{miss}}">T_{\text{miss}}</span> is the entire latency of a miss, including the cache lookup and backend retrieval.</p>
+    </div>
+    <div class="dil" id="cache-calc"></div>
+    <div class="intro">
+        <p>A high hit ratio is usually desirable, but it is not the only objective. A cache with a 99% hit ratio can still suffer from severe latency spikes or expensive misses.</p>
+    </div>
+
+    <div class="subheading">2. Types of Caching</div>
+    <div class="intro">
+        <p>Caching can be classified based on <strong>where the cache is located, what it stores, and how it is shared</strong>.</p>
+        <p class="minor-heading"><strong>2.1 Types based on location and architecture</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Type</th><th>Description</th><th>Examples</th></tr></thead>
+            <tbody>
+                <tr><td>CPU cache</td><td>Stores recently used memory data near CPU cores</td><td>L1, L2, L3</td></tr>
+                <tr><td>Application / in-memory cache</td><td>Stores data in application process memory</td><td>Caffeine, Guava</td></tr>
+                <tr><td>Distributed cache</td><td>Shares cached data across application instances</td><td>Redis, Memcached</td></tr>
+                <tr><td>Database cache</td><td>Speeds up database page or query access</td><td>Buffer pools, result caches</td></tr>
+                <tr><td>Browser cache</td><td>Stores previously downloaded web resources</td><td>Images, CSS, JavaScript</td></tr>
+                <tr><td>CDN / edge cache</td><td>Caches content geographically close to users</td><td>Cloudflare, CloudFront</td></tr>
+                <tr><td>HTTP / reverse-proxy cache</td><td>Stores reusable HTTP responses</td><td>Varnish, Nginx</td></tr>
+                <tr><td>OS / disk cache</td><td>Stores recently accessed file or disk data</td><td>OS page cache</td></tr>
+                <tr><td>DNS cache</td><td>Stores DNS resolution results</td><td>DNS resolvers</td></tr>
+                <tr><td>Computation cache</td><td>Reuses expensive function results</td><td>Memoization</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>2.2 Local cache versus distributed cache</strong></p>
+    </div>
+    <div class="dil"><div data-d-component="grid" style="gap: calc(var(--spacing, 0.25rem) * 3); grid-template-columns: repeat(2, minmax(0px, 1fr));"><div data-d-component="grid-item" data-d-direction="col" data-d-variant="transparent" style="gap: calc(var(--spacing, 0.25rem) * 0);"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-component="title" data-d-size="md" data-d-weight="semibold"><strong>Local cache (L1)</strong></div><img alt="" data-d-component="svg" src="../static/caching2-03.svg" style="aspect-ratio: auto 150 / 113; color: var(--color-text-prose); width: 100%;"><p data-d-component="text" data-d-size="sm">Stored in the process's memory. Very fast; independent for each instance.</p></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-variant="transparent" style="gap: calc(var(--spacing, 0.25rem) * 0);"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-component="title" data-d-size="md" data-d-weight="semibold"><strong>Distributed cache (L2)</strong></div><img alt="" data-d-component="svg" src="../static/caching2-04.svg" style="aspect-ratio: auto 150 / 113; color: var(--color-text-prose); width: 100%;"><p data-d-component="text" data-d-size="sm">Shared by multiple instances over the network. Easier to share cached state.</p></div></div></div></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Factor</th><th>Local cache</th><th>Distributed cache</th></tr></thead>
+            <tbody>
+                <tr><td>Access speed</td><td>Very fast</td><td>Network overhead</td></tr>
+                <tr><td>Network required</td><td>No</td><td>Yes</td></tr>
+                <tr><td>Shared across instances</td><td>No</td><td>Yes</td></tr>
+                <tr><td>Operational complexity</td><td>Low</td><td>Higher</td></tr>
+                <tr><td>Consistency across services</td><td>Requires coordination</td><td>Centralizes cached state</td></tr>
+                <tr><td>Scaling</td><td>Per application instance</td><td>Independently scalable</td></tr>
+                <tr><td>Failure scope</td><td>Local to one instance</td><td>May affect multiple services</td></tr>
+            </tbody>
+        </table></div>
+        <p><strong>When to use local caching:</strong> frequently accessed reference data, immutable lookup tables, configuration, or computed results where extremely low latency matters.</p>
+        <p><strong>When to use distributed caching:</strong> shared product information, session state, API response caching, frequently accessed database entities, and data that should be reusable across microservice replicas.</p>
+        <p class="minor-heading"><strong>2.3 Multi-level caching (L1 + L2)</strong></p>
+        <p>Many high-performance systems combine local and distributed caching.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/caching2-05.svg" style="aspect-ratio: auto 340 / 270; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">The request checks L1, then L2, then the database. Results can populate the upper layers on the way back.</span></div></div>
+    <div class="intro">
+        <p>Typical access sequence:</p>
+        <ol>
+            <li>Check the local cache (Caffeine).</li>
+            <li>If not present, check Redis.</li>
+            <li>If Redis misses, query the database.</li>
+            <li>Populate Redis and the local cache.</li>
+            <li>Return the requested data.</li>
+        </ol>
+        <p><strong>Advantages:</strong> lower latency, fewer Redis requests, reduced database load, and better handling of highly popular keys.</p>
+        <p><strong>Disadvantages:</strong> increased complexity, duplicated memory, and more difficult invalidation. Even after Redis is updated, another service instance may still have an outdated copy in its local cache.</p>
+        <p class="minor-heading"><strong>2.4 Types based on cached content</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Type</th><th>What is cached</th><th>Example</th></tr></thead>
+            <tbody>
+                <tr><td>Object cache</td><td>Objects or entities</td><td><code>Product</code>, <code>UserProfile</code></td></tr>
+                <tr><td>Query-result cache</td><td>Database query results</td><td>Top-selling products</td></tr>
+                <tr><td>Page cache</td><td>Rendered pages</td><td>Home page</td></tr>
+                <tr><td>API-response cache</td><td>Serialized responses</td><td><code>GET /categories</code></td></tr>
+                <tr><td>Computation cache</td><td>Expensive computed output</td><td>Report aggregation</td></tr>
+                <tr><td>Session cache</td><td>Session or token-associated data</td><td>Shopping cart session</td></tr>
+                <tr><td>Metadata cache</td><td>Small descriptive or lookup data</td><td>Feature flags, schemas</td></tr>
+                <tr><td>Negative cache</td><td>Known absence or failure outcomes</td><td>User ID not found</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">3. Fundamental Cache Concepts</div>
+    <div class="intro">
+        <p>Before discussing algorithms and strategies, it is important to distinguish several terms.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+            <tbody>
+                <tr><td>Cache hit</td><td>Requested data exists and is valid</td></tr>
+                <tr><td>Cache miss</td><td>Requested data is unavailable</td></tr>
+                <tr><td>Cache population</td><td>Adding data into the cache</td></tr>
+                <tr><td>Cache warming</td><td>Preloading data before requests arrive</td></tr>
+                <tr><td>Cache invalidation</td><td>Marking or removing data that should no longer be used</td></tr>
+                <tr><td>Expiration</td><td>Removing or rejecting data after a time constraint</td></tr>
+                <tr><td>Eviction</td><td>Selecting data to remove, commonly due to limited capacity</td></tr>
+                <tr><td>TTL</td><td>Time-to-live after creation or last write</td></tr>
+                <tr><td>TTI</td><td>Time-to-idle since last access</td></tr>
+                <tr><td>Staleness</td><td>Cached data differs from the authoritative source</td></tr>
+                <tr><td>Cache coherence</td><td>Keeping multiple caches appropriately synchronized</td></tr>
+                <tr><td>Cache stampede</td><td>Many concurrent requests load the same missing data</td></tr>
+                <tr><td>Hot key</td><td>A key accessed disproportionately often</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>3.1 Expiration versus eviction versus invalidation</strong></p>
+        <p>These are related but distinct concepts.</p>
+        <p><strong>Expiration</strong> happens because an entry reaches a time limit.</p>
+        <p><strong>Capacity eviction</strong> happens because a cache must free space. Its algorithm might choose LRU, LFU, or another policy.</p>
+        <p><strong>Invalidation</strong> happens because an entry is no longer safe to reuse, typically following a change to the underlying data.</p>
+        <p>For example, a cached product might expire after ten minutes, be evicted early because memory fills up, or be explicitly invalidated when the product price changes.</p>
+        <p class="minor-heading"><strong>3.2 Time-to-live (TTL)</strong></p>
+        <p>TTL defines how long an entry remains eligible for use after being created or updated.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Cache entry created:  10:00 AM
+TTL:                  5 minutes
+Expires:              10:05 AM
+
+10:03 AM → Cache hit
+10:06 AM → Cache miss</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>TTL is helpful for bounding how long cached information may remain without a refresh. However, the actual freshness guarantee depends on where the TTL starts, whether stale reads are allowed, and whether writes invalidate the cache.</p>
+        <p class="minor-heading"><strong>3.3 Time-to-idle (TTI)</strong></p>
+        <p>TTI expires an entry after a period of inactivity.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>TTI = 5 minutes
+
+10:00 → Entry created
+10:03 → Accessed (idle timer resets)
+10:07 → Accessed (timer resets)
+10:13 → Entry expired</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>TTI is useful for inactivity-based caches, such as some session or temporary working-set caches. It does not enforce an absolute maximum data age.</p>
+        <p class="minor-heading"><strong>3.4 TTL versus TTI</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Feature</th><th>TTL after write</th><th>TTI after access</th></tr></thead>
+            <tbody>
+                <tr><td>Timer starts</td><td>Creation / replacement</td><td>Last access</td></tr>
+                <tr><td>Reads reset timer</td><td>No</td><td>Yes</td></tr>
+                <tr><td>Frequently accessed entries expire</td><td>Eventually, absent refresh</td><td>May remain indefinitely</td></tr>
+                <tr><td>Typical use</td><td>Product data, API results</td><td>Inactivity-based state</td></tr>
+                <tr><td>Main concern</td><td>Frequent forced reloads</td><td>Very old values can survive</td></tr>
+            </tbody>
+        </table></div>
+        <p>Some caching systems combine both policies, ensuring data cannot remain older than a maximum age even if it is frequently accessed.</p>
+    </div>
+
+    <div class="subheading">4. Cache Eviction Policies and Algorithms</div>
+    <div class="intro">
+        <p>Because cache capacity is limited, the system needs rules for determining <strong>which entry should be removed when additional space is required</strong>.</p>
+        <p>An eviction algorithm attempts to retain the entries most likely to be useful in the future.</p>
+        <p class="minor-heading"><strong>4.1 Comparison of common eviction algorithms</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Algorithm</th><th>Full name</th><th>What gets evicted</th><th>Strength</th><th>Weakness</th></tr></thead>
+            <tbody>
+                <tr><td>FIFO</td><td>First In, First Out</td><td>Oldest inserted</td><td>Simple, low overhead</td><td>Ignores recent usage</td></tr>
+                <tr><td>LRU</td><td>Least Recently Used</td><td>Least recently accessed</td><td>Good temporal locality</td><td>Vulnerable to scans</td></tr>
+                <tr><td>LFU</td><td>Least Frequently Used</td><td>Lowest access frequency</td><td>Protects popular items</td><td>Old popularity can persist</td></tr>
+                <tr><td>MRU</td><td>Most Recently Used</td><td>Most recently accessed</td><td>Useful for some scan patterns</td><td>Poor for common workloads</td></tr>
+                <tr><td>Random</td><td>Random replacement</td><td>Random entry</td><td>Very simple</td><td>No locality awareness</td></tr>
+                <tr><td>TTL-based</td><td>Shortest remaining lifetime</td><td>Entry expiring soonest</td><td>Respects time preference</td><td>Ignores popularity</td></tr>
+                <tr><td>CLOCK</td><td>Second-chance replacement</td><td>Entry without recent-use bit</td><td>Low metadata overhead</td><td>Approximate recency</td></tr>
+                <tr><td>ARC</td><td>Adaptive Replacement Cache</td><td>Based on adaptive recency/frequency</td><td>Adapts to changing workloads</td><td>More complex</td></tr>
+                <tr><td>W-TinyLFU</td><td>Window TinyLFU</td><td>Frequency-based admission + recency</td><td>Strong practical hit rates</td><td>Complex implementation</td></tr>
+            </tbody>
+        </table></div>
+        <p>FIFO, LRU, LFU, and CLOCK are valuable algorithms to understand and implement in interviews. For a production Java cache, a mature library such as Caffeine is usually preferable.</p>
+        <p class="minor-heading"><strong>4.2 Visual example: FIFO versus LRU versus LFU</strong></p>
+        <p>Assume a cache has a capacity of three entries.</p>
+        <p>We insert A, B, and C, then repeatedly access A, and finally insert D.</p>
+    </div>
+    <div class="dil" id="cache-evict"></div>
+    <div class="intro">
+        <p>The key difference: FIFO evicts based on insertion order; LRU considers the last access; LFU considers how many times an entry has been accessed.</p>
+    </div>
+
+    <div class="subheading">5. FIFO Cache — Algorithm and Java Implementation</div>
+    <div class="intro">
+        <p><strong>FIFO (First In, First Out)</strong> is an eviction policy that removes the entry that was inserted earliest, regardless of how recently or frequently it has been accessed.</p>
+        <p>Imagine a cache with capacity three:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Insert A:  [A]
+Insert B:  [A, B]
+Insert C:  [A, B, C]
+
+Access A:  [A, B, C]    <span class="code-comment">No change</span>
+
+Insert D:
+Remove A:  [B, C, D]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Although A was accessed recently, FIFO still removes it because it was inserted first.</p>
+        <p class="minor-heading"><strong>Data structure</strong></p>
+        <p>FIFO can be implemented using a queue and a hash map, or simply using Java's <code>LinkedHashMap</code> with insertion-order iteration.</p>
+        <p class="minor-heading"><strong>Java implementation</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> FIFOCache&lt;K, V&gt; <span class="code-keyword">extends</span> <span class="code-class">LinkedHashMap</span>&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> capacity;
+
+    <span class="code-keyword">public</span> FIFOCache(<span class="code-keyword">int</span> capacity) {
+        <span class="code-keyword">super</span>(capacity, <span class="code-number">0.75f</span>, <span class="code-keyword">false</span>);
+        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span>) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>();
+        }
+        <span class="code-keyword">this</span>.capacity = capacity;
+    }
+
+    <span class="code-annotation">@Override</span>
+    <span class="code-keyword">protected</span> <span class="code-keyword">boolean</span> removeEldestEntry(<span class="code-class">Map</span>.<span class="code-class">Entry</span>&lt;K, V&gt; eldest) {
+        <span class="code-keyword">return</span> size() &gt; capacity;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+        FIFOCache&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; cache = <span class="code-keyword">new</span> FIFOCache&lt;&gt;(<span class="code-number">3</span>);
+        cache.put(<span class="code-number">1</span>, <span class="code-string">"A"</span>);
+        cache.put(<span class="code-number">2</span>, <span class="code-string">"B"</span>);
+        cache.put(<span class="code-number">3</span>, <span class="code-string">"C"</span>);
+        cache.get(<span class="code-number">1</span>); <span class="code-comment">Does not change insertion order</span>
+        cache.put(<span class="code-number">4</span>, <span class="code-string">"D"</span>);
+        <span class="code-class">System</span>.out.println(cache); <span class="code-comment">{2=B, 3=C, 4=D}</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The constructor argument <code>false</code> is especially important: <code>LinkedHashMap</code> retains insertion order rather than access order.</p>
+        <p><strong>Time complexity:</strong> Expected O(1) for <code>get</code>, <code>put</code>, and eviction.</p>
+        <p><strong>Advantages:</strong> simple, predictable, and efficient.</p>
+        <p><strong>Disadvantages:</strong> frequently accessed entries can still be evicted. FIFO works best when insertion age is a useful approximation of future usefulness.</p>
+    </div>
+
+    <div class="subheading">6. LRU Cache — Algorithm and Java Implementation</div>
+    <div class="intro">
+        <p><strong>LRU (Least Recently Used)</strong> is an eviction policy that removes the cache entry that has not been accessed for the longest time.</p>
+        <p>It works on the principle of <em>temporal locality</em>: data accessed recently is more likely to be accessed again soon.</p>
+        <p class="minor-heading"><strong>6.1 Working example</strong></p>
+        <p>Consider an LRU cache with capacity three.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>put(1, A)       [1]
+put(2, B)       [1, 2]
+put(3, C)       [1, 2, 3]
+
+get(1)          [2, 3, 1]
+                <span class="code-comment">1 becomes most recently used</span>
+
+put(4, D)       [3, 1, 4]
+                <span class="code-comment">2 is evicted</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The leftmost entry represents the least recently used (LRU), and the rightmost entry represents the most recently used (MRU).</p>
+        <p class="minor-heading"><strong>6.2 Data structures used</strong></p>
+        <p>An efficient LRU cache combines:</p>
+        <ul>
+            <li><strong>HashMap:</strong> Provides O(1) expected access to cache entries.</li>
+            <li><strong>Doubly linked list:</strong> Maintains usage order and supports O(1) removal and insertion given a node reference.</li>
+        </ul>
+        <p>The hash map stores <code>Key → Node</code>. The linked list arranges nodes from least recently to most recently used.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/caching2-06.svg" style="aspect-ratio: auto 340 / 120; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Dummy head and tail nodes simplify insertion and removal logic.</span></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>6.3 LRU algorithm</strong></p>
+        <p>On <code>get(key)</code>, find the node in the map. If it exists, move that node to the tail and return its value.</p>
+        <p>On <code>put(key, value)</code>, update and move an existing node to the tail. For a new key, create a node and append it. If capacity is full, first remove the node immediately after the head.</p>
+        <p class="minor-heading"><strong>6.4 Complete Java implementation — O(1) LRU</strong></p>
+        <p>This implementation uses a custom doubly linked list rather than relying on <code>LinkedHashMap</code>, so the algorithm's internals are visible.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> LRUCache&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> capacity;
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, <span class="code-class">Node</span>&lt;K, V&gt;&gt; index = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;K, V&gt; head = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-keyword">null</span>, <span class="code-keyword">null</span>);
+    <span class="code-keyword">private</span> <span class="code-class">Node</span>&lt;K, V&gt; tail = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(<span class="code-keyword">null</span>, <span class="code-keyword">null</span>);
+
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span>&lt;K, V&gt; {
+        K key;
+        V value;
+        <span class="code-class">Node</span>&lt;K, V&gt; prev;
+        <span class="code-class">Node</span>&lt;K, V&gt; next;
+
+        <span class="code-class">Node</span>(K key, V value) {
+            <span class="code-keyword">this</span>.key = key;
+            <span class="code-keyword">this</span>.value = value;
+        }
+    }
+
+    <span class="code-keyword">public</span> LRUCache(<span class="code-keyword">int</span> capacity) {
+        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span>) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"capacity must be &gt; 0"</span>);
+        }
+        <span class="code-keyword">this</span>.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    <span class="code-keyword">public</span> V get(K key) {
+        <span class="code-class">Node</span>&lt;K, V&gt; node = index.get(key);
+        <span class="code-keyword">if</span> (node == <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+        }
+        detach(node); <span class="code-comment">Mark as most recently used</span>
+        attachAtTail(node);
+        <span class="code-keyword">return</span> node.value;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> put(K key, V value) {
+        <span class="code-class">Node</span>&lt;K, V&gt; node = index.get(key);
+        <span class="code-keyword">if</span> (node != <span class="code-keyword">null</span>) {
+            node.value = value;
+            detach(node);
+            attachAtTail(node);
+            <span class="code-keyword">return</span>;
+        }
+        <span class="code-keyword">if</span> (index.size() == capacity) { <span class="code-comment">Evict least recently used entry</span>
+            <span class="code-class">Node</span>&lt;K, V&gt; lru = head.next;
+            detach(lru);
+            index.remove(lru.key);
+        }
+        <span class="code-class">Node</span>&lt;K, V&gt; newNode = <span class="code-keyword">new</span> <span class="code-class">Node</span>&lt;&gt;(key, value);
+        attachAtTail(newNode);
+        index.put(key, newNode);
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> detach(<span class="code-class">Node</span>&lt;K, V&gt; node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> attachAtTail(<span class="code-class">Node</span>&lt;K, V&gt; node) {
+        <span class="code-class">Node</span>&lt;K, V&gt; last = tail.prev;
+        last.next = node;
+        node.prev = last;
+        node.next = tail;
+        tail.prev = node;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+        LRUCache&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; cache = <span class="code-keyword">new</span> LRUCache&lt;&gt;(<span class="code-number">2</span>);
+        cache.put(<span class="code-number">1</span>, <span class="code-string">"A"</span>);
+        cache.put(<span class="code-number">2</span>, <span class="code-string">"B"</span>);
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">1</span>)); <span class="code-comment">A</span>
+        cache.put(<span class="code-number">3</span>, <span class="code-string">"C"</span>); <span class="code-comment">Evicts key 2</span>
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">2</span>)); <span class="code-comment">null</span>
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">3</span>)); <span class="code-comment">C</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>6.5 Complexity analysis</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Time complexity</th><th>Explanation</th></tr></thead>
+            <tbody>
+                <tr><td><code>get()</code></td><td>O(1) expected</td><td>HashMap lookup + list manipulation</td></tr>
+                <tr><td><code>put()</code></td><td>O(1) expected</td><td>HashMap insertion + list manipulation</td></tr>
+                <tr><td>Eviction</td><td>O(1) expected</td><td>Remove the head's next node</td></tr>
+                <tr><td>Space</td><td>O(n)</td><td>Hash map and linked-list nodes</td></tr>
+            </tbody>
+        </table></div>
+        <p>A major limitation of LRU is <strong>cache pollution during sequential scans</strong>. For example, reading 10,000 distinct records once can evict entries that were previously very popular.</p>
+        <p><strong>Concurrency note:</strong> This educational implementation is not thread-safe. A shared cache needs synchronization or a purpose-built concurrent eviction policy.</p>
+    </div>
+
+    <div class="subheading">7. LFU Cache — Algorithm and Java Implementation</div>
+    <div class="intro">
+        <p><strong>LFU (Least Frequently Used)</strong> removes the entry with the lowest access frequency, assuming that frequently accessed data is likely to remain useful.</p>
+        <p>Unlike LRU, which focuses on <em>when</em> an entry was last accessed, LFU focuses on <em>how often</em> it has been accessed.</p>
+        <p class="minor-heading"><strong>7.1 Working example</strong></p>
+        <p>Suppose capacity is three.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>put(A) → frequency(A) = 1
+put(B) → frequency(B) = 1
+put(C) → frequency(C) = 1
+
+get(A) → frequency(A) = 2
+get(A) → frequency(A) = 3
+
+get(B) → frequency(B) = 2
+
+Current state:
+A → 3
+B → 2
+C → 1
+
+put(D)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The cache evicts C because it has the lowest frequency.</p>
+        <p class="minor-heading"><strong>7.2 LFU with LRU tie-breaking</strong></p>
+        <p>What happens if two entries have the same frequency?</p>
+        <p>A common design uses LRU as a tie-breaker, removing the least recently used entry among entries with equal frequency.</p>
+        <p>To implement this efficiently, we maintain:</p>
+        <ul>
+            <li><code>values</code>: HashMap containing actual cached values.</li>
+            <li><code>frequencies</code>: HashMap tracking access counts.</li>
+            <li><code>byFrequency</code>: HashMap mapping each frequency to a <code>LinkedHashSet</code> of keys, preserving order within that frequency.</li>
+            <li><code>minFrequency</code>: The lowest current frequency.</li>
+        </ul>
+        <p class="minor-heading"><strong>7.3 Complete Java implementation — O(1) LFU</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> LFUCache&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> capacity;
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> minFrequency = <span class="code-number">0</span>;
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, V&gt; values = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, <span class="code-class">Integer</span>&gt; frequencies = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">LinkedHashSet</span>&lt;K&gt;&gt; byFrequency = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+
+    <span class="code-keyword">public</span> LFUCache(<span class="code-keyword">int</span> capacity) {
+        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span>) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"capacity must be &gt; 0"</span>);
+        }
+        <span class="code-keyword">this</span>.capacity = capacity;
+    }
+
+    <span class="code-keyword">public</span> V get(K key) {
+        <span class="code-keyword">if</span> (!values.containsKey(key)) {
+            <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+        }
+        increaseFrequency(key);
+        <span class="code-keyword">return</span> values.get(key);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> put(K key, V value) {
+        <span class="code-keyword">if</span> (values.containsKey(key)) {
+            values.put(key, value);
+            increaseFrequency(key);
+            <span class="code-keyword">return</span>;
+        }
+        <span class="code-keyword">if</span> (values.size() == capacity) {
+            <span class="code-class">LinkedHashSet</span>&lt;K&gt; leastUsed = byFrequency.get(minFrequency);
+            K victim = leastUsed.iterator().next(); <span class="code-comment">Oldest in lowest-frequency bucket</span>
+            leastUsed.remove(victim);
+            <span class="code-keyword">if</span> (leastUsed.isEmpty()) {
+                byFrequency.remove(minFrequency);
+            }
+            values.remove(victim);
+            frequencies.remove(victim);
+        }
+        values.put(key, value);
+        frequencies.put(key, <span class="code-number">1</span>);
+        byFrequency.computeIfAbsent(<span class="code-number">1</span>, n -&gt; <span class="code-keyword">new</span> <span class="code-class">LinkedHashSet</span>&lt;&gt;()).add(key);
+        minFrequency = <span class="code-number">1</span>;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> increaseFrequency(K key) {
+        <span class="code-keyword">int</span> oldFreq = frequencies.get(key);
+        <span class="code-class">LinkedHashSet</span>&lt;K&gt; bucket = byFrequency.get(oldFreq);
+        bucket.remove(key);
+        <span class="code-keyword">if</span> (bucket.isEmpty()) {
+            byFrequency.remove(oldFreq);
+            <span class="code-keyword">if</span> (minFrequency == oldFreq) {
+                minFrequency++;
+            }
+        }
+        <span class="code-keyword">int</span> next = oldFreq + <span class="code-number">1</span>;
+        frequencies.put(key, next);
+        byFrequency.computeIfAbsent(next, n -&gt; <span class="code-keyword">new</span> <span class="code-class">LinkedHashSet</span>&lt;&gt;()).add(key);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+        LFUCache&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; cache = <span class="code-keyword">new</span> LFUCache&lt;&gt;(<span class="code-number">2</span>);
+        cache.put(<span class="code-number">1</span>, <span class="code-string">"A"</span>);
+        cache.put(<span class="code-number">2</span>, <span class="code-string">"B"</span>);
+        cache.get(<span class="code-number">1</span>);
+        cache.get(<span class="code-number">1</span>); <span class="code-comment">Key 1 has frequency 3, key 2 has frequency 1</span>
+        cache.put(<span class="code-number">3</span>, <span class="code-string">"C"</span>); <span class="code-comment">Evicts key 2</span>
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">1</span>)); <span class="code-comment">A</span>
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">2</span>)); <span class="code-comment">null</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>7.4 Complexity analysis</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Time complexity</th></tr></thead>
+            <tbody>
+                <tr><td><code>get()</code></td><td>O(1) expected</td></tr>
+                <tr><td><code>put()</code></td><td>O(1) expected</td></tr>
+                <tr><td>Frequency update</td><td>O(1) expected</td></tr>
+                <tr><td>Eviction</td><td>O(1) expected</td></tr>
+                <tr><td>Space</td><td>O(n)</td></tr>
+            </tbody>
+        </table></div>
+        <p>This uses hash-based operations and linked hash sets rather than sorting all entries by frequency.</p>
+        <p><strong>Limitation:</strong> An entry accessed thousands of times in the past may remain in the cache long after it stops being useful. Production LFU designs often incorporate frequency aging or decay. The implementation above also uses unbounded integer access counts until overflow, so it is intended for learning rather than long-running production use.</p>
+    </div>
+
+    <div class="subheading">8. Other Important Eviction Algorithms</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>8.1 MRU — Most Recently Used</strong></p>
+        <p>MRU evicts the most recently accessed entry.</p>
+        <p>It sounds counterintuitive, but it can be useful for specific cyclic scans where a recently accessed item is unlikely to be reused soon.</p>
+        <p>It is not a good default for general web-application caching.</p>
+        <p class="minor-heading"><strong>8.2 Random replacement</strong></p>
+        <p>Random eviction chooses an arbitrary victim. It avoids the overhead of tracking recency or frequency but can evict extremely valuable hot keys.</p>
+        <p class="minor-heading"><strong>8.3 CLOCK — Second-Chance Algorithm</strong></p>
+        <p>CLOCK approximates LRU using a reference bit for each entry and a circular pointer.</p>
+        <p>Every time an entry is accessed, its reference bit becomes 1. When eviction is needed, the algorithm sweeps from the current pointer. It changes 1 to 0 and gives that entry another chance; the first entry with bit 0 is replaced.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Capacity = 3
+
+Slots:       A    B    C
+Reference:   1    1    0
+                       ^
+                 eviction scan
+
+A → bit becomes 0, skip
+B → bit becomes 0, skip
+C → bit already 0, evict C
+
+Insert D in C's slot.</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>With a map from keys to slots, hits can be O(1) expected, but eviction can require a scan. CLOCK typically has O(n) worst-case eviction cost. It is valuable where low metadata overhead and approximated recency are preferable to maintaining a fully ordered linked list.</p>
+        <p class="minor-heading"><strong>8.4 ARC — Adaptive Replacement Cache</strong></p>
+        <p>ARC dynamically balances recency and frequency.</p>
+        <p>Conceptually, it tracks entries observed once, entries observed repeatedly, and metadata about recently evicted entries (often called ghost lists). Using that history, it adjusts how much capacity is allocated to recent versus frequently accessed data.</p>
+        <p>ARC is useful for changing workloads and for reducing scan-related cache pollution, but it is more complex than LRU or LFU.</p>
+        <p class="minor-heading"><strong>8.5 W-TinyLFU — Window TinyLFU</strong></p>
+        <p>W-TinyLFU is an advanced caching policy used by the Java Caffeine library.</p>
+        <p>Its architecture combines a small admission window that favors recent entries with a frequency-estimation mechanism that decides which entries deserve space in the main cache.</p>
+        <p>A frequency sketch compactly estimates access counts without storing full counters for every historical key. The admission policy compares a candidate entry with a potential victim and attempts to retain whichever is more likely to be useful.</p>
+        <p>This helps protect the cache against both one-time scans and changing popularity patterns. Caffeine uses an adaptive Window TinyLFU design rather than a straightforward LRU or LFU implementation.</p>
+        <p class="minor-heading"><strong>8.6 Choosing an eviction algorithm</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Workload</th><th>Suitable starting point</th></tr></thead>
+            <tbody>
+                <tr><td>Simple FIFO-style processing</td><td>FIFO</td></tr>
+                <tr><td>Strong temporal locality</td><td>LRU</td></tr>
+                <tr><td>Stable set of heavily reused keys</td><td>LFU</td></tr>
+                <tr><td>Mixed or changing access patterns</td><td>W-TinyLFU</td></tr>
+                <tr><td>Low-overhead second-chance replacement</td><td>CLOCK</td></tr>
+                <tr><td>Unpredictable scans and frequency shifts</td><td>ARC or W-TinyLFU</td></tr>
+                <tr><td>General-purpose Java application</td><td>Caffeine</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">9. TTL Cache — Java Implementation</div>
+    <div class="intro">
+        <p>An eviction algorithm handles limited capacity, whereas TTL controls entry lifetime. Real systems often use both.</p>
+        <p>The following implementation provides time-based expiration using a <code>ConcurrentHashMap</code> and Java's monotonic <code>System.nanoTime()</code> clock.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> TTLCache&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-keyword">record</span> <span class="code-class">Entry</span>&lt;V&gt;(V value, <span class="code-keyword">long</span> createdAtNanos) {}
+
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, <span class="code-class">Entry</span>&lt;V&gt;&gt; cache = <span class="code-keyword">new</span> <span class="code-class">ConcurrentHashMap</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-keyword">long</span> ttlNanos;
+
+    <span class="code-keyword">public</span> TTLCache(<span class="code-class">Duration</span> ttl) {
+        <span class="code-keyword">if</span> (ttl.isZero() || ttl.isNegative()) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"TTL must be positive"</span>);
+        }
+        <span class="code-keyword">this</span>.ttlNanos = ttl.toNanos();
+    }
+
+    <span class="code-keyword">public</span> V get(K key) {
+        <span class="code-class">Entry</span>&lt;V&gt; entry = cache.get(key);
+        <span class="code-keyword">if</span> (entry == <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+        }
+        <span class="code-keyword">long</span> elapsed = <span class="code-class">System</span>.nanoTime() - entry.createdAtNanos();
+        <span class="code-keyword">if</span> (elapsed &gt;= ttlNanos) {
+            cache.remove(key, entry);
+            <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+        }
+        <span class="code-keyword">return</span> entry.value();
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> put(K key, V value) {
+        cache.put(key, <span class="code-keyword">new</span> <span class="code-class">Entry</span>&lt;&gt;(value, <span class="code-class">System</span>.nanoTime()));
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> invalidate(K key) {
+        cache.remove(key);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        TTLCache&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; cache = <span class="code-keyword">new</span> TTLCache&lt;&gt;(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">2</span>));
+        cache.put(<span class="code-number">1</span>, <span class="code-string">"Product"</span>);
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">1</span>)); <span class="code-comment">Product</span>
+        <span class="code-class">Thread</span>.sleep(<span class="code-number">2500</span>);
+        <span class="code-class">System</span>.out.println(cache.get(<span class="code-number">1</span>)); <span class="code-comment">null</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is <strong>lazy expiration</strong>: entries are checked when accessed and removed if expired. It does not proactively sweep old entries, limit capacity, or provide atomic cache loading.</p>
+        <p>In a real implementation, a cache may combine lazy expiration with scheduled cleanup. Caffeine supports size-based, time-based, and reference-based eviction, including expiration after access or write.</p>
+    </div>
+
+    <div class="subheading">10. Cache Read and Write Strategies</div>
+    <div class="intro">
+        <p>Eviction policies decide <em>what to remove</em>. Caching strategies decide <strong>how data enters the cache, how reads are handled, and how updates reach the authoritative data store</strong>.</p>
+        <p>There are six particularly important patterns:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Strategy</th><th>Cache population / updates</th><th>Best suited for</th></tr></thead>
+            <tbody>
+                <tr><td>Cache-Aside</td><td>Application loads data on a miss</td><td>Read-heavy applications</td></tr>
+                <tr><td>Read-Through</td><td>Cache layer loads data automatically</td><td>Centralized loading logic</td></tr>
+                <tr><td>Write-Through</td><td>Write synchronously to cache and database</td><td>Read-heavy data with frequent updates</td></tr>
+                <tr><td>Write-Around</td><td>Write to database, bypass cache</td><td>Write-heavy, rarely read data</td></tr>
+                <tr><td>Write-Behind</td><td>Cache first, asynchronously persist later</td><td>Write-heavy, durability-tolerant workloads</td></tr>
+                <tr><td>Refresh-Ahead</td><td>Refresh cached data before expiration</td><td>Frequently requested data</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>10.1 Cache-Aside (Lazy Loading)</strong></p>
+        <p><strong>Cache-Aside is a caching pattern in which the application explicitly manages cache reads and population. It first checks the cache and, if the requested data is absent, retrieves it from the underlying data store and adds it to the cache for subsequent requests.</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Application requests data] --&gt; B{Cache hit?}
+    B --&gt;|Yes| C[Return cached value]
+    B --&gt;|No| D[Query database]
+    D --&gt; E[Populate cache]
+    E --&gt; F[Return fresh value]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is one of the most common approaches for Spring Boot applications using Redis.</p>
+        <p class="minor-heading"><strong>Java implementation</strong></p>
+        <p>Consider a product service.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">record</span> <span class="code-class">Product</span>(<span class="code-class">Long</span> id, <span class="code-class">String</span> name, <span class="code-keyword">double</span> price) {}
+
+<span class="code-keyword">public</span> <span class="code-keyword">interface</span> <span class="code-class">ProductRepository</span> {
+    <span class="code-class">Product</span> findById(<span class="code-class">Long</span> id);
+    <span class="code-class">Product</span> save(<span class="code-class">Product</span> product);
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ProductService</span> {
+    <span class="code-keyword">private</span> <span class="code-class">ProductRepository</span> repository;
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;<span class="code-class">Long</span>, <span class="code-class">Product</span>&gt; cache = <span class="code-keyword">new</span> <span class="code-class">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="code-keyword">public</span> <span class="code-class">ProductService</span>(<span class="code-class">ProductRepository</span> repository) {
+        <span class="code-keyword">this</span>.repository = repository;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">Product</span> getProduct(<span class="code-class">Long</span> id) {
+        <span class="code-class">Product</span> cached = cache.get(id);
+        <span class="code-keyword">if</span> (cached != <span class="code-keyword">null</span>) {
+            <span class="code-class">System</span>.out.println(<span class="code-string">"Cache HIT"</span>);
+            <span class="code-keyword">return</span> cached;
+        }
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Cache MISS"</span>);
+        <span class="code-class">Product</span> product = repository.findById(id);
+        <span class="code-keyword">if</span> (product != <span class="code-keyword">null</span>) {
+            cache.put(id, product);
+        }
+        <span class="code-keyword">return</span> product;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">Product</span> updateProduct(<span class="code-class">Product</span> product) {
+        <span class="code-class">Product</span> saved = repository.save(product); <span class="code-comment">Database is source of truth</span>
+        cache.remove(saved.id()); <span class="code-comment">Force next read to reload</span>
+        <span class="code-keyword">return</span> saved;
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This example uses an in-memory cache for clarity. In a distributed application, the <code>Map</code> could be replaced with Redis.</p>
+        <p><strong>Advantages:</strong> straightforward, application-controlled, and caches only requested data.</p>
+        <p><strong>Disadvantages:</strong> the first request is slow, misses can overwhelm the database, and stale values can appear because updates and cache invalidation are not necessarily atomic.</p>
+        <p>The example's <code>get</code> → load → <code>put</code> sequence is not an atomic operation. Concurrent cache misses can trigger duplicate database queries.</p>
+        <p class="minor-heading"><strong>10.2 Read-Through Caching</strong></p>
+        <p><strong>Read-Through is a caching pattern in which the cache layer is responsible for retrieving data from the underlying storage when a cache miss occurs.</strong></p>
+        <p>The application interacts with the cache without explicitly implementing fallback database access each time.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Application] --&gt; B[Cache layer]
+    B --&gt; C{Cache hit?}
+    C --&gt;|Yes| D[Return cached value]
+    C --&gt;|No| E[Cache loader queries database]
+    E --&gt; F[Store value in cache]
+    F --&gt; D</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Java example using Caffeine</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ProductLookup</span> {
+    <span class="code-keyword">private</span> <span class="code-class">ProductRepository</span> repository;
+    <span class="code-keyword">private</span> <span class="code-class">LoadingCache</span>&lt;<span class="code-class">Long</span>, <span class="code-class">Product</span>&gt; cache;
+
+    <span class="code-class">ProductLookup</span>(<span class="code-class">ProductRepository</span> repository) {
+        <span class="code-keyword">this</span>.repository = repository;
+        <span class="code-keyword">this</span>.cache = <span class="code-class">Caffeine</span>.newBuilder()
+            .maximumSize(10_000)
+            .expireAfterWrite(<span class="code-class">Duration</span>.ofMinutes(<span class="code-number">5</span>))
+            .build(id -&gt; repository.findById(id));
+    }
+
+    <span class="code-class">Product</span> getProduct(<span class="code-class">Long</span> id) {
+        <span class="code-keyword">return</span> cache.get(id); <span class="code-comment">Loader is invoked automatically on a miss</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The <code>LoadingCache</code> encapsulates the loading operation and coordinates loads for the same key within the cache instance. Caffeine documents this and its manual atomic <code>get(key, mappingFunction)</code> alternative.</p>
+        <p><strong>Cache-Aside versus Read-Through</strong></p>
+        <p>The principal difference is who owns the loading logic. In Cache-Aside, the application explicitly checks the cache and queries the database. In Read-Through, the cache abstraction takes responsibility for loading missing entries.</p>
+        <p class="minor-heading"><strong>10.3 Write-Through Caching</strong></p>
+        <p><strong>Write-Through is a caching strategy in which updates are synchronously written to both the cache and the underlying data store as part of the write operation.</strong></p>
+        <p>Conceptually:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Application writes data] --&gt; B[Write-through layer]
+    B --&gt; C[Update database]
+    C --&gt; D[Update cache]
+    D --&gt; E[Acknowledge write]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Java example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Product</span> updateProduct(<span class="code-class">Product</span> product) {
+    <span class="code-class">Product</span> saved = repository.save(product);
+    cache.put(saved.id(), saved);
+    <span class="code-keyword">return</span> saved;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This demonstrates the intended behavior: after updating the authoritative data, populate the cache with the new value.</p>
+        <p><strong>Advantages:</strong> subsequent reads can immediately use the updated cached value, and writes naturally populate the cache.</p>
+        <p><strong>Disadvantages:</strong> additional write latency, wasted cache space for values that may never be read, and partial failures.</p>
+        <p><strong>Important:</strong> Two sequential writes to Redis and a relational database do not automatically form a distributed transaction. If the database write succeeds but the cache update fails, or concurrent requests interleave, the two copies may disagree. Write-through alone does not guarantee strong consistency.</p>
+        <p class="minor-heading"><strong>10.4 Write-Around Caching</strong></p>
+        <p><strong>Write-Around is a strategy where write operations bypass the cache and directly update the underlying data store.</strong></p>
+        <p>The cache is populated only when requested data is subsequently read.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>WRITE:
+Application → Database
+
+READ:
+Application → Cache → Database on miss</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Java example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Product</span> updateProduct(<span class="code-class">Product</span> product) {
+    <span class="code-class">Product</span> saved = repository.save(product);
+    cache.invalidate(saved.id()); <span class="code-comment">Remove any previously cached version</span>
+    <span class="code-keyword">return</span> saved;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The cache invalidation is important. Otherwise, an existing cached value might remain stale even though new writes bypass cache population.</p>
+        <p><strong>Advantages:</strong> avoids filling cache with rarely accessed data and keeps writes simpler.</p>
+        <p><strong>Disadvantages:</strong> the first read after a write incurs a cache miss.</p>
+        <p>Typical use cases include logs, bulk imports, and write-heavy datasets in which many entries are not read again.</p>
+        <p class="minor-heading"><strong>10.5 Write-Behind (Write-Back) Caching</strong></p>
+        <p><strong>Write-Behind is a caching pattern in which writes are first applied to the cache or a write buffer, while propagation to the authoritative data store happens asynchronously.</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Application write] --&gt; B[Cache / write buffer]
+    B --&gt; C[Early acknowledgement]
+    B --&gt; D[Asynchronous flush worker]
+    D --&gt; E[Database]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Conceptual Java example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">WriteBehindExample</span> {
+    <span class="code-keyword">private</span> <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Product</span>&gt; pending = <span class="code-keyword">new</span> <span class="code-class">LinkedBlockingQueue</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-class">ProductRepository</span> repository;
+
+    <span class="code-class">WriteBehindExample</span>(<span class="code-class">ProductRepository</span> repository) {
+        <span class="code-keyword">this</span>.repository = repository;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> updateProduct(<span class="code-class">Product</span> product) {
+        pending.add(product); <span class="code-comment">Buffer in memory; return before the save</span>
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> flushPendingWrites() <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        <span class="code-keyword">while</span> (<span class="code-keyword">true</span>) {
+            <span class="code-class">Product</span> product = pending.take();
+            repository.save(product);
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This code illustrates buffering and asynchronous persistence, but it is intentionally <strong>not a production-safe write-behind cache</strong>. It lacks cache reads, retry handling, durable storage, ordering guarantees, and recovery after a crash. A database failure would also terminate the sample worker unless handled.</p>
+        <p>For a robust implementation, a durable message log such as Kafka, a persistent queue, or another reliable write-ahead mechanism may be necessary. You must also account for idempotency and write ordering.</p>
+        <p><strong>Advantages:</strong> low apparent write latency, write batching, reduced database traffic.</p>
+        <p><strong>Disadvantages:</strong> possible data loss, eventual consistency, complicated retry and recovery handling. Avoid using a volatile write-behind cache as the sole durable record for critical financial or transactional data.</p>
+        <p class="minor-heading"><strong>10.6 Refresh-Ahead Caching</strong></p>
+        <p><strong>Refresh-Ahead proactively reloads data that is approaching expiration, reducing the chance that requests will encounter an expensive miss.</strong></p>
+        <p>There are two common variants. A scheduler can reload selected keys before their deadlines, or a request for an eligible entry can trigger an asynchronous refresh while receiving the existing value.</p>
+        <p class="minor-heading"><strong>Java example using Caffeine</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">LoadingCache</span>&lt;<span class="code-class">Long</span>, <span class="code-class">Product</span>&gt; cache = <span class="code-class">Caffeine</span>.newBuilder()
+    .maximumSize(10_000)
+    .refreshAfterWrite(<span class="code-class">Duration</span>.ofMinutes(<span class="code-number">4</span>))
+    .expireAfterWrite(<span class="code-class">Duration</span>.ofMinutes(<span class="code-number">10</span>))
+    .build(id -&gt; repository.findById(id));
+<span class="code-class">Product</span> product = cache.get(<span class="code-number">101L</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>In Caffeine, <code>refreshAfterWrite</code> makes an entry <strong>eligible</strong> for refresh after four minutes. The refresh is triggered when that entry is subsequently queried; it does not automatically reload every key precisely at the four-minute mark.</p>
+        <p>While an asynchronous refresh is in progress, the old value can be served. The ten-minute expiration acts as an independent deadline.</p>
+        <p>This is useful for product catalogs, popular reference data, and other workloads where occasional bounded staleness is acceptable.</p>
+    </div>
+
+    <div class="subheading">11. Cache Invalidation Strategies</div>
+    <div class="intro">
+        <p>Cache invalidation is one of the hardest parts of caching because the cached copy can become inconsistent with the database.</p>
+        <p>Consider the following scenario:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Database: Product price = ₹100
+Cache:    Product price = ₹100
+
+Admin updates database:
+Database: Product price = ₹120
+
+Cache still contains:
+Price = ₹100</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Unless the cache is refreshed or invalidated, users may continue receiving the old price.</p>
+        <p class="minor-heading"><strong>11.1 Major invalidation approaches</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Strategy</th><th>How it works</th><th>Main trade-off</th></tr></thead>
+            <tbody>
+                <tr><td>TTL expiration</td><td>Automatically expires after an interval</td><td>Bounded but potentially stale</td></tr>
+                <tr><td>Explicit eviction</td><td>Application deletes the key after update</td><td>Requires reliable invalidation</td></tr>
+                <tr><td>Update-on-write</td><td>Application writes new cached value</td><td>Dual-write consistency risks</td></tr>
+                <tr><td>Event-driven invalidation</td><td>Publish update event to cache consumers</td><td>Delivery/order complexity</td></tr>
+                <tr><td>Versioned keys</td><td>Include data version in cache keys</td><td>Requires version coordination</td></tr>
+                <tr><td>Periodic refresh</td><td>Reload data on a schedule</td><td>Extra backend workload</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>11.2 Event-driven invalidation in microservices</strong></p>
+        <p>Consider an Order Service and Inventory Service that both depend on product information.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Product Service] --&gt; B[(Database)]
+    A --&gt; C[Transactional Outbox]
+    C --&gt; D[Kafka / Event Bus]
+    D --&gt; E[Order Service]
+    D --&gt; F[Inventory Service]
+    E --&gt; G[Invalidate local cache]
+    F --&gt; H[Invalidate local cache]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>When a product changes, the product service publishes an update event. Other services consume that event and invalidate affected cache keys.</p>
+        <p>In a reliable implementation, a <strong>Transactional Outbox</strong> can ensure the database update and the event record are committed together. A separate publisher later sends the event, and consumers process it idempotently.</p>
+        <p>This is especially relevant for microservices with local L1 caches that cannot be invalidated simply by deleting a Redis L2 entry.</p>
+        <p class="minor-heading"><strong>11.3 The cache invalidation race condition</strong></p>
+        <p>Even the common <em>update database, then delete cache</em> strategy can suffer from race conditions.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-has-border style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-lg); padding-block: calc(var(--spacing, 0.25rem) * 3); padding-inline: calc(var(--spacing, 0.25rem) * 3); gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-component="title" data-d-size="md" data-d-weight="semibold"><strong>Example: Stale cache resurrection</strong></div>
+<div class="data-table-wrap"><table class="data-table">
+    <thead><tr><th>Time</th><th>Thread A — Reader</th><th>Thread B — Writer</th></tr></thead>
+    <tbody>
+        <tr><td>T1</td><td>Cache miss</td><td>—</td></tr>
+        <tr><td>T2</td><td>Reads old DB value V1</td><td>—</td></tr>
+        <tr><td>T3</td><td>—</td><td>Updates DB to V2</td></tr>
+        <tr><td>T4</td><td>—</td><td>Invalidates cache</td></tr>
+        <tr><td>T5</td><td>Writes V1 into cache</td><td>—</td></tr>
+    </tbody>
+</table></div>
+<p data-d-component="text" data-d-size="sm" style="color: var(--color-text-secondary);">Result: The database contains V2, but the cache once again contains V1.</p></div></div>
+    <div class="intro">
+        <p>This is a key distributed-systems problem: updating the database and modifying the cache are not naturally atomic operations.</p>
+        <p>Potential mitigations include version checks with atomic conditional updates, short TTLs as a safety net, serialized operations per key, or durable change-data-capture invalidation with generation/version tracking.</p>
+        <p>Versioned cache keys are another option:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>product:101:v1
+product:101:v2</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>If readers obtain the correct current version from an authoritative or coordinated metadata source, they can avoid using entries from older generations. The version source and its update ordering must also be handled correctly.</p>
+    </div>
+
+    <div class="subheading">12. Important Caching Failure Patterns</div>
+    <div class="intro">
+        <p>Caching can dramatically improve performance, but poorly managed caches can create new reliability problems.</p>
+        <p class="minor-heading"><strong>12.1 Cache Stampede (Thundering Herd)</strong></p>
+        <p>A cache stampede occurs when many requests simultaneously miss the same popular key, causing repeated queries to the backend.</p>
+        <p>Imagine a popular product receiving 10,000 requests per second. Its cached entry expires and hundreds of requests immediately attempt to reload it.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Many concurrent requests] --&gt; B[Hot key expired]
+    B --&gt; C[All requests see cache miss]
+    C --&gt; D[Repeated database queries]
+    D --&gt; E[Backend saturation]
+    E --&gt; F[High latency / timeouts]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The cache, intended to protect the database, becomes the trigger for a load spike.</p>
+        <p class="minor-heading"><strong>Solution: Single-flight request coalescing</strong></p>
+        <p>Single-flight ensures that <strong>only one concurrent request per key performs the expensive load within a process</strong>, while other requests wait for the same result.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SingleFlightCache</span>&lt;K, V&gt; {
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, V&gt; cache = <span class="code-keyword">new</span> <span class="code-class">ConcurrentHashMap</span>&lt;&gt;();
+    <span class="code-keyword">private</span> <span class="code-class">Map</span>&lt;K, <span class="code-class">CompletableFuture</span>&lt;V&gt;&gt; inFlight = <span class="code-keyword">new</span> <span class="code-class">ConcurrentHashMap</span>&lt;&gt;();
+
+    <span class="code-keyword">public</span> V get(K key, <span class="code-class">Function</span>&lt;K, V&gt; loader) {
+        V cached = cache.get(key);
+        <span class="code-keyword">if</span> (cached != <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> cached;
+        }
+        <span class="code-class">CompletableFuture</span>&lt;V&gt; mine = <span class="code-keyword">new</span> <span class="code-class">CompletableFuture</span>&lt;&gt;();
+        <span class="code-class">CompletableFuture</span>&lt;V&gt; existing = inFlight.putIfAbsent(key, mine);
+        <span class="code-keyword">if</span> (existing != <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> existing.join(); <span class="code-comment">Another thread is already loading this key</span>
+        }
+        <span class="code-keyword">try</span> {
+            V loaded = loader.apply(key);
+            <span class="code-keyword">if</span> (loaded != <span class="code-keyword">null</span>) {
+                cache.put(key, loaded);
+            }
+            mine.complete(loaded);
+            <span class="code-keyword">return</span> loaded;
+        } <span class="code-keyword">catch</span> (<span class="code-class">RuntimeException</span> e) {
+            mine.completeExceptionally(e);
+            <span class="code-keyword">throw</span> e;
+        } <span class="code-keyword">finally</span> {
+            inFlight.remove(key, mine);
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Usage</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">SingleFlightCache</span>&lt;<span class="code-class">Long</span>, <span class="code-class">Product</span>&gt; cache = <span class="code-keyword">new</span> <span class="code-class">SingleFlightCache</span>&lt;&gt;();
+<span class="code-class">Product</span> product = cache.get(<span class="code-number">101L</span>, id -&gt; repository.findById(id));</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Multiple concurrent requests for key <code>101</code> share one in-flight load in the same JVM.</p>
+        <p>This implementation illustrates request coalescing; it is not a full production cache. It has no eviction, TTL, cancellation policy, or concurrency-safe invalidation coordinated with database writes. The caller performing the load also does so synchronously.</p>
+        <p><strong>Important:</strong> In a distributed system with 20 replicas, single-flight in each replica may still lead to 20 concurrent database queries. Cross-instance protection may require a distributed lease, coordinated refresh, or another method of limiting backend loads.</p>
+        <p class="minor-heading"><strong>Other stampede prevention techniques</strong></p>
+        <p>Common techniques include request coalescing, TTL jitter, stale-while-revalidate, early refresh, background warming, and limiting the number of simultaneous cache rebuilds.</p>
+        <p class="minor-heading"><strong>TTL jitter</strong></p>
+        <p>If 10,000 cache entries are created at the same time with exactly the same TTL, they may all expire simultaneously.</p>
+        <p>Adding randomness spreads those expiration times.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-class">Duration</span> jitteredTtl() {
+    <span class="code-keyword">long</span> baseSeconds = <span class="code-number">300</span>; <span class="code-comment">5 minutes</span>
+    <span class="code-keyword">long</span> jitterSeconds = <span class="code-class">ThreadLocalRandom</span>.current().nextLong(<span class="code-number">0</span>, <span class="code-number">61</span>);
+    <span class="code-keyword">return</span> <span class="code-class">Duration</span>.ofSeconds(baseSeconds + jitterSeconds);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This reduces synchronized expiration of different keys. It does not, by itself, prevent thousands of requests from missing the <em>same</em> hot key.</p>
+        <p class="minor-heading"><strong>12.2 Cache Penetration</strong></p>
+        <p>Cache penetration occurs when requests repeatedly ask for data that does not exist, so they continually miss the cache and access the database.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>GET /users/999999999
+
+Cache → Miss
+Database → Not found
+
+Next request:
+Cache → Miss
+Database → Not found</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>A common solution is <strong>negative caching</strong>, which temporarily caches the fact that a key was not found.</p>
+        <p class="minor-heading"><strong>Java example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">LoadingCache</span>&lt;<span class="code-class">Long</span>, <span class="code-class">Optional</span>&lt;<span class="code-class">Product</span>&gt;&gt; cache = <span class="code-class">Caffeine</span>.newBuilder()
+    .maximumSize(10_000)
+    .expireAfterWrite(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">30</span>))
+    .build(id -&gt; <span class="code-class">Optional</span>.ofNullable(repository.findById(id)));</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The <code>Optional.empty()</code> result is cached, so repeated requests for a missing ID need not repeatedly query the database.</p>
+        <p>Negative TTLs are often kept shorter than positive TTLs because missing data may be created shortly afterward.</p>
+        <p>A <strong>Bloom filter</strong> is another option for large keyspaces. It can efficiently reject keys known to be absent from a represented set, with possible false positives but no false negatives for correctly maintained membership data. However, keeping the filter updated as keys are created or deleted requires care.</p>
+        <p class="minor-heading"><strong>12.3 Cache Breakdown</strong></p>
+        <p>Cache breakdown refers to a popular or hot key becoming unavailable, usually through expiration or eviction, causing a concentrated burst of backend traffic.</p>
+        <p>It overlaps with cache stampede but specifically emphasizes loss of a highly requested entry.</p>
+        <p>Typical mitigations include coordinated hot-key refresh, single-flight, stale-while-revalidate, and carefully chosen expiration rules.</p>
+        <p class="minor-heading"><strong>12.4 Cache Avalanche</strong></p>
+        <p>A cache avalanche occurs when <strong>many cached entries become unavailable over a short period</strong>, for example because of a widespread simultaneous expiration or a Redis outage.</p>
+        <p>The database then receives requests that previously hit the cache.</p>
+        <p>Mitigations include staggered TTLs, rate limiting, graceful degradation, Redis replication/high availability, request coalescing, and ensuring the database can withstand some cache-miss traffic.</p>
+        <p class="minor-heading"><strong>Comparison</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Problem</th><th>Primary cause</th><th>Characteristic</th></tr></thead>
+            <tbody>
+                <tr><td>Cache stampede</td><td>Concurrent requests miss same key</td><td>Duplicate backend loads</td></tr>
+                <tr><td>Cache breakdown</td><td>A very hot key expires or disappears</td><td>Concentrated hot-key load</td></tr>
+                <tr><td>Cache penetration</td><td>Repeated requests for nonexistent data</td><td>Repeated unsuccessful DB queries</td></tr>
+                <tr><td>Cache avalanche</td><td>Many keys expire or cache service fails</td><td>Broad backend load surge</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">13. Stale-While-Revalidate (SWR)</div>
+    <div class="intro">
+        <p><strong>Stale-While-Revalidate is a caching strategy that temporarily serves existing cached data while asynchronously refreshing it from the original data source.</strong></p>
+        <p>This trades strict freshness for predictable response latency.</p>
+        <p>A common implementation uses two freshness limits:</p>
+        <ul>
+            <li><strong>Soft TTL:</strong> After this time, the data is considered stale but may still be served while a refresh is initiated.</li>
+            <li><strong>Hard TTL:</strong> After this deadline, stale data is no longer served, and the system must reload or fail according to its policy.</li>
+        </ul>
+        <p>For example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>0–5 minutes:
+    Return cached data normally.
+
+5–10 minutes:
+    Return stale data immediately.
+    Trigger asynchronous refresh.
+
+After 10 minutes:
+    Cached data is no longer usable.
+    Require fresh data or use an explicit fallback.</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Caffeine's <code>refreshAfterWrite</code> combined with <code>expireAfterWrite</code> provides a practical form of this behavior, with refreshes initiated when eligible entries are accessed.</p>
+        <p>SWR is well suited for noncritical reference data and highly popular read endpoints. It is unsuitable when stale data could violate a correctness requirement, such as authoritative inventory allocation or payment authorization.</p>
+    </div>
+
+    <div class="subheading">14. Caching in Production Java Applications</div>
+    <div class="intro">
+        <p>Although implementing LRU and LFU from scratch is useful for understanding their algorithms, production applications generally benefit from established libraries.</p>
+        <p>Two widely used choices in the Java ecosystem are:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Technology</th><th>Main purpose</th></tr></thead>
+            <tbody>
+                <tr><td>Caffeine</td><td>Fast, in-process caching</td></tr>
+                <tr><td>Redis</td><td>Shared, network-accessible caching</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>14.1 Using Caffeine in Java</strong></p>
+        <p>Caffeine is a high-performance Java caching library that provides automatic eviction, expiration, statistics, loading, asynchronous operations, and advanced admission/eviction policies.</p>
+        <p class="minor-heading"><strong>Maven dependency</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;com.github.ben-manes.caffeine&lt;/groupId&gt;
+    &lt;artifactId&gt;caffeine&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Use a compatible version, or let your Spring Boot dependency management provide it.</p>
+        <p class="minor-heading"><strong>Complete example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+    <span class="code-class">Cache</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; cache = <span class="code-class">Caffeine</span>.newBuilder()
+        .maximumSize(<span class="code-number">1000</span>)
+        .expireAfterWrite(<span class="code-class">Duration</span>.ofMinutes(<span class="code-number">5</span>))
+        .recordStats()
+        .build();
+    cache.put(<span class="code-number">101</span>, <span class="code-string">"Laptop"</span>); <span class="code-comment">Store an entry</span>
+    <span class="code-class">String</span> product = cache.getIfPresent(<span class="code-number">101</span>); <span class="code-comment">Read an entry</span>
+    <span class="code-class">String</span> result = cache.get(<span class="code-number">102</span>, id -&gt; <span class="code-string">"Product-"</span> + id); <span class="code-comment">Atomic load on miss</span>
+    cache.invalidate(<span class="code-number">101</span>); <span class="code-comment">Remove an entry</span>
+    <span class="code-class">System</span>.out.println(cache.stats()); <span class="code-comment">View statistics</span>
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><code>cache.get(key, loader)</code> is preferable to an independent <code>getIfPresent</code> followed by <code>put</code> when concurrent requests might load the same key. Caffeine supports atomic computation for this purpose.</p>
+        <p class="minor-heading"><strong>Important Caffeine configuration options</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Configuration</th><th>Purpose</th></tr></thead>
+            <tbody>
+                <tr><td><code>maximumSize(n)</code></td><td>Maximum number of entries</td></tr>
+                <tr><td><code>maximumWeight(n)</code></td><td>Maximum total entry weight</td></tr>
+                <tr><td><code>weigher(...)</code></td><td>Specifies per-entry weight</td></tr>
+                <tr><td><code>expireAfterWrite(...)</code></td><td>Expiration based on last write</td></tr>
+                <tr><td><code>expireAfterAccess(...)</code></td><td>Expiration based on inactivity</td></tr>
+                <tr><td><code>refreshAfterWrite(...)</code></td><td>Enables refresh of eligible entries</td></tr>
+                <tr><td><code>recordStats()</code></td><td>Enables cache statistics</td></tr>
+                <tr><td><code>removalListener(...)</code></td><td>Observes removal events</td></tr>
+            </tbody>
+        </table></div>
+        <p>Size, weight, and time-based policies are documented in the official Caffeine reference.</p>
+        <p class="minor-heading"><strong>14.2 Caching in Spring Boot</strong></p>
+        <p>Spring provides a caching abstraction that separates caching behavior from business logic.</p>
+        <p>Its principal annotations are <code>@Cacheable</code>, <code>@CachePut</code>, and <code>@CacheEvict</code>.</p>
+        <p class="minor-heading"><strong>Step 1 — Add dependencies</strong></p>
+        <p>For Spring Boot with Redis caching:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-cache&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-data-redis&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Step 2 — Enable caching</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-annotation">@EnableCaching</span>
+<span class="code-annotation">@SpringBootApplication</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Application</span> {
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+        <span class="code-class">SpringApplication</span>.run(<span class="code-class">Application</span>.<span class="code-keyword">class</span>, args);
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Step 3 — Configure Redis</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>spring.cache.type=redis
+spring.cache.redis.time-to-live=5m
+spring.cache.redis.cache-null-values=false
+spring.data.redis.host=localhost
+spring.data.redis.port=6379</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This creates a Redis-backed cache with a five-minute TTL, provided that Redis is available and configured. Spring Boot supports these Redis cache settings directly.</p>
+        <p class="minor-heading"><strong>Step 4 — Implement the service</strong></p>
+        <p>The following example assumes a JPA <code>Product</code> entity with an <code>id</code> property and a <code>ProductRepository</code> implementing <code>JpaRepository&lt;Product, Long&gt;</code>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-annotation">@Service</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ProductService</span> {
+    <span class="code-keyword">private</span> <span class="code-class">ProductRepository</span> repository;
+
+    <span class="code-keyword">public</span> <span class="code-class">ProductService</span>(<span class="code-class">ProductRepository</span> repository) {
+        <span class="code-keyword">this</span>.repository = repository;
+    }
+
+    <span class="code-annotation">@Cacheable</span>(cacheNames = <span class="code-string">"products"</span>, key = <span class="code-string">"#p0"</span>, sync = <span class="code-keyword">true</span>)
+    <span class="code-keyword">public</span> <span class="code-class">Product</span> getProduct(<span class="code-class">Long</span> id) {
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Fetching from DB"</span>);
+        <span class="code-keyword">return</span> repository.findById(id)
+                         .orElseThrow(() -&gt; <span class="code-keyword">new</span> <span class="code-class">RuntimeException</span>(<span class="code-string">"Not found"</span>));
+    }
+
+    <span class="code-annotation">@CacheEvict</span>(cacheNames = <span class="code-string">"products"</span>, key = <span class="code-string">"#p0.id"</span>)
+    <span class="code-keyword">public</span> <span class="code-class">Product</span> updateProduct(<span class="code-class">Product</span> product) {
+        <span class="code-keyword">return</span> repository.save(product);
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>On the first call to <code>getProduct(101L)</code>, the database is queried. Subsequent calls can return the cached value without executing the method body.</p>
+        <p>When <code>updateProduct(...)</code> succeeds, Spring evicts the corresponding entry so the next read can reload it.</p>
+        <p>The <code>sync = true</code> option requests synchronized loading for the same key, subject to cache-provider support. This does not imply a distributed lock coordinating all application instances.</p>
+        <p><strong>Transactional warning:</strong> The example is a straightforward demonstration, not a guarantee of transactionally consistent invalidation. In real transactional applications, cache eviction should be coordinated with the committed database state, using an appropriate after-commit or event-driven mechanism.</p>
+        <p class="minor-heading"><strong>Spring Cache annotation comparison</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Annotation</th><th>Behavior</th><th>Typical use</th></tr></thead>
+            <tbody>
+                <tr><td><code>@Cacheable</code></td><td>Returns cached result if available; otherwise executes method and caches result</td><td>Database reads</td></tr>
+                <tr><td><code>@CachePut</code></td><td>Always executes method and caches returned result</td><td>Updating cached entries</td></tr>
+                <tr><td><code>@CacheEvict</code></td><td>Removes specified cached entries</td><td>Updates and deletes</td></tr>
+                <tr><td><code>@Caching</code></td><td>Combines multiple caching operations</td><td>Multiple related caches</td></tr>
+                <tr><td><code>@CacheConfig</code></td><td>Shares cache settings at class level</td><td>Reduce repeated configuration</td></tr>
+            </tbody>
+        </table></div>
+        <p>These annotations are part of Spring's caching abstraction.</p>
+        <p class="minor-heading"><strong>Using Caffeine instead of Redis in Spring Boot</strong></p>
+        <p>If a shared distributed cache is unnecessary, Caffeine can provide a faster local alternative.</p>
+        <p>Add <code>spring-boot-starter-cache</code> and Caffeine, then configure:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>spring.cache.type=caffeine
+spring.cache.caffeine.spec=maximumSize=10000,expireAfterWrite=300s,recordStats</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The service's <code>@Cacheable</code> and <code>@CacheEvict</code> annotations remain the same. What changes is the underlying cache provider.</p>
+        <p>Remember that each Spring Boot replica then has its own independent cache.</p>
+    </div>
+
+    <div class="subheading">15. Redis Caching and Eviction Policies</div>
+    <div class="intro">
+        <p>Redis is a common choice for distributed caching because it supports network-accessible keys, built-in expiration, and configurable memory management.</p>
+        <p class="minor-heading"><strong>Basic Redis caching commands</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-comment">Cache product information for five minutes</span>
+SET product:101 <span class="code-string">'{"id":101,"name":"Laptop"}'</span> EX 300
+
+<span class="code-comment">Read</span>
+GET product:101
+
+<span class="code-comment">Check time-to-live</span>
+TTL product:101
+
+<span class="code-comment">Explicitly invalidate</span>
+DEL product:101</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Redis memory management</strong></p>
+        <p>Redis supports a <code>maxmemory</code> limit and a configurable eviction policy.</p>
+        <p>Example <code>redis.conf</code>:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>maxmemory 1gb
+maxmemory-policy allkeys-lru
+maxmemory-samples 5</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>When Redis reaches its configured memory limit, the eviction policy determines which entries are eligible for removal.</p>
+        <p class="minor-heading"><strong>Common Redis eviction policies</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Policy</th><th>Behavior</th></tr></thead>
+            <tbody>
+                <tr><td><code>noeviction</code></td><td>Rejects writes requiring additional memory instead of evicting entries</td></tr>
+                <tr><td><code>allkeys-lru</code></td><td>Approximated LRU among all keys</td></tr>
+                <tr><td><code>allkeys-lfu</code></td><td>Approximated LFU among all keys</td></tr>
+                <tr><td><code>allkeys-random</code></td><td>Random eviction among all keys</td></tr>
+                <tr><td><code>volatile-lru</code></td><td>Approximated LRU among TTL-bearing keys</td></tr>
+                <tr><td><code>volatile-lfu</code></td><td>Approximated LFU among TTL-bearing keys</td></tr>
+                <tr><td><code>volatile-random</code></td><td>Random eviction among TTL-bearing keys</td></tr>
+                <tr><td><code>volatile-ttl</code></td><td>Prefers keys with shorter remaining TTL</td></tr>
+            </tbody>
+        </table></div>
+        <p>An important detail is that <strong>Redis implements approximate LRU and LFU</strong>, not the exact O(1) educational implementations shown earlier. Redis uses sampling for LRU and probabilistic frequency estimation with decay for LFU, reducing metadata overhead.</p>
+        <p class="minor-heading"><strong>When should you choose each?</strong></p>
+        <p>For a dedicated general-purpose Redis cache, <code>allkeys-lru</code> is a reasonable starting point. If popularity is strongly frequency-driven and long-lived, benchmark <code>allkeys-lfu</code>.</p>
+        <p>Use a <code>volatile-*</code> policy only when you intentionally want eviction restricted to keys that have an expiration. Mixing persistent state and disposable cache entries within one Redis instance makes memory management more complicated.</p>
+        <p><strong>TTL and memory eviction work independently.</strong> A key with a one-hour TTL can still be evicted after two minutes if Redis needs memory.</p>
+    </div>
+
+    <div class="subheading">16. Cache Consistency and Distributed System Design</div>
+    <div class="intro">
+        <p>A cache is usually not the authoritative source of business data. It is a secondary representation that may be stale.</p>
+        <p>Different applications have different requirements:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Consistency requirement</th><th>Example</th><th>Appropriate approach</th></tr></thead>
+            <tbody>
+                <tr><td>Stale for minutes is acceptable</td><td>Product descriptions</td><td>Cache-Aside + TTL</td></tr>
+                <tr><td>Stale for seconds is acceptable</td><td>Public analytics</td><td>Refresh or SWR</td></tr>
+                <tr><td>Changes should propagate quickly</td><td>Inventory display</td><td>Event invalidation + TTL</td></tr>
+                <tr><td>Read-your-writes is expected</td><td>User profile after edit</td><td>Synchronous invalidation/update with ordering</td></tr>
+                <tr><td>Strong correctness is essential</td><td>Payment authorization</td><td>Authoritative database or transactional read</td></tr>
+            </tbody>
+        </table></div>
+        <p>A cache hit does not prove the cached value is current. Nor does synchronous write-through automatically guarantee consistency across a database and a separate cache.</p>
+        <p>For financial balances, inventory allocation, and other correctness-critical operations, use the authoritative storage system and its transactional or concurrency-control mechanisms for decisions that require strong guarantees.</p>
+        <p class="minor-heading"><strong>Two-level cache invalidation</strong></p>
+        <p>In a Spring Boot microservices application, a two-level architecture might look like:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>                 Product Service
+                       |
+                       v
+                  Database
+                       |
+                Product update
+                       |
+                       v
+                 Outbox / Event
+                       |
+                       v
+               Kafka / Event Bus
+                    /      \
+                   v        v
+                App-1     App-2
+               Caffeine   Caffeine
+                    \      /
+                     Redis</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Each instance may maintain a small Caffeine L1 cache while sharing Redis as L2.</p>
+        <p>A product-update event can invalidate L1 entries across replicas, while the write operation invalidates or updates Redis.</p>
+        <p>A robust design must account for lost, duplicate, reordered, and delayed events. Event versions, idempotent consumers, and expiration backstops can help.</p>
+    </div>
+
+    <div class="subheading">17. How to Choose Cache TTL and Capacity</div>
+    <div class="intro">
+        <p>There is no universally correct TTL or cache size.</p>
+        <p class="minor-heading"><strong>Choosing TTL</strong></p>
+        <p>A useful first consideration is the allowed staleness window: how long may a cached value differ from the authoritative data?</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>Illustrative TTL starting point</th></tr></thead>
+            <tbody>
+                <tr><td>Product descriptions</td><td>5–30 minutes</td></tr>
+                <tr><td>Mostly static configuration</td><td>10–60 minutes</td></tr>
+                <tr><td>Frequently updated inventory display</td><td>1–10 seconds</td></tr>
+                <tr><td>Expensive reporting result</td><td>1–15 minutes</td></tr>
+                <tr><td>Missing entity / negative result</td><td>10–60 seconds</td></tr>
+                <tr><td>Immutable versioned assets</td><td>Hours to months</td></tr>
+            </tbody>
+        </table></div>
+        <p>These are examples for initial evaluation, not universal recommendations. Explicit invalidation, refresh mechanisms, and correctness requirements matter more than choosing a particular TTL.</p>
+        <p class="minor-heading"><strong>Choosing cache size</strong></p>
+        <p>Cache capacity should be based on the <strong>working set</strong>, meaning the amount of distinct data repeatedly accessed during the relevant period.</p>
+        <p>For sizing, consider serialized data size, object and metadata overhead, allocator fragmentation, concurrent operations, replication buffers, and other Redis or JVM memory requirements.</p>
+        <p>For local Java caches, object count alone can be misleading if entries vary dramatically in size. Caffeine supports <code>maximumWeight</code> with a <code>weigher</code>, whereas <code>maximumSize</code> bounds the number of entries.</p>
+        <p>Measure the hit-rate curve as cache size increases. Doubling cache memory may provide little benefit once most reusable data already fits.</p>
+    </div>
+
+    <div class="subheading">18. Caching Performance Metrics and Monitoring</div>
+    <div class="intro">
+        <p>A well-designed caching layer requires observability.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Metric</th><th>What it measures</th><th>Why it matters</th></tr></thead>
+            <tbody>
+                <tr><td>Cache hit ratio</td><td>Hits / total lookups</td><td>Overall effectiveness</td></tr>
+                <tr><td>Cache miss ratio</td><td>Misses / total lookups</td><td>Backend dependency</td></tr>
+                <tr><td>p50 / p95 / p99 latency</td><td>Response latency distribution</td><td>Tail performance</td></tr>
+                <tr><td>Eviction rate</td><td>Entries removed by capacity policy</td><td>Memory pressure</td></tr>
+                <tr><td>Expiration rate</td><td>Entries becoming time-invalid</td><td>TTL behavior</td></tr>
+                <tr><td>Cache memory usage</td><td>Memory consumed</td><td>Capacity management</td></tr>
+                <tr><td>Load success/failure rate</td><td>Loader outcomes</td><td>Backend reliability</td></tr>
+                <tr><td>Load duration</td><td>Time to rebuild missing data</td><td>Stampede impact</td></tr>
+                <tr><td>Cache key cardinality</td><td>Number of distinct keys</td><td>Growth and memory risk</td></tr>
+                <tr><td>Stale-read rate or age</td><td>Use of outdated entries</td><td>Data correctness</td></tr>
+            </tbody>
+        </table></div>
+        <p>The most important performance question is not simply whether the cache hit ratio is high, but whether caching improves <strong>end-to-end latency and backend health</strong>.</p>
+        <p>For Redis, inspect memory and cache counters with commands such as:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>INFO stats
+INFO memory
+
+CONFIG GET maxmemory
+CONFIG GET maxmemory-policy</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>For Caffeine, enable <code>recordStats()</code> and expose relevant measurements through your application's monitoring framework.</p>
+    </div>
+
+    <div class="subheading">19. Advantages and Disadvantages of Caching</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Advantages</strong></p>
+        <ul>
+            <li>Reduce read latency.</li>
+            <li>Increase throughput.</li>
+            <li>Lower database load.</li>
+            <li>Avoid repeated computation.</li>
+            <li>Save infrastructure costs.</li>
+            <li>Improve scalability.</li>
+            <li>Absorb bursts of read traffic.</li>
+        </ul>
+        <p class="minor-heading"><strong>Disadvantages</strong></p>
+        <ul>
+            <li>Consumes additional memory.</li>
+            <li>Complicates data consistency.</li>
+            <li>Introduces invalidation races.</li>
+            <li>Adds operational overhead.</li>
+            <li>Creates cold-start penalties.</li>
+            <li>May cause load spikes when popular entries disappear.</li>
+        </ul>
+        <p>Caching can also introduce security risks. Cache keys must properly distinguish tenants, authenticated users, permissions, locales, and other inputs that affect the result. Accidentally reusing one user's cached data for another user can cause information disclosure.</p>
+        <p>Avoid storing sensitive values without appropriate access controls, and consider whether a cache needs encryption, isolation, and explicit deletion policies.</p>
+    </div>
+
+    <div class="subheading">20. Common Caching Design Mistakes</div>
+    <div class="intro">
+        <p>Several mistakes appear repeatedly in production systems.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Mistake</th><th>Consequence</th><th>Better practice</th></tr></thead>
+            <tbody>
+                <tr><td>Caching everything</td><td>Memory waste, churn</td><td>Cache high-value reusable data</td></tr>
+                <tr><td>No TTL or capacity limit</td><td>Unbounded memory growth</td><td>Configure expiration and capacity</td></tr>
+                <tr><td>Same TTL for all keys</td><td>Coordinated expiration spikes</td><td>Use jitter where appropriate</td></tr>
+                <tr><td>Ignoring writes</td><td>Stale results</td><td>Define invalidation policy</td></tr>
+                <tr><td>Non-atomic cache loading</td><td>Stampede</td><td>Single-flight or loading cache</td></tr>
+                <tr><td>Caching nonexistent entries forever</td><td>New data stays invisible</td><td>Short negative TTL</td></tr>
+                <tr><td>Large cached objects</td><td>Serialization and memory overhead</td><td>Cache only required fields</td></tr>
+                <tr><td>Using distributed cache for every tiny lookup</td><td>Network overhead can exceed benefit</td><td>Consider L1 caching</td></tr>
+                <tr><td>Assuming Redis is always available</td><td>New outage dependency</td><td>Design fallback and timeouts</td></tr>
+                <tr><td>Ignoring concurrent updates</td><td>Old values overwrite newer ones</td><td>Version/ordering safeguards</td></tr>
+                <tr><td>No monitoring</td><td>Poor cache behavior goes unnoticed</td><td>Track hits, misses, evictions and latency</td></tr>
+            </tbody>
+        </table></div>
+        <p>Another frequent mistake is treating the cache as a transactional database. Unless the architecture specifically provides durability and consistency guarantees, it should be designed so that losing cached entries does not lose the application's authoritative information.</p>
+    </div>
+
+    <div class="subheading">21. Practical System Design: High-Traffic Product API</div>
+    <div class="intro">
+        <p>Consider an e-commerce API:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>GET /api/products/101</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Assume the application has 20 Spring Boot replicas, receives a high volume of repeated product reads, and stores product data in PostgreSQL.</p>
+        <p>A practical starting architecture might be:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flowchart TD
+    A[Clients] --&gt; B[Load Balancer]
+    B --&gt; C[Spring Boot Replicas]
+    C --&gt; D{Caffeine L1}
+    D --&gt;|Hit| H[Return response]
+    D --&gt;|Miss| E{Redis L2}
+    E --&gt;|Hit| F[Populate L1]
+    F --&gt; H
+    E --&gt;|Miss| G[(PostgreSQL)]
+    G --&gt; I[Populate Redis]
+    I --&gt; F</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Recommended design</strong></p>
+        <p>Use Caffeine for a small, hot local cache and Redis for a larger shared cache. Treat PostgreSQL as the authoritative source.</p>
+        <p>Use Cache-Aside for reads, with a bounded TTL and application-driven invalidation after successful writes.</p>
+        <p>Prevent duplicate local loads using Caffeine's atomic loading API. If hot keys still cause significant database load across replicas, introduce coordinated refresh or cross-instance request suppression.</p>
+        <p>Propagate invalidations through a reliable event channel if application replicas maintain local cached copies. For performance-critical keys, consider proactive warming and serving stale values only where correctness permits.</p>
+        <p>Use key names that include the logical data type and any version or tenant identifiers that affect access:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>product:v3:101
+tenant:42:product:v3:101
+category:v2:electronics</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Avoid including personally identifying information unnecessarily in keys or telemetry.</p>
+        <p class="minor-heading"><strong>Operational behavior</strong></p>
+        <p>The design should account for Redis being slow, unavailable, or suddenly empty. A fallback directly to PostgreSQL may maintain functionality, but without rate limiting or request coalescing, it can overwhelm the database.</p>
+        <p>Cache warming, bounded connection pools, timeouts, load shedding, and gradual recovery help prevent cache failures from becoming whole-system failures.</p>
+    </div>
+
+    <div class="subheading">22. Final Comparison: What to Use and When</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Requirement</th><th>Recommended starting approach</th></tr></thead>
+            <tbody>
+                <tr><td>Learn caching algorithms</td><td>Implement FIFO, LRU, LFU, CLOCK</td></tr>
+                <tr><td>General-purpose Java local cache</td><td>Caffeine</td></tr>
+                <tr><td>Shared cache across microservices</td><td>Redis</td></tr>
+                <tr><td>Extremely hot keys</td><td>Caffeine L1 + Redis L2</td></tr>
+                <tr><td>Read-heavy database access</td><td>Cache-Aside</td></tr>
+                <tr><td>Automatically load missing values</td><td>Read-Through</td></tr>
+                <tr><td>Frequent writes, most data rarely read</td><td>Write-Around</td></tr>
+                <tr><td>Fast reads after updates</td><td>Write-Through with consistency safeguards</td></tr>
+                <tr><td>Batched asynchronous persistence</td><td>Write-Behind with durable buffering</td></tr>
+                <tr><td>Avoid miss latency on popular data</td><td>Refresh-Ahead or SWR</td></tr>
+                <tr><td>Prevent concurrent duplicate loads</td><td>Single-flight</td></tr>
+                <tr><td>Avoid repeated misses on invalid IDs</td><td>Negative caching</td></tr>
+                <tr><td>Coordinate cache updates across services</td><td>Reliable event-driven invalidation</td></tr>
+                <tr><td>Protect strongly consistent operations</td><td>Authoritative transactional storage</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">Key Takeaways</div>
+    <div class="intro">
+        <ol>
+            <li><strong>Caching improves performance by trading memory and complexity for reduced access or computation cost.</strong> The cache is usually a secondary copy rather than the source of truth.</li>
+            <li><strong>Cache-Aside is a good default for application-level caching.</strong> Its simplicity makes it popular, but it requires deliberate invalidation and concurrency handling.</li>
+            <li><strong>LRU and LFU solve different problems.</strong> LRU prioritizes recency, whereas LFU prioritizes frequency. Modern libraries such as Caffeine combine richer signals to improve performance across workloads.</li>
+            <li><strong>Expiration, eviction, and invalidation are different mechanisms.</strong> TTL controls lifetime; capacity eviction controls memory pressure; explicit invalidation handles source-data changes.</li>
+            <li><strong>Caching strategies have different consistency implications.</strong> Write-through is not automatically transactional, and write-behind introduces durability risks unless its buffer is reliable.</li>
+            <li><strong>Distributed caching creates distributed-systems challenges.</strong> Cache stampedes, stale writes, event ordering, L1/L2 coherence, and cache outages all need attention.</li>
+            <li><strong>A cache should be designed around measured workload characteristics.</strong> Choose TTL, capacity, eviction algorithms, and placement based on hit ratio, tail latency, data freshness, and backend load—not simply on cache size.</li>
+        </ol>
+        <p><strong>For Java and Spring Boot backend engineering, the most valuable combination to understand deeply is LRU/LFU algorithms, Cache-Aside, Caffeine, Redis, cache invalidation races, and cache stampede prevention.</strong> Together, these cover much of the practical caching knowledge needed for both application development and distributed-system design.</p>
+    </div>
+</div>
+</body>
+</html>

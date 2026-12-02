@@ -189,7 +189,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>A <code>ConcurrentHashMap</code> is a thread-safe hash-based data structure that allows multiple threads to read and write key-value pairs concurrently without unnecessarily locking the entire map.</p>
         <p>We will implement our own generic <code>ConcurrentHashMap&lt;K, V&gt;</code> without using Java&rsquo;s built-in <code>HashMap</code>, <code>ConcurrentHashMap</code> or <code>Hashtable</code>.</p>
         <p>Our implementation will support:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Method</th><th>Description</th><th>Average time</th></tr></thead>
             <tbody>
                 <tr><td><code>put(K key, V value)</code></td><td>Insert or update an entry</td><td>O(1)</td></tr>
@@ -220,7 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
             <li><strong>Write lock:</strong> Only one thread can modify a particular bucket at a time.</li>
         </ul>
         <p>Operations on different buckets can proceed independently.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Thread 1</th><th>Thread 2</th><th>Concurrent execution?</th></tr></thead>
             <tbody>
                 <tr><td>Read bucket 0</td><td>Read bucket 0</td><td>Yes</td></tr>
@@ -741,7 +741,7 @@ count = temp; <span class="code-comment">Write</span></code></pre>
     </div>
     <div class="intro">
         <p>Even though individual buckets are protected by locks, two threads modifying different buckets can access <code>count</code> simultaneously.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Step</th><th>Thread 1</th><th>Thread 2</th><th>Count</th></tr></thead>
             <tbody>
                 <tr><td>1</td><td>Read count = 10</td><td></td><td>10</td></tr>
@@ -825,7 +825,7 @@ count = temp; <span class="code-comment">Write</span></code></pre>
         </div>
     </div>
     <div class="intro">
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Capacity</th><th>Resize threshold</th><th>Resize on insertion</th></tr></thead>
             <tbody>
                 <tr><td>4</td><td>3</td><td>4th</td></tr>
@@ -865,7 +865,7 @@ buckets = newBuckets; <span class="code-comment">Thread 1</span></code></pre>
     <div class="intro">
         <p>If Thread 2 inserts into an old bucket after that bucket has already been transferred, its entry could be lost.</p>
         <p>We solve this using two levels of locking.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Table lock</th><th>Bucket lock</th></tr></thead>
             <tbody>
                 <tr><td><code>get()</code></td><td>Read</td><td>Read</td></tr>
@@ -1025,7 +1025,7 @@ merge(key, value, remappingFunction);</code></pre>
     <div class="subheading">13. Comparison with Java&rsquo;s actual ConcurrentHashMap</div>
     <div class="intro">
         <p>Our implementation is designed to demonstrate concurrency mechanisms clearly. Java&rsquo;s standard <code>ConcurrentHashMap</code> (Java 8 and later) employs more advanced optimization techniques.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Feature</th><th>Our implementation</th><th>Java ConcurrentHashMap</th></tr></thead>
             <tbody>
                 <tr><td>Data storage</td><td>Array of buckets</td><td>Array of nodes</td></tr>
@@ -1066,7 +1066,7 @@ merge(key, value, remappingFunction);</code></pre>
     <div class="subheading">14. Time and space complexity</div>
     <div class="intro">
         <p>Assuming a reasonably uniform hash distribution:</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Operation</th><th>Average</th><th>Worst case</th></tr></thead>
             <tbody>
                 <tr><td><code>put()</code> without resize</td><td>O(1)</td><td>O(n)</td></tr>
@@ -1090,7 +1090,7 @@ merge(key, value, remappingFunction);</code></pre>
     <div class="subheading">15. Limitations and possible optimizations</div>
     <div class="intro">
         <p>Although our implementation is thread-safe, it has several performance limitations compared to the production implementation.</p>
-        <div class="gpt-table-wrap"><table class="gpt-table">
+        <div class="data-table-wrap"><table class="data-table">
             <thead><tr><th>Limitation</th><th>Possible optimization</th></tr></thead>
             <tbody>
                 <tr><td>Every bucket requires a lock object</td><td>Lock striping</td></tr>
