@@ -121,6 +121,174 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </div>
 
+
+    <div class="subheading"><span>Find all missing numbers</span><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Given an array <code>nums</code> of <code>n</code> integers where every value lies in the range <code>1</code> to <code>n</code>, return all numbers in that range that do not appear in the array. Some values may appear more than once, which is why others are missing.</p>
+        <p><strong>Input:</strong> <code>nums = [4, 3, 2, 7, 8, 2, 3, 1]</code></p>
+        <p><strong>Output:</strong> <code>[5, 6]</code></p>
+        <p>The array has 8 elements, so the range is 1 to 8. The values 2 and 3 appear twice, and 5 and 6 never appear.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="n = \text{nums.length}">n = \text{nums.length}</span></li>
+            <li><span class="math" data-tex="1 \le n \le 10^5">1 \le n \le 10^5</span></li>
+            <li><span class="math" data-tex="1 \le \text{nums}[i] \le n">1 \le \text{nums}[i] \le n</span></li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Seen array</strong></p>
+        <p>Marks each value in a boolean array of size <code>n + 1</code>, then collects every index from <code>1</code> to <code>n</code> that was never marked.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbers(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">var</span> missingNums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
+    <span class="code-keyword">var</span> exists = <span class="code-keyword">new</span> <span class="code-keyword">boolean</span>[nums.length + <span class="code-number">1</span>];
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        exists[nums[i]] = <span class="code-keyword">true</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt; exists.length; i++)
+        <span class="code-keyword">if</span> (!exists[i])
+            missingNums.add(i);
+    <span class="code-keyword">return</span> missingNums;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Negative marking</strong></p>
+        <p>Uses the array itself as the "seen" table. For each value <code>v</code>, it makes <code>nums[v - 1]</code> negative; <code>Math.abs</code> reads the original value even after its slot has been flipped. Afterwards, every index <code>i</code> that is still positive means <code>i + 1</code> never appeared.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span> besides the result list. It changes the caller's array, leaving the marked slots negative.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbersNM(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">var</span> missingNums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
+        <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]);
+        <span class="code-keyword">int</span> markPos = num - <span class="code-number">1</span>;
+        <span class="code-keyword">if</span> (nums[markPos] &gt; <span class="code-number">0</span>)
+            nums[markPos] = -nums[markPos];
+    }
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        <span class="code-keyword">if</span> (nums[i] &gt; <span class="code-number">0</span>)
+            missingNums.add(i + <span class="code-number">1</span>);
+    <span class="code-keyword">return</span> missingNums;
+}</code></pre>
+        </div>
+    </div>
+
+
+    <div class="subheading"><span>Smallest missing number</span><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Given an array <code>nums</code> of <code>n</code> integers where every value lies in the range <code>0</code> to <code>n - 1</code>, return the smallest non-negative number that does not appear in the array. Values may repeat. If every number from <code>0</code> to <code>n - 1</code> is present, the answer is <code>n</code>.</p>
+        <p><strong>Input:</strong> <code>nums = [3, 0, 1, 0, 4]</code></p>
+        <p><strong>Output:</strong> <code>2</code></p>
+        <p>The range is 0 to 4. The values 0, 1, 3 and 4 appear, so 2 is the smallest number that is missing.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="n = \text{nums.length}">n = \text{nums.length}</span></li>
+            <li><span class="math" data-tex="1 \le n \le 10^5">1 \le n \le 10^5</span></li>
+            <li><span class="math" data-tex="0 \le \text{nums}[i] \le n - 1">0 \le \text{nums}[i] \le n - 1</span></li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Seen array</strong></p>
+        <p>Marks each value in a boolean array of size <code>n</code>, then returns the smallest index that was never marked, or <code>n</code> if every index was marked.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumber(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">var</span> exists = <span class="code-keyword">new</span> <span class="code-keyword">boolean</span>[nums.length];
+    <span class="code-class">Arrays</span>.fill(exists, <span class="code-keyword">false</span>);
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        exists[nums[i]] = <span class="code-keyword">true</span>;
+    <span class="code-keyword">int</span> smallest = nums.length;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; exists.length; i++)
+        <span class="code-keyword">if</span> (exists[i] == <span class="code-keyword">false</span>)
+            smallest = <span class="code-class">Math</span>.min(smallest, i);
+    <span class="code-keyword">return</span> smallest;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Negative marking</strong></p>
+        <p>Uses the array itself as the "seen" table. For each value <code>v</code>, it makes <code>nums[v]</code> negative. A slot holding <code>0</code> cannot be negated, so it is set to <code>-n</code> instead; reading values with <code>Math.abs(...) % n</code> turns <code>-n</code> back into <code>0</code>. Afterwards, the first slot that is still <code>0</code> or positive is the smallest missing number.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>. It changes the caller's array.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumberNM(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">int</span> smallest = nums.length;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
+        <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]) % nums.length;
+        <span class="code-keyword">if</span> (nums[num] &gt; <span class="code-number">0</span>)
+            nums[num] = -nums[num];
+        <span class="code-keyword">else</span> <span class="code-keyword">if</span> (nums[num] == <span class="code-number">0</span>)
+            nums[num] = -nums.length;
+    }
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        <span class="code-keyword">if</span> (nums[i] &gt;= <span class="code-number">0</span>)
+            smallest = <span class="code-class">Math</span>.min(smallest, i);
+    <span class="code-keyword">return</span> smallest;
+}</code></pre>
+        </div>
+    </div>
+
+
+    <div class="subheading"><span>String compression</span><span class="pill-tag pill-medium">Medium</span></div>
+
+    <div class="intro">
+        <p>Given a string <code>word</code>, compress it by replacing each run of the same character with the run's length followed by the character. A run can be at most 9 characters long, so a longer run is split into several pieces: 14 a's become <code>9a5a</code>.</p>
+        <p><strong>Input:</strong> <code>word = "aaaaaaaaaaaaaabb"</code></p>
+        <p><strong>Output:</strong> <code>"9a5a2b"</code></p>
+        <p>The 14 a's are written as a run of 9 and a run of 5, then the 2 b's as <code>2b</code>. Without repeats, every character gets a count of 1: <code>"abcde"</code> becomes <code>"1a1b1c1d1e"</code>.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="1 \le \text{word.length} \le 2 \cdot 10^5">1 \le \text{word.length} \le 2 \cdot 10^5</span></li>
+            <li><code>word</code> consists only of lowercase English letters.</li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p>Walks the string once, comparing each character with the previous one. While they match and the run is shorter than 9, it increases <code>count</code>; otherwise it writes the finished run and starts a new one. When it reaches the last character, it writes the final run. A one-letter word is handled up front, because the loop always reads the second character.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> for the result.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> compressedString(<span class="code-class">String</span> word) {
+    <span class="code-keyword">if</span> (word.length() == <span class="code-number">1</span>)
+        <span class="code-keyword">return</span> <span class="code-string">&quot;1&quot;</span> + word;
+    <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>();
+    <span class="code-keyword">int</span> i = <span class="code-number">1</span>, count = <span class="code-number">1</span>;
+    <span class="code-keyword">char</span> prevChar = word.charAt(<span class="code-number">0</span>);
+    <span class="code-keyword">while</span> (<span class="code-keyword">true</span>) {
+        <span class="code-keyword">char</span> currChar = word.charAt(i++);
+        <span class="code-keyword">if</span> (currChar == prevChar &amp;&amp; count &lt; <span class="code-number">9</span>) {
+            count++;
+        } <span class="code-keyword">else</span> {
+            result.append(count);
+            result.append(prevChar);
+            count = <span class="code-number">1</span>;
+        }
+        <span class="code-keyword">if</span> (i == word.length()) {
+            result.append(count);
+            result.append(currChar);
+            <span class="code-keyword">break</span>;
+        }
+        prevChar = currChar;
+    }
+    <span class="code-keyword">return</span> <span class="code-class">String</span>.valueOf(result);
+}</code></pre>
+        </div>
+    </div>
+
 </div>
 </body>
 </html>
