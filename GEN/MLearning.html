@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine Learning</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* Layout rules for the widgets copied from the ChatGPT answer (cards, rows, boxes, grids) */
+.dil { margin: 12px 0 16px; color: #0d0d0d; font-size: 16px; line-height: 1.5;
+    --spacing: 0.25rem; --color-border: rgba(13, 13, 13, 0.1); --color-surface: #fff; --color-surface-elevated: #fff;
+    --color-surface-secondary: #f9f9f9; --color-surface-tertiary: #ececec; --color-text-prose: #0d0d0d;
+    --color-text-secondary: #5d5d5d; --color-text-tertiary: #8f8f8f; --color-text-success: #00a240; --color-text-danger: #e02e2a;
+    --gray-75: #f3f3f3; --dil-radius-sm: 3px; --dil-radius-md: 3px; --dil-radius-lg: 3px; --dil-radius-xl: 3px; }
+.dil [data-d-direction="col"] { display: flex; flex-direction: column; min-width: 0; }
+.dil [data-d-direction="row"] { display: flex; flex-direction: row; min-width: 0; }
+.dil [data-d-auto-spacing][data-d-direction="row"] { gap: 8px; }
+.dil [data-d-auto-spacing][data-d-direction="col"] { gap: 4px; }
+.dil [data-d-align="center"] { align-items: center; }
+.dil [data-d-align="end"] { align-items: flex-end; }
+.dil [data-d-align="stretch"] { align-items: stretch; }
+.dil [data-d-justify="center"] { justify-content: center; }
+.dil [data-d-wrap="wrap"] { flex-wrap: wrap; }
+.dil [data-d-component="grid"] { display: grid; }
+.dil [data-d-component="spacer"] { flex: 1 1 auto; }
+.dil [data-d-component="divider"] { flex: none; align-self: stretch; height: var(--divider-size, 1px); background: var(--divider-color, var(--color-border)); }
+.dil [data-d-direction="row"] > [data-d-component="divider"] { height: auto; width: var(--divider-size, 1px); }
+.dil [data-d-component="title"] { margin: 0; font-family: inherit; font-weight: 600; line-height: 1.3; color: inherit; }
+.dil [data-d-component="title"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="title"][data-d-size="md"] { font-size: 16px; }
+.dil [data-d-component="title"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="title"][data-d-size="xl"] { font-size: 20px; }
+.dil [data-d-component="title"][data-d-size="2xl"] { font-size: 24px; }
+.dil p, .dil [data-d-component="text"] { margin: 0; }
+.dil [data-d-component="text"][data-d-size="3xs"] { font-size: 10px; }
+.dil [data-d-component="text"][data-d-size="xs"] { font-size: 12px; }
+.dil [data-d-component="text"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="text"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="caption"] { font-size: 14px; line-height: 1.4; color: var(--color-text-secondary); }
+.dil [data-d-weight="normal"] { font-weight: 400; }
+.dil [data-d-weight="medium"] { font-weight: 500; }
+.dil [data-d-weight="semibold"], .dil strong { font-weight: 600; }
+.dil strong, .dil p:not([class]) strong { color: inherit; }   /* widget text stays dark; the site colors prose bold teal */
+.dil [data-d-tabular-nums] { font-variant-numeric: tabular-nums; }
+.dil [data-d-truncate] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dil [data-d-component="icon"] { flex: none; }
+.dil img[data-d-component="svg"] { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+.dil code { font-size: 0.9em; }
+.dil .data-table-wrap { margin: 0; }
+.dil .gw-btns { margin: 0; }
+.dil .gw-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dil .gw-btn svg { width: 16px; height: 16px; }
+.dil .gw-tabs { background: #f9f9f9; border-radius: 3px; padding: 2px; }
+.dil .gw-tab.active { background: #fff; box-shadow: 0 0 0 1px rgba(13, 13, 13, 0.08); }
+.dil .gw-btn svg[data-d-component="icon"] { width: 16px; height: 16px; }
+.dil .gw-range { margin: 0; }
+.tp-marks { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.tp-check { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; cursor: pointer; }
+.tp-check input { margin: 4px 0 0; accent-color: #16a34a; flex: none; }
+</style>
+<script>
+// Renders formulas, and runs the 5 interactive widgets from the ChatGPT answer with a small renderer.
+// The widget logic and layout below (build) are ChatGPT's own; the renderer maps them onto the site's styles.
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.katex) {
+        document.querySelectorAll("[data-tex]").forEach(function (el) {
+            katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+        });
+    }
+    var SVG_NS = "http://www.w3.org/2000/svg";
+    var SVG_TAGS = {svg: 1, defs: 1, marker: 1, path: 1, rect: 1, circle: 1, line: 1, g: 1, polygon: 1, polyline: 1, ellipse: 1};
+    var SVG_ATTR = {fontSize: "font-size", fontWeight: "font-weight", textAnchor: "text-anchor", strokeWidth: "stroke-width",
+        strokeDasharray: "stroke-dasharray", markerEnd: "marker-end", fillOpacity: "fill-opacity", strokeOpacity: "stroke-opacity",
+        dominantBaseline: "dominant-baseline", strokeLinecap: "stroke-linecap", strokeLinejoin: "stroke-linejoin"};
+    var ICONS = {
+        "rotate-ccw": "M4.47 2.5a1 1 0 0 1 1 1v1.57A9.5 9.5 0 1 1 2.54 13.12a1 1 0 0 1 1.99-.23A7.5 7.5 0 1 0 6.38 7H9a1 1 0 1 1 0 2H4.47a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z",
+        "chevron-left": "M15.7 4.3a1 1 0 0 1 0 1.4L9.41 12l6.3 6.3a1 1 0 0 1-1.42 1.4l-7-7a1 1 0 0 1 0-1.4l7-7a1 1 0 0 1 1.42 0Z",
+        "chevron-right": "M8.3 4.3a1 1 0 0 1 1.4 0l7 7a1 1 0 0 1 0 1.4l-7 7a1 1 0 0 1-1.4-1.4l6.29-6.3-6.3-6.3a1 1 0 0 1 0-1.4Z",
+        "external-link": "M14 3h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V6.41l-8.3 8.3a1 1 0 0 1-1.4-1.42L17.58 5H14a1 1 0 1 1 0-2ZM5 7a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5a1 1 0 1 1 2 0v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h5a1 1 0 1 1 0 2H5Z"
+    };
+    var COLORS = {secondary: "var(--color-text-secondary)", success: "var(--color-text-success)", danger: "var(--color-text-danger)", "default": ""};
+
+    // State store shared by all widgets; the learning-progress tracker is remembered in this browser.
+    var store = {};
+    try { var saved = JSON.parse(localStorage.getItem("mlearning-done")); if (Array.isArray(saved)) store.done = saved; } catch (e) {}
+    var pending = false;
+    var rerender = function () {
+        if (pending) return;
+        pending = true;
+        Promise.resolve().then(function () { pending = false; renderAll(); });
+    };
+    var DIL = {
+        useState: function (init, opt) {
+            var k = opt.key;
+            if (store[k] === undefined) store[k] = init;
+            return [store[k], function (v) {
+                store[k] = typeof v === "function" ? v(store[k]) : v;
+                if (k === "done") { try { localStorage.setItem("mlearning-done", JSON.stringify(store.done)); } catch (e) {} }
+                rerender();
+            }];
+        },
+        useMemo: function (f) { return f(); }
+    };
+    var __dil = {Fragment: "#fragment", jsx: function (type, props) { return {type: type, props: props || {}, kids: [].slice.call(arguments, 2)}; }};
+    var __dilSafe = function (f, fallback) { try { return f(); } catch (e) { return fallback; } };
+    var GenUI = {openUrl: function (u) { window.open(u, "_blank", "noopener"); }};
+    var __dilConstants = {"733": "0 0 340 220", "734": "100%", "735": "38", "736": "322", "737": "currentColor", "738": ".09", "739": "29", "740": "10", "741": "currentColor", "742": ".65", "743": "end", "744": "197", "745": "9", "746": "currentColor", "747": ".7", "748": "middle", "749": "M38 18 V182 H322", "750": "none", "751": "currentColor", "752": ".5", "753": "none", "754": "#3b82f6", "755": "2.5", "756": "#ea580c", "757": "2", "758": "3 2", "759": "3.5", "760": "#ea580c", "761": ".65", "762": "180", "763": "182", "764": "5", "765": "#16a34a", "766": "2", "767": "none", "768": "5", "769": "#ea580c", "770": "currentColor", "771": ".8", "772": "180", "773": "213", "774": "11", "775": "currentColor", "776": "middle", "777": "Model parameter (w)", "778": "translate(12 100) rotate(-90)", "779": "11", "780": "currentColor", "781": "middle", "782": "Loss", "783": "195", "784": "167", "785": "10", "786": "#16a34a", "787": "Minimum", "788": "Learning rate", "789": "Training iterations", "790": "Current parameter", "791": "Current loss", "792": "Reset training", "793": "Illustrative loss function: L(w) = w². Change the learning rate and iterations to observe parameter convergence and overshooting.", "1000": "Bias", "1001": " ", "1002": "Activation function", "1003": [{"label": "ReLU", "value": "relu"}, {"label": "Sigmoid", "value": "sigmoid"}, {"label": "Tanh", "value": "tanh"}, {"label": "Linear", "value": "linear"}], "1004": "Weighted sum (z)", "1005": "Neuron output (a)", "1595": "0 0 340 161", "1596": "100%", "1597": "4.9", "1598": "4.9", "1599": "29", "1600": "72", "1601": "9", "1602": "currentColor", "1603": "middle", "1604": "-2", "1605": "-2", "1606": "61.6", "1607": "61.6", "1608": "none", "1609": "#2563eb", "1610": "2", "1611": "M15 13 H320", "1612": "#d97706", "1613": "1.5", "1614": "M313 9 L322 13 L313 17", "1615": "#d97706", "1616": "121", "1617": "4", "1618": "98", "1619": "16", "1620": "3", "1621": "#d97706", "1622": "170", "1623": "15", "1624": "9.5", "1625": "#fff", "1626": "middle", "1627": "Forward diffusion", "1628": "M320 114 H15", "1629": "#16a34a", "1630": "1.5", "1631": "M22 110 L13 114 L22 118", "1632": "#16a34a", "1633": "170", "1634": "129", "1635": "11", "1636": "#16a34a", "1637": "middle", "1638": "Reverse denoising", "1639": "170", "1640": "149", "1641": "10", "1642": "currentColor", "1643": "middle", "1644": "Selected stage: ", "1645": [{"value": 0, "label": "Clean"}, {"value": 4, "label": "Noise"}], "1646": "Conceptual illustration of the noising and denoising process, rather than an actual diffusion model simulation.", "1820": "Input text", "1821": "Machine learning is ...", "1822": "%", "1823": "Temperature", "1824": " ", "1825": [{"value": 0.1, "label": "Focused"}, {"value": 2, "label": "Diverse"}], "1826": "Illustrative logits. Lower temperature concentrates probability on high-scoring tokens; higher temperature spreads the probability across more tokens.", "1944": "Learning progress", "1945": " / ", "1946": ". ", "1947": "Reset progress"};
+
+    function build() {
+        const [rate,setRate]=DIL.useState(0.12,{key:"rate"})
+        const [iterations,setIterations]=DIL.useState(5,{key:"iterations"})
+        const path=__dilSafe(()=>(Array.from({length:iterations+1},(_,i)=>-4*Math.pow(1-2*rate,i))),undefined)
+        const [x1,sx1]=DIL.useState(2,{key:"x1"})
+        const [x2,sx2]=DIL.useState(3,{key:"x2"})
+        const [w1,sw1]=DIL.useState(0.5,{key:"w1"})
+        const [w2,sw2]=DIL.useState(0.8,{key:"w2"})
+        const [bias,sbias]=DIL.useState(-1,{key:"bias"})
+        const [act,sact]=DIL.useState("relu",{key:"act"})
+        const z=__dilSafe(()=>(x1*w1+x2*w2+bias),undefined)
+        const a=__dilSafe(()=>(act==="relu"?Math.max(0,z):act==="sigmoid"?1/(1+Math.exp(-z)):act==="tanh"?Math.tanh(z):z),undefined)
+        const [noise,sNoise]=DIL.useState(2,{key:"noise"})
+        const [temp,setTemp]=DIL.useState(1,{key:"temp"})
+        const words=__dilSafe(()=>(["a","the","an","used","important"]),undefined)
+        const logits=__dilSafe(()=>([3.4,2.6,1.8,1.4,.6]),undefined)
+        const probs=__dilSafe(()=>(logits.map(l=>Math.exp((l-3.4)/temp))),undefined)
+        const total=__dilSafe(()=>(probs.reduce((a,b)=>a+b,0)),undefined)
+        const stages=__dilSafe(()=>([{n:"Mathematical foundations",d:"Linear algebra, probability, statistics, calculus"},{n:"Data fundamentals",d:"NumPy, Pandas, preprocessing, visualization"},{n:"Classical Machine Learning",d:"Regression, classification, clustering, decision trees, SVM"},{n:"Model training and evaluation",d:"Loss, gradient descent, cross-validation, regularization, metrics"},{n:"Artificial Neural Networks",d:"Perceptron, MLP, activation functions, forward propagation, backpropagation"},{n:"Deep Learning fundamentals",d:"Optimizers, tensors, initialization, dropout, normalization"},{n:"Convolutional Neural Networks",d:"Convolution, filters, padding, stride, pooling"},{n:"Recurrent Neural Networks",d:"Sequences, RNN, BPTT, LSTM, GRU"},{n:"Representation Learning",d:"Embeddings, autoencoders, latent space, contrastive learning"},{n:"Transformers",d:"Attention, QKV, positional encoding, encoder, decoder"},{n:"Large Language Models",d:"Tokenization, pretraining, fine-tuning, inference, alignment"},{n:"Generative Models",d:"VAE, GAN, Diffusion Models"},{n:"Reinforcement Learning",d:"MDP, Q-Learning, policy gradients, actor-critic, PPO"},{n:"Applied AI Engineering",d:"Vector DB, RAG, AI Agents, tool calling, multimodal AI"},{n:"Production AI Systems",d:"Deployment, serving, monitoring, quantization, distributed training"}]),undefined)
+        const [done,setDone]=DIL.useState(stages.map(()=>false),{key:"done"})
+        return [__dil.jsx("card",{"gap":3},__dil.jsx("svg",{"viewBox":__dilConstants["733"],"width":__dilConstants["734"]},__dilSafe(()=>(([0,5,10,15,20,25]).map((y)=>__dilSafe(()=>(__dil.jsx(__dil.Fragment,null,__dilSafe(()=>(__dil.jsx("line",{"x1":__dilConstants["735"],"y1":182-y*6.4,"x2":__dilConstants["736"],"y2":182-y*6.4,"stroke":__dilConstants["737"],"strokeOpacity":__dilConstants["738"]})),null),__dilSafe(()=>(__dil.jsx("text",{"x":__dilConstants["739"],"y":186-y*6.4,"fontSize":__dilConstants["740"],"fill":__dilConstants["741"],"opacity":__dilConstants["742"],"textAnchor":__dilConstants["743"]},y)),null))),null))),[]),__dilSafe(()=>(([-5,-4,-3,-2,-1,0,1,2,3,4,5]).map((x)=>__dilSafe(()=>(__dilSafe(()=>(__dil.jsx("text",{"x":180+x*28,"y":__dilConstants["744"],"fontSize":__dilConstants["745"],"fill":__dilConstants["746"],"opacity":__dilConstants["747"],"textAnchor":__dilConstants["748"]},x)),null)),null))),[]),__dil.jsx("path",{"d":__dilConstants["749"],"fill":__dilConstants["750"],"stroke":__dilConstants["751"],"opacity":__dilConstants["752"]}),__dilSafe(()=>(__dil.jsx("path",{"d":Array.from({length:101},(_,i)=>{const x=-5+i/10;return `${i===0?"M":"L"}${180+x*28} ${182-x*x*6.4}`}).join(" "),"fill":__dilConstants["753"],"stroke":__dilConstants["754"],"strokeWidth":__dilConstants["755"]})),null),__dilSafe(()=>((path.slice(0,-1)).map((x,i)=>__dilSafe(()=>(__dil.jsx(__dil.Fragment,null,__dilSafe(()=>(__dil.jsx("line",{"x1":180+x*28,"y1":182-x*x*6.4,"x2":180+path[i+1]*28,"y2":182-path[i+1]*path[i+1]*6.4,"stroke":__dilConstants["756"],"strokeWidth":__dilConstants["757"],"strokeDasharray":__dilConstants["758"]})),null),__dilSafe(()=>(__dil.jsx("circle",{"cx":180+x*28,"cy":182-x*x*6.4,"r":__dilConstants["759"],"fill":__dilConstants["760"],"opacity":__dilConstants["761"]})),null))),null))),[]),__dil.jsx("circle",{"cx":__dilConstants["762"],"cy":__dilConstants["763"],"r":__dilConstants["764"],"stroke":__dilConstants["765"],"strokeWidth":__dilConstants["766"],"fill":__dilConstants["767"]}),__dilSafe(()=>(__dil.jsx("circle",{"cx":180+path[path.length-1]*28,"cy":182-Math.pow(path[path.length-1],2)*6.4,"r":__dilConstants["768"],"fill":__dilConstants["769"],"stroke":__dilConstants["770"],"strokeWidth":__dilConstants["771"]})),null),__dil.jsx("text",{"x":__dilConstants["772"],"y":__dilConstants["773"],"fontSize":__dilConstants["774"],"fill":__dilConstants["775"],"textAnchor":__dilConstants["776"]},__dilConstants["777"]),__dil.jsx("text",{"transform":__dilConstants["778"],"fontSize":__dilConstants["779"],"fill":__dilConstants["780"],"textAnchor":__dilConstants["781"]},__dilConstants["782"]),__dil.jsx("text",{"x":__dilConstants["783"],"y":__dilConstants["784"],"fontSize":__dilConstants["785"],"fill":__dilConstants["786"]},__dilConstants["787"])),__dil.jsx("row",{"justify":"between"},__dil.jsx("caption",null,__dilConstants["788"]),__dil.jsx("text",null,__dilSafe(()=>(__dil.jsx("bold",null,rate.toFixed(2))),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0.01,"max":0.95,"step":0.01,"value":rate,"onChange":setRate})),null),__dil.jsx("row",{"justify":"between"},__dil.jsx("caption",null,__dilConstants["789"]),__dil.jsx("text",null,__dilSafe(()=>(__dil.jsx("bold",null,iterations)),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0,"max":25,"step":1,"value":iterations,"onChange":setIterations})),null),__dil.jsx("grid",{"columns":2},__dil.jsx("grid-item",null,__dil.jsx("caption",null,__dilConstants["790"]),__dilSafe(()=>(__dil.jsx("title",{"size":"xl","color":"default","tabularNums":true},path[path.length-1].toFixed(4))),null)),__dil.jsx("grid-item",null,__dil.jsx("caption",null,__dilConstants["791"]),__dilSafe(()=>(__dil.jsx("title",{"size":"xl","color":"default","tabularNums":true},Math.pow(path[path.length-1],2).toFixed(4))),null))),__dilSafe(()=>(__dil.jsx("button",{"variant":"outline","block":true,"onClick":()=>{setRate(0.12);setIterations(0)}},__dilConstants["792"])),null),__dil.jsx("caption",null,__dilConstants["793"])),
+            __dil.jsx("card",{"gap":3},__dil.jsx("grid",{"columns":2,"gap":3},__dilSafe(()=>(([{l:"Input x₁",v:x1,s:sx1,m:5},{l:"Weight w₁",v:w1,s:sw1,m:3},{l:"Input x₂",v:x2,s:sx2,m:5},{l:"Weight w₂",v:w2,s:sw2,m:3}]).map((p)=>__dilSafe(()=>(__dil.jsx("grid-item",null,__dil.jsx("row",{"justify":"between"},__dilSafe(()=>(__dil.jsx("caption",null,p.l)),null),__dilSafe(()=>(__dil.jsx("text",{"weight":"medium","tabularNums":true},p.v.toFixed(1))),null)),__dilSafe(()=>(__dil.jsx("slider",{"min":-p.m,"max":p.m,"step":0.1,"value":p.v,"onChange":p.s})),null))),null))),[])),__dil.jsx("row",{"justify":"between"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["1000"]),__dilConstants["1001"],__dilSafe(()=>(__dil.jsx("bold",null,bias.toFixed(1))),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":-5,"max":5,"step":0.1,"value":bias,"onChange":sbias})),null),__dil.jsx("label",null,__dilConstants["1002"]),__dilSafe(()=>(__dil.jsx("segmented-control",{"options":__dilConstants["1003"],"value":act,"onChange":sact})),null),__dil.jsx("divider",null),__dilSafe(()=>(__dil.jsx("math",{"block":true,"value":`z=(${x1.toFixed(1)}\\times${w1.toFixed(1)})+(${x2.toFixed(1)}\\times${w2.toFixed(1)})+(${bias.toFixed(1)})`})),null),__dil.jsx("grid",{"columns":2},__dil.jsx("grid-item",null,__dil.jsx("caption",null,__dilConstants["1004"]),__dilSafe(()=>(__dil.jsx("title",{"size":"2xl","color":"default","tabularNums":true},z.toFixed(3))),null)),__dil.jsx("grid-item",null,__dil.jsx("caption",null,__dilConstants["1005"]),__dilSafe(()=>(__dil.jsx("title",{"size":"2xl","color":"default","tabularNums":true},a.toFixed(3))),null)))),
+            __dil.jsx("card",{"gap":2},__dil.jsx("svg",{"viewBox":__dilConstants["1595"],"width":__dilConstants["1596"]},__dilSafe(()=>(([0,1,2,3,4]).map((n)=>__dilSafe(()=>(__dilSafe(()=>(__dil.jsx("g",{"transform":`translate(${4+n*68} 23)`},__dilSafe(()=>((Array.from({length:12})).map((_,i)=>__dilSafe(()=>(__dilSafe(()=>((Array.from({length:12})).map((_,j)=>__dilSafe(()=>(__dilSafe(()=>(__dil.jsx("rect",{"x":j*4.8,"y":i*4.8,"width":__dilConstants["1597"],"height":__dilConstants["1598"],"fill":(()=>{let clean=(Math.abs(i-5.5)+Math.abs(j-5.5)<5.5)?.15:.9;let rnd=(Math.sin((i*12+j+1)*78.233+n*13.37)*43758.5453)%1;rnd=Math.abs(rnd);let t=n/4;let v=Math.round((clean*(1-t)+rnd*t)*255);return `rgb(${v},${v},${v})`})()})),null)),null))),[])),null))),[]),__dilSafe(()=>(__dil.jsx("text",{"x":__dilConstants["1599"],"y":__dilConstants["1600"],"fontSize":__dilConstants["1601"],"fill":__dilConstants["1602"],"textAnchor":__dilConstants["1603"]},n===0?"Clean":n===4?"Noise":`Step ${n}`)),null),(__dilSafe(()=>(n===noise),false))?__dil.jsx("rect",{"x":__dilConstants["1604"],"y":__dilConstants["1605"],"width":__dilConstants["1606"],"height":__dilConstants["1607"],"fill":__dilConstants["1608"],"stroke":__dilConstants["1609"],"strokeWidth":__dilConstants["1610"]}):null)),null)),null))),[]),__dil.jsx("path",{"d":__dilConstants["1611"],"stroke":__dilConstants["1612"],"strokeWidth":__dilConstants["1613"]}),__dil.jsx("path",{"d":__dilConstants["1614"],"fill":__dilConstants["1615"]}),__dil.jsx("rect",{"x":__dilConstants["1616"],"y":__dilConstants["1617"],"width":__dilConstants["1618"],"height":__dilConstants["1619"],"rx":__dilConstants["1620"],"fill":__dilConstants["1621"]}),__dil.jsx("text",{"x":__dilConstants["1622"],"y":__dilConstants["1623"],"fontSize":__dilConstants["1624"],"fill":__dilConstants["1625"],"textAnchor":__dilConstants["1626"]},__dilConstants["1627"]),__dil.jsx("path",{"d":__dilConstants["1628"],"stroke":__dilConstants["1629"],"strokeWidth":__dilConstants["1630"]}),__dil.jsx("path",{"d":__dilConstants["1631"],"fill":__dilConstants["1632"]}),__dil.jsx("text",{"x":__dilConstants["1633"],"y":__dilConstants["1634"],"fontSize":__dilConstants["1635"],"fill":__dilConstants["1636"],"textAnchor":__dilConstants["1637"]},__dilConstants["1638"]),__dil.jsx("text",{"x":__dilConstants["1639"],"y":__dilConstants["1640"],"fontSize":__dilConstants["1641"],"fill":__dilConstants["1642"],"textAnchor":__dilConstants["1643"]},__dilConstants["1644"],__dilSafe(()=>(noise===0?"Clean data":noise===4?"Noise":`Intermediate step ${noise}`),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0,"max":4,"step":1,"value":noise,"onChange":sNoise,"marks":__dilConstants["1645"]})),null),__dil.jsx("caption",null,__dilConstants["1646"])),
+            __dil.jsx("card",{"gap":3},__dil.jsx("caption",null,__dilConstants["1820"]),__dil.jsx("title",{"size":"lg"},__dilConstants["1821"]),__dilSafe(()=>((words).map((word,i)=>__dilSafe(()=>(__dil.jsx("row",{"align":"center"},__dilSafe(()=>(__dil.jsx("text",{"width":"82px","weight":"medium"},word)),null),__dil.jsx("box",{"flex":1,"background":"surface-tertiary","radius":"sm","height":"20px","clip":true},__dilSafe(()=>(__dil.jsx("box",{"width":`${probs[i]/total*100}%`,"background":"#3b82f6","radius":"sm","height":"20px"})),null)),__dil.jsx("text",{"width":"52px","textAlign":"end","tabularNums":true},__dilSafe(()=>((probs[i]/total*100).toFixed(1)),null),__dilConstants["1822"]))),null))),[]),__dil.jsx("divider",null),__dil.jsx("row",{"justify":"between"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["1823"]),__dilConstants["1824"],__dilSafe(()=>(__dil.jsx("bold",null,temp.toFixed(1))),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0.1,"max":2,"step":0.1,"value":temp,"onChange":setTemp,"marks":__dilConstants["1825"]})),null),__dil.jsx("caption",null,__dilConstants["1826"])),
+            __dil.jsx("card",{"gap":3},__dil.jsx("row",{"align":"center","justify":"between"},__dil.jsx("title",{"size":"lg"},__dilConstants["1944"]),__dil.jsx("text",{"color":"secondary","tabularNums":true},__dilSafe(()=>(done.filter(Boolean).length),null),__dilConstants["1945"],__dilSafe(()=>(stages.length),null))),__dil.jsx("box",{"height":"7px","background":"surface-tertiary","radius":"full","clip":true},__dilSafe(()=>(__dil.jsx("box",{"height":"7px","background":"#16a34a","radius":"full","width":`${done.filter(Boolean).length/stages.length*100}%`})),null)),__dilSafe(()=>((stages).map((s,i)=>__dilSafe(()=>(__dil.jsx(__dil.Fragment,null,__dilSafe(()=>(__dil.jsx("checkbox",{"key":i,"checked":done[i],"onChange":v=>setDone(old=>old.map((b,j)=>j===i?v:b))},__dil.jsx("box",{"gap":1},__dilSafe(()=>(__dil.jsx("text",{"weight":"medium","lineThrough":done[i]},__dilSafe(()=>(i+1),null),__dilConstants["1946"],__dilSafe(()=>(s.n),null))),null),__dilSafe(()=>(__dil.jsx("caption",null,s.d)),null)))),null),(__dilSafe(()=>(i!==stages.length-1),false))?__dil.jsx("divider",{"color":"subtle"}):null)),null))),[]),__dilSafe(()=>(__dil.jsx("button",{"variant":"outline","block":true,"onClick":()=>setDone(stages.map(()=>false))},__dilConstants["1947"])),null))];
+    }
+
+    // vnode -> DOM
+    var units = function (v) { return typeof v === "number" ? v * 4 + "px" : v; };
+    var pxs = function (v) { return typeof v === "number" ? v + "px" : v; };
+    var colorOf = function (v) { return v in COLORS ? COLORS[v] : v; };
+    var bgOf = function (v) { return typeof v === "string" && v.indexOf("surface") === 0 ? "var(--color-" + v + ")" : v; };
+    var radiusOf = function (v) { return v === "full" ? "9999px" : "var(--dil-radius-" + v + ")"; };
+    var on = function (el, type, fn) {
+        el.__on = el.__on || {};
+        el.__on[type] = fn;
+        el.addEventListener(type, function (e) { if (this.__on && this.__on[type]) this.__on[type](e); });
+    };
+    var icon = function (name) {
+        var s = document.createElementNS(SVG_NS, "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("fill", "currentColor");
+        s.setAttribute("aria-hidden", "true");
+        s.setAttribute("data-d-component", "icon");
+        var p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("d", ICONS[name] || "");
+        s.appendChild(p);
+        return s;
+    };
+    var append = function (parent, kids, svg) {
+        kids.forEach(function (k) {
+            if (k === null || k === undefined || k === false || k === true) return;
+            if (Array.isArray(k)) { append(parent, k, svg); return; }
+            if (typeof k !== "object") { parent.appendChild(document.createTextNode(String(k))); return; }
+            parent.appendChild(render(k, svg));
+        });
+    };
+    var div = function (attrs, style) {
+        var d = document.createElement("div");
+        Object.keys(attrs).forEach(function (a) { if (attrs[a] !== undefined) d.setAttribute(a, attrs[a]); });
+        Object.keys(style || {}).forEach(function (s) { if (style[s] !== undefined && style[s] !== null && style[s] !== "") d.style[s] = style[s]; });
+        return d;
+    };
+    function boxStyle(p) {
+        return {
+            gap: p.gap !== undefined ? units(p.gap) : undefined,
+            padding: typeof p.padding === "object" ? units(p.padding.y || 0) + " " + units(p.padding.x || 0) : units(p.padding),
+            background: bgOf(p.background), borderRadius: p.radius ? radiusOf(p.radius) : undefined,
+            width: pxs(p.size || p.width), height: pxs(p.size || p.height), flex: p.flex !== undefined ? String(p.flex) : undefined,
+            border: p.border ? "1px solid var(--color-border)" : undefined, overflow: p.radius === "full" || p.clip ? "hidden" : undefined,
+            flexShrink: p.height !== undefined || p.size ? "0" : undefined
+        };
+    }
+    function textLike(tag, comp, p) {
+        var el = document.createElement(tag);
+        el.setAttribute("data-d-component", comp);
+        if (p.size) el.setAttribute("data-d-size", p.size);
+        if (p.weight) el.setAttribute("data-d-weight", p.weight);
+        if (p.tabularNums) el.setAttribute("data-d-tabular-nums", "");
+        if (p.color) el.style.color = colorOf(p.color);
+        if (p.textAlign) el.style.textAlign = p.textAlign;
+        return el;
+    }
+    function render(n, svg) {
+        var p = n.props, t = n.type, el;
+        if (t === "#fragment") { el = document.createDocumentFragment(); append(el, n.kids, svg); return el; }
+        if (svg || SVG_TAGS[t]) {
+            el = document.createElementNS(SVG_NS, t);
+            Object.keys(p).forEach(function (a) {
+                if (a === "key" || p[a] === undefined || p[a] === null) return;
+                el.setAttribute(SVG_ATTR[a] || a, p[a]);
+            });
+            if (t === "svg") {
+                el.setAttribute("font-family", "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif");
+                el.setAttribute("style", "display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; color: #0d0d0d;");
+            }
+            append(el, n.kids, true);
+            return el;
+        }
+        switch (t) {
+            case "card":
+                el = div({"data-d-component": "card", "data-d-direction": "col"}, {border: "1px solid var(--color-border)",
+                    borderRadius: "var(--dil-radius-xl)", padding: "16px", background: "var(--color-surface-elevated)", gap: units(p.gap !== undefined ? p.gap : 3)});
+                break;
+            case "box":
+                el = div({"data-d-component": "box", "data-d-direction": "col", "data-d-align": p.align}, boxStyle(p));
+                if (p.justify) el.style.justifyContent = p.justify === "between" ? "space-between" : p.justify;
+                break;
+            case "row":
+                el = div({"data-d-component": "row", "data-d-direction": "row", "data-d-auto-spacing": "", "data-d-align": p.align, "data-d-wrap": p.wrap},
+                    {gap: p.gap !== undefined ? units(p.gap) : undefined, justifyContent: p.justify === "between" ? "space-between" : p.justify});
+                break;
+            case "col":
+                el = div({"data-d-component": "col", "data-d-direction": "col", "data-d-auto-spacing": "", "data-d-align": p.align}, {gap: p.gap !== undefined ? units(p.gap) : undefined});
+                break;
+            case "grid":
+                el = div({"data-d-component": "grid"}, {gridTemplateColumns: "repeat(" + (p.columns || 2) + ", minmax(0px, 1fr))", gap: units(p.gap !== undefined ? p.gap : 3)});
+                break;
+            case "grid-item":
+                el = div({"data-d-component": "grid-item", "data-d-direction": "col", "data-d-auto-spacing": ""});
+                break;
+            case "spacer":
+                return div({"data-d-component": "spacer"});
+            case "divider":
+                return div({"data-d-component": "divider"});
+            case "label":
+                el = textLike("p", "text", {size: "sm", weight: "medium", color: "secondary"});
+                break;
+            case "caption":
+                el = textLike("span", "caption", p);
+                break;
+            case "title":
+                el = textLike("div", "title", {size: p.size || "md", tabularNums: p.tabularNums, color: p.color, textAlign: p.textAlign});
+                var strong = document.createElement("strong");
+                append(strong, n.kids, false);
+                el.appendChild(strong);
+                return el;
+            case "text":
+                el = textLike(p.inline ? "span" : "p", "text", p);
+                if (p.width) { el.style.width = p.width; el.style.flex = "none"; }
+                if (p.lineThrough) el.style.textDecoration = "line-through";
+                break;
+            case "math":
+                el = document.createElement(p.block ? "div" : "span");
+                if (window.katex) katex.render(String(p.value), el, {displayMode: !!p.block, throwOnError: false});
+                else el.textContent = p.value;
+                return el;
+            case "bold":
+                el = document.createElement("strong");
+                break;
+            case "icon":
+                return icon(p.name);
+            case "button":
+                el = document.createElement("button");
+                el.className = "gw-btn" + (p.variant === "outline" ? "" : " primary");
+                if (p.block) { el.style.width = "100%"; el.style.justifyContent = "center"; }
+                el.disabled = !!p.disabled;
+                if (p.onClick) on(el, "click", function () { p.onClick(); });
+                break;
+            case "input":
+                el = document.createElement("input");
+                el.type = p.inputType || "text";
+                el.className = "tp-num";
+                el.value = p.value;
+                el.setAttribute("value", p.value);
+                if (p.onChange) on(el, "input", function (e) { p.onChange(e.target.value); });
+                return el;
+            case "slider":
+                el = document.createElement("input");
+                el.type = "range";
+                el.className = "gw-range";
+                ["min", "max", "step"].forEach(function (a) { el.setAttribute(a, p[a]); });
+                el.value = p.value;
+                el.setAttribute("value", p.value);
+                if (p.onChange) on(el, "input", function (e) { p.onChange(Number(e.target.value)); });
+                if (p.marks) {
+                    var wrap = div({"data-d-component": "slider", "data-d-direction": "col"});
+                    var marks = div({"class": "tp-marks"});
+                    p.marks.forEach(function (mk) { var s = document.createElement("span"); s.textContent = mk.label; marks.appendChild(s); });
+                    wrap.appendChild(el);
+                    wrap.appendChild(marks);
+                    return wrap;
+                }
+                return el;
+            case "segmented-control":
+                el = div({"class": "gw-tabs", role: "tablist"});
+                (p.options || []).forEach(function (o) {
+                    var b = document.createElement("button");
+                    b.className = "gw-tab" + (o.value === p.value ? " active" : "");
+                    b.textContent = o.label;
+                    on(b, "click", function () { p.onChange(o.value); });
+                    el.appendChild(b);
+                });
+                return el;
+            case "checkbox":
+                el = document.createElement("label");
+                el.className = "tp-check";
+                var box = document.createElement("input");
+                box.type = "checkbox";
+                box.checked = !!p.checked;
+                if (p.checked) box.setAttribute("checked", "");
+                on(box, "change", function (e) { p.onChange(e.target.checked); });
+                el.appendChild(box);
+                var body = div({"data-d-component": "col", "data-d-direction": "col"});
+                append(body, n.kids, false);
+                el.appendChild(body);
+                return el;
+            default:
+                el = document.createElement("div");
+        }
+        append(el, n.kids, false);
+        return el;
+    }
+
+    // Patch the live DOM to match a fresh render, so inputs keep focus and sliders keep dragging.
+    function morph(from, to) {
+        if (from.nodeType !== to.nodeType || from.nodeName !== to.nodeName) { from.parentNode.replaceChild(to, from); return; }
+        if (from.nodeType === 3) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+        var i, a;
+        for (i = from.attributes.length - 1; i >= 0; i--) {
+            a = from.attributes[i].name;
+            if (!to.hasAttribute(a)) from.removeAttribute(a);
+        }
+        for (i = 0; i < to.attributes.length; i++) {
+            a = to.attributes[i];
+            if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+        }
+        if (to.__on) {
+            Object.keys(to.__on).forEach(function (type) {
+                if (!from.__on || !from.__on[type]) on(from, type, to.__on[type]);
+                else from.__on[type] = to.__on[type];
+            });
+        }
+        if (from.nodeName === "INPUT") {
+            if (from.value !== to.value) from.value = to.value;
+            from.checked = to.checked;
+        }
+        if (from.nodeName === "BUTTON") from.disabled = to.disabled;
+        var fc = from.childNodes, tc = [].slice.call(to.childNodes);
+        for (i = 0; i < tc.length; i++) {
+            if (i < fc.length) morph(fc[i], tc[i]);
+            else from.appendChild(tc[i]);
+        }
+        while (fc.length > tc.length) from.removeChild(from.lastChild);
+    }
+
+    var mounts = [];
+    for (var m = 0; m < 5; m++) mounts.push(document.getElementById("ml-w" + m));
+    function renderAll() {
+        var widgets = build();
+        widgets.forEach(function (w, i) {
+            var mount = mounts[i];
+            if (!mount) return;
+            var fresh = render(w, false);
+            if (mount.firstChild) morph(mount.firstChild, fresh);
+            else mount.appendChild(fresh);
+        });
+    }
+    renderAll();
+});
+</script>
+</head>
+<body>
+<div class="note">
+    <div class="title">Machine Learning and Neural Networks — Top-Level Overview</div>
+
+    <div class="intro">
+        <p>Machine Learning (ML) is a branch of Artificial Intelligence in which computers learn patterns, relationships and representations from data instead of being explicitly programmed with rules for every possible situation.</p>
+        <p>Neural Networks are a family of machine learning models inspired loosely by the structure of biological neurons. Deep Learning uses neural networks with multiple layers to learn increasingly complex representations.</p>
+    </div>
+
+    <div class="subheading">1. Artificial Intelligence hierarchy</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.75rem; --x-borderStartEndRadius: 0.75rem; --x-borderEndStartRadius: 0.75rem; --x-borderEndEndRadius: 0.75rem;"><img alt="" data-d-component="svg" src="../static/mlearning-01.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 292;"></div></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th><th>Example</th></tr></thead>
+            <tbody>
+                <tr><td>Artificial Intelligence</td><td>Making machines perform intelligent tasks</td><td>Expert system</td></tr>
+                <tr><td>Machine Learning</td><td>Learning patterns from data</td><td>Spam detection</td></tr>
+                <tr><td>Neural Network</td><td>Learning using interconnected artificial neurons</td><td>Digit recognition</td></tr>
+                <tr><td>Deep Learning</td><td>Learning using multilayer neural networks</td><td>Object detection</td></tr>
+                <tr><td>Generative AI</td><td>Learning to generate new content</td><td>Image generation</td></tr>
+                <tr><td>Large Language Model (LLM)</td><td>Large-scale model trained to process and generate language</td><td>GPT</td></tr>
+            </tbody>
+        </table></div>
+        <p>Generative AI is an application category rather than a strictly separate level in this hierarchy.</p>
+    </div>
+
+    <div class="title">Part I — Machine Learning</div>
+
+    <div class="subheading">2. Traditional programming vs Machine Learning</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 4);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Traditional programming</span></p><img alt="" data-d-component="svg" src="../static/mlearning-02.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 108;"><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Machine learning (supervised training)</span></p><img alt="" data-d-component="svg" src="../static/mlearning-03.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 108;"></div></div>
+    <div class="intro">
+        <p>For example, consider predicting house prices.</p>
+        <p>In traditional programming, a programmer manually defines a formula for calculating prices. In machine learning, the algorithm learns a suitable relationship using historical house prices.</p>
+    </div>
+
+    <div class="subheading">3. Types of Machine Learning</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-04.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 200;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>3.1 Supervised Learning</strong></p>
+        <p>The model learns from data containing inputs and known expected outputs (labels).</p>
+    </div>
+    <div class="dil"><div data-d-component="grid" style="--x-gridTemplateColumns: repeat(2, minmax(0, 1fr)); --x-gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Regression</span></p><img alt="" data-d-component="svg" src="../static/mlearning-05.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 120;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Predicts continuous numerical values.</p></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Classification</span></p><img alt="" data-d-component="svg" src="../static/mlearning-06.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 120;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Predicts discrete categories or labels.</p></div></div></div></div>
+    <div class="intro">
+        <p>Examples: house price prediction, fraud detection, disease classification and spam detection.</p>
+        <p class="minor-heading"><strong>3.2 Unsupervised Learning</strong></p>
+        <p>The model discovers hidden patterns in data without predefined target labels.</p>
+    </div>
+    <div class="dil"><div data-d-component="grid" style="--x-gridTemplateColumns: repeat(2, minmax(0, 1fr)); --x-gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Clustering</span></p><img alt="" data-d-component="svg" src="../static/mlearning-07.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 125;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Groups similar data points.</p></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Dimensionality reduction</span></p><img alt="" data-d-component="svg" src="../static/mlearning-08.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 125;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Reduces the number of dimensions while retaining useful information.</p></div></div></div></div>
+    <div class="intro">
+        <p>Examples: customer segmentation, anomaly detection and data compression.</p>
+        <p class="minor-heading"><strong>3.3 Semi-supervised Learning</strong></p>
+        <p>Uses a small amount of labeled data and a larger amount of unlabeled data.</p>
+        <p>Example: training an image classifier with 1,000 labeled images and 100,000 unlabeled images.</p>
+        <p class="minor-heading"><strong>3.4 Self-supervised Learning</strong></p>
+        <p>The training targets are automatically derived from the data itself.</p>
+        <p>For example:</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 2);"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Input sequence</span><div data-d-component="row" data-d-direction="row" style="--x-gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">The</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">capital</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">of</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">India</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">is</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid #16a34a; --x-borderBlockEnd: 1px solid #16a34a; --x-borderInlineStart: 1px solid #16a34a; --x-borderInlineEnd: 1px solid #16a34a; --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-success, light-dark(rgba(0, 105, 42, 1), rgba(4, 184, 76, 1)))));">?</p></div></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="arrow-down" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));" fill="none"><g><path d="M11.9999 5C12.5522 5.00003 12.9999 5.44774 12.9999 6V15.5859L16.2929 12.293C16.6834 11.9025 17.3164 11.9025 17.707 12.293C18.0974 12.6835 18.0974 13.3165 17.707 13.707L12.8837 18.5303C12.8514 18.5626 12.817 18.5921 12.7822 18.6201C12.599 18.8509 12.3174 19 11.9999 19C11.6822 19 11.3999 18.8511 11.2167 18.6201C11.1821 18.5922 11.1483 18.5625 11.1161 18.5303L6.29289 13.707C5.90237 13.3165 5.90237 12.6835 6.29289 12.293C6.68342 11.9025 7.31644 11.9025 7.70696 12.293L10.9999 15.5859V6C10.9999 5.44771 11.4476 5 11.9999 5Z" fill="currentColor"></path></g></svg></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-backgroundColor: var(--color-surface, light-dark(rgba(252, 252, 252, 1), rgba(0, 0, 0, 1))); --x---d-box-color: var(--color-surface, light-dark(rgba(252, 252, 252, 1), rgba(0, 0, 0, 1))); --x---d-box-authored-color: var(--color-surface, light-dark(rgba(252, 252, 252, 1), rgba(0, 0, 0, 1)));">Language Model</div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="arrow-down" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));" fill="none"><g><path d="M11.9999 5C12.5522 5.00003 12.9999 5.44774 12.9999 6V15.5859L16.2929 12.293C16.6834 11.9025 17.3164 11.9025 17.707 12.293C18.0974 12.6835 18.0974 13.3165 17.707 13.707L12.8837 18.5303C12.8514 18.5626 12.817 18.5921 12.7822 18.6201C12.599 18.8509 12.3174 19 11.9999 19C11.6822 19 11.3999 18.8511 11.2167 18.6201C11.1821 18.5922 11.1483 18.5625 11.1161 18.5303L6.29289 13.707C5.90237 13.3165 5.90237 12.6835 6.29289 12.293C6.68342 11.9025 7.31644 11.9025 7.70696 12.293L10.9999 15.5859V6C10.9999 5.44771 11.4476 5 11.9999 5Z" fill="currentColor"></path></g></svg></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 1); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 1); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 1); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 1); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 1); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 1); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 1); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">New</span></p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Expected next token in this example</span></div></div></div>
+    <div class="intro">
+        <p>This is one of the fundamental learning approaches used to pretrain GPT-style language models.</p>
+        <p class="minor-heading"><strong>3.5 Reinforcement Learning</strong></p>
+        <p>An agent learns by interacting with an environment and receiving rewards or penalties.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-09.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 180;"></div></div>
+    <div class="intro">
+        <p>Important concepts include agent, environment, state, action, reward, policy, value function and exploration vs exploitation.</p>
+        <p>Examples: robotics, game-playing AI and autonomous control.</p>
+    </div>
+
+    <div class="subheading">4. Major Machine Learning algorithms</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Algorithm</th><th>Main task</th><th>Learning type</th></tr></thead>
+            <tbody>
+                <tr><td>Linear Regression</td><td>Numerical prediction</td><td>Supervised</td></tr>
+                <tr><td>Polynomial Regression</td><td>Nonlinear curve fitting</td><td>Supervised</td></tr>
+                <tr><td>Logistic Regression</td><td>Classification</td><td>Supervised</td></tr>
+                <tr><td>K-Nearest Neighbors (KNN)</td><td>Classification, regression</td><td>Supervised</td></tr>
+                <tr><td>Naive Bayes</td><td>Probabilistic classification</td><td>Supervised</td></tr>
+                <tr><td>Decision Tree</td><td>Classification, regression</td><td>Supervised</td></tr>
+                <tr><td>Random Forest</td><td>Ensemble prediction</td><td>Supervised</td></tr>
+                <tr><td>Support Vector Machine (SVM)</td><td>Classification, regression</td><td>Supervised</td></tr>
+                <tr><td>Gradient Boosting</td><td>Ensemble prediction</td><td>Supervised</td></tr>
+                <tr><td>XGBoost</td><td>Gradient-boosted trees</td><td>Supervised</td></tr>
+                <tr><td>K-Means</td><td>Clustering</td><td>Unsupervised</td></tr>
+                <tr><td>DBSCAN</td><td>Density-based clustering</td><td>Unsupervised</td></tr>
+                <tr><td>Hierarchical Clustering</td><td>Hierarchical grouping</td><td>Unsupervised</td></tr>
+                <tr><td>Principal Component Analysis (PCA)</td><td>Dimensionality reduction</td><td>Unsupervised</td></tr>
+                <tr><td>Q-Learning</td><td>Sequential decision making</td><td>Reinforcement</td></tr>
+                <tr><td>Neural Networks</td><td>Complex pattern learning</td><td>Multiple types</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">5. Fundamental Machine Learning concepts</div>
+    <div class="intro">
+        <p>Consider the following dataset for house price prediction.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Area (sq. ft.)</th><th>Bedrooms</th><th>Age (years)</th><th>Price (₹ lakh)</th></tr></thead>
+            <tbody>
+                <tr><td>1000</td><td>2</td><td>5</td><td>40</td></tr>
+                <tr><td>1500</td><td>3</td><td>8</td><td>60</td></tr>
+                <tr><td>2000</td><td>4</td><td>3</td><td>85</td></tr>
+                <tr><td>2500</td><td>4</td><td>2</td><td>100</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>5.1 Data-related concepts</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Dataset</td><td>Collection of data samples</td></tr>
+                <tr><td>Sample / Instance</td><td>Individual record in a dataset</td></tr>
+                <tr><td>Feature</td><td>Input variable, such as house area</td></tr>
+                <tr><td>Label / Target</td><td>Expected output, such as house price</td></tr>
+                <tr><td>Feature vector</td><td>Numerical representation of input features</td></tr>
+                <tr><td>Feature engineering</td><td>Creating useful features from raw data</td></tr>
+                <tr><td>Feature extraction</td><td>Extracting meaningful information from data</td></tr>
+                <tr><td>Feature selection</td><td>Selecting relevant input features</td></tr>
+                <tr><td>Normalization</td><td>Rescaling numerical values to a common range</td></tr>
+                <tr><td>Standardization</td><td>Transforming values, typically to zero mean and unit variance</td></tr>
+                <tr><td>Encoding</td><td>Converting categorical or other data into model-compatible representations</td></tr>
+                <tr><td>Data augmentation</td><td>Creating additional training examples by transforming existing data</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>5.2 Model-related concepts</strong></p>
+        <p>A model is essentially a mathematical function.</p>
+        <div data-tex="\hat y=f_{\theta}(x)" data-display="1">\hat y=f_{\theta}(x)</div>
+        <p>Where:</p>
+        <ul>
+            <li><span data-tex="x">x</span> = Input data</li>
+            <li><span data-tex="\theta">\theta</span> = Learnable model parameters</li>
+            <li><span data-tex="f">f</span> = Model function</li>
+            <li><span data-tex="\hat y">\hat y</span> = Predicted output</li>
+            <li><span data-tex="y">y</span> = Actual output</li>
+        </ul>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Model</td><td>Mathematical representation of learned relationships</td></tr>
+                <tr><td>Parameters</td><td>Values learned during training</td></tr>
+                <tr><td>Hyperparameters</td><td>Configuration values controlling the model or training</td></tr>
+                <tr><td>Weight</td><td>Learnable coefficient representing the influence of an input or activation</td></tr>
+                <tr><td>Bias</td><td>Learnable additive offset</td></tr>
+                <tr><td>Training</td><td>Process of learning model parameters</td></tr>
+                <tr><td>Inference</td><td>Using a trained model to produce outputs</td></tr>
+                <tr><td>Prediction</td><td>Output produced by the model</td></tr>
+                <tr><td>Loss function</td><td>Measures prediction error or another learning objective</td></tr>
+                <tr><td>Optimizer</td><td>Updates model parameters to improve the objective</td></tr>
+                <tr><td>Learning rate</td><td>Controls the size of parameter updates</td></tr>
+                <tr><td>Generalization</td><td>Ability to perform well on unseen data</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">6. Machine Learning lifecycle</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-10.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 414;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Dataset splitting</strong></p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 2);"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Example: 10,000 data records</span><div data-d-component="row" data-d-direction="row" style="--x-height: 48px; --x-borderStartStartRadius: 0.5rem; --x-borderStartEndRadius: 0.5rem; --x-borderEndStartRadius: 0.5rem; --x-borderEndEndRadius: 0.5rem; --x-gap: calc(var(--spacing, 0.25rem) * 0);"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 70%; --x-backgroundColor: #2563eb; --x---d-box-color: #2563eb; --x---d-box-authored-color: #2563eb;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, #ffffff));">70%</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 15%; --x-backgroundColor: #0d9488; --x---d-box-color: #0d9488; --x---d-box-authored-color: #0d9488;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, #ffffff));">15%</p></div><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 15%; --x-backgroundColor: #d97706; --x---d-box-color: #d97706; --x---d-box-authored-color: #d97706;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, #ffffff));">15%</p></div></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 10px; --x-height: 10px; --x-borderStartStartRadius: 0.375rem; --x-borderStartEndRadius: 0.375rem; --x-borderEndStartRadius: 0.375rem; --x-borderEndEndRadius: 0.375rem; --x-backgroundColor: #2563eb; --x---d-box-color: #2563eb; --x---d-box-authored-color: #2563eb;"></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 0);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Training set</span></p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">7,000 records — Learn parameters</span></div></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 10px; --x-height: 10px; --x-borderStartStartRadius: 0.375rem; --x-borderStartEndRadius: 0.375rem; --x-borderEndStartRadius: 0.375rem; --x-borderEndEndRadius: 0.375rem; --x-backgroundColor: #0d9488; --x---d-box-color: #0d9488; --x---d-box-authored-color: #0d9488;"></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 0);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Validation set</span></p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">1,500 records — Tune the model</span></div></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 10px; --x-height: 10px; --x-borderStartStartRadius: 0.375rem; --x-borderStartEndRadius: 0.375rem; --x-borderEndStartRadius: 0.375rem; --x-borderEndEndRadius: 0.375rem; --x-backgroundColor: #d97706; --x---d-box-color: #d97706; --x---d-box-authored-color: #d97706;"></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 0);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Test set</span></p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">1,500 records — Final evaluation</span></div></div></div></div>
+    <div class="intro">
+        <p>Other important concepts are cross-validation, stratified sampling, data leakage, class imbalance and time-series splitting.</p>
+    </div>
+
+    <div class="subheading">7. How does a Machine Learning model learn?</div>
+    <div class="intro">
+        <p>Consider a simple linear regression model.</p>
+        <div data-tex="\hat y=wx+b" data-display="1">\hat y=wx+b</div>
+        <p>The model learns the optimal values of weight <span data-tex="w">w</span> and bias <span data-tex="b">b</span> by minimizing a loss function.</p>
+        <p>For example, Mean Squared Error (MSE):</p>
+        <div data-tex="L=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2" data-display="1">L=\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2</div>
+        <p>Gradient Descent updates the parameters using:</p>
+        <div data-tex="w_{\text{new}}=w_{\text{old}}-\eta\frac{\partial L}{\partial w}" data-display="1">w_{\text{new}}=w_{\text{old}}-\eta\frac{\partial L}{\partial w}</div>
+        <p>Where <span data-tex="\eta">\eta</span> is the learning rate.</p>
+        <p class="minor-heading"><strong>Interactive visualization of Gradient Descent</strong></p>
+    </div>
+    <div class="dil" id="ml-w0"></div>
+    <div class="intro">
+        <p>The fundamental objective of most ML training is to find model parameters that minimize a defined objective function while generalizing well.</p>
+    </div>
+
+    <div class="subheading">8. Underfitting, Overfitting and Generalization</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-11.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 345 / 140;"></div></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Meaning</th></tr></thead>
+            <tbody>
+                <tr><td>Underfitting</td><td>Model fails to learn important patterns</td></tr>
+                <tr><td>Overfitting</td><td>Model learns training data noise and fails to generalize</td></tr>
+                <tr><td>Bias</td><td>Systematic error arising from model assumptions</td></tr>
+                <tr><td>Variance</td><td>Sensitivity to changes in training data</td></tr>
+                <tr><td>Bias-variance trade-off</td><td>Balancing model complexity and sensitivity</td></tr>
+                <tr><td>Regularization</td><td>Techniques for controlling model complexity</td></tr>
+                <tr><td>L1 regularization</td><td>Penalizes absolute parameter values</td></tr>
+                <tr><td>L2 regularization</td><td>Penalizes squared parameter values</td></tr>
+                <tr><td>Early stopping</td><td>Stops training before excessive overfitting</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding: 16px; background-color: var(--color-surface-elevated);"><img alt="Line chart of training loss and validation loss over 10 epochs: training loss keeps falling while validation loss falls until epoch 6 and then rises" data-d-component="svg" src="../static/mlearning-loss.svg"></div></div>
+    <div class="intro">
+        <p>In this illustrative example, after epoch 6 the training loss continues to decrease but validation loss starts increasing. This is a common indication of overfitting.</p>
+    </div>
+
+    <div class="subheading">9. Model evaluation metrics</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Category</th><th>Metrics</th></tr></thead>
+            <tbody>
+                <tr><td>Regression</td><td>MAE, MSE, RMSE, R²</td></tr>
+                <tr><td>Classification</td><td>Accuracy, Precision, Recall, F1-score</td></tr>
+                <tr><td>Binary classification</td><td>ROC curve, AUC, Log Loss</td></tr>
+                <tr><td>Clustering</td><td>Silhouette score, Davies-Bouldin index</td></tr>
+                <tr><td>Language modeling</td><td>Cross-entropy, Perplexity</td></tr>
+                <tr><td>Reinforcement learning</td><td>Cumulative reward, success rate</td></tr>
+            </tbody>
+        </table></div>
+        <p>Other important concepts include Confusion Matrix, True Positive, True Negative, False Positive and False Negative.</p>
+    </div>
+
+    <div class="title">Part II — Neural Networks</div>
+
+    <div class="subheading">10. Artificial Neuron</div>
+    <div class="intro">
+        <p>An artificial neuron is the fundamental computational unit of a neural network.</p>
+        <p>It receives inputs, multiplies each input by a corresponding weight, adds a bias and applies an activation function.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-12.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 205;"></div></div>
+    <div class="intro">
+        <p>Mathematically:</p>
+        <div data-tex="z=\sum_{i=1}^{n}w_ix_i+b" data-display="1">z=\sum_{i=1}^{n}w_ix_i+b</div>
+        <div data-tex="a=f(z)" data-display="1">a=f(z)</div>
+        <p>Where <span data-tex="a">a</span> is the activated output of the neuron.</p>
+        <p class="minor-heading"><strong>Interactive artificial neuron</strong></p>
+    </div>
+    <div class="dil" id="ml-w1"></div>
+
+    <div class="subheading">11. Neural Network architecture</div>
+    <div class="intro">
+        <p>A neural network is formed by connecting multiple artificial neurons into layers.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-13.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 260;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Fully connected feedforward neural network — 3 inputs, 2 hidden layers and 2 outputs.</span></div></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Component</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Input layer</td><td>Receives input features</td></tr>
+                <tr><td>Hidden layer</td><td>Transforms inputs into intermediate representations</td></tr>
+                <tr><td>Output layer</td><td>Produces the final prediction</td></tr>
+                <tr><td>Neuron</td><td>Performs a mathematical computation</td></tr>
+                <tr><td>Connection</td><td>Transfers an activation between neurons</td></tr>
+                <tr><td>Weight</td><td>Controls the contribution of a connection</td></tr>
+                <tr><td>Bias</td><td>Shifts the weighted sum</td></tr>
+                <tr><td>Activation function</td><td>Introduces nonlinear transformations</td></tr>
+                <tr><td>Network depth</td><td>Number of computational layers</td></tr>
+                <tr><td>Network width</td><td>Number of neurons in a layer</td></tr>
+                <tr><td>Tensor</td><td>Multidimensional numerical array</td></tr>
+            </tbody>
+        </table></div>
+        <p>A network with multiple nonlinear layers can learn much more complex relationships than a simple linear model.</p>
+    </div>
+
+    <div class="subheading">12. Activation functions</div>
+    <div class="intro">
+        <p>Activation functions determine the output of neurons. Nonlinear activations allow neural networks to learn nonlinear relationships.</p>
+    </div>
+    <div class="dil"><div data-d-component="grid" style="--x-gridTemplateColumns: repeat(2, minmax(0, 1fr)); --x-gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Linear</span></p><img alt="" data-d-component="svg" src="../static/mlearning-14.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=x">f(x)=x</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Regression output</span></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Sigmoid</span></p><img alt="" data-d-component="svg" src="../static/mlearning-15.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=\frac{1}{1+e^{-x}}">f(x)=\frac{1}{1+e^{-x}}</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Binary classification output</span></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Tanh</span></p><img alt="" data-d-component="svg" src="../static/mlearning-16.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=\tanh(x)">f(x)=\tanh(x)</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Recurrent neural networks</span></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">ReLU</span></p><img alt="" data-d-component="svg" src="../static/mlearning-17.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=\max(0,x)">f(x)=\max(0,x)</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Common hidden-layer activation</span></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Leaky ReLU</span></p><img alt="" data-d-component="svg" src="../static/mlearning-18.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=\max(0.1x,x)">f(x)=\max(0.1x,x)</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Allows negative-side gradients</span></div></div><div data-d-component="grid-item" data-d-direction="col" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 2); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 2); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 2); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">GELU</span></p><img alt="" data-d-component="svg" src="../static/mlearning-19.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 160 / 100;"><span data-tex="f(x)=x\Phi(x)">f(x)=x\Phi(x)</span><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Common in Transformers</span></div></div></div></div>
+    <div class="intro">
+        <p>Another important function is Softmax, which converts a vector of logits into a probability distribution. It is commonly used for mutually exclusive multiclass classification and next-token prediction.</p>
+        <div data-tex="\operatorname{softmax}(z_i)=\frac{e^{z_i}}{\sum_j e^{z_j}}" data-display="1">\operatorname{softmax}(z_i)=\frac{e^{z_i}}{\sum_j e^{z_j}}</div>
+    </div>
+
+    <div class="subheading">13. Neural Network training process</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-20.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 290;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Major training concepts</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Forward propagation</td><td>Computes the prediction layer by layer</td></tr>
+                <tr><td>Loss calculation</td><td>Measures how good or bad the prediction is</td></tr>
+                <tr><td>Backpropagation</td><td>Calculates gradients of the loss with respect to parameters</td></tr>
+                <tr><td>Gradient</td><td>Indicates the direction and rate of change of a function</td></tr>
+                <tr><td>Gradient descent</td><td>Uses gradients to reduce the objective function</td></tr>
+                <tr><td>Chain rule</td><td>Calculus rule underlying backpropagation</td></tr>
+                <tr><td>Epoch</td><td>One complete pass through the training dataset</td></tr>
+                <tr><td>Batch</td><td>Subset of training samples processed together</td></tr>
+                <tr><td>Batch size</td><td>Number of samples in a batch</td></tr>
+                <tr><td>Iteration / Step</td><td>One optimization update in a typical training loop</td></tr>
+                <tr><td>Weight initialization</td><td>Sets initial values of model weights</td></tr>
+                <tr><td>Learning rate scheduling</td><td>Changes learning rate during training</td></tr>
+            </tbody>
+        </table></div>
+        <p>Backpropagation and Gradient Descent are not the same thing. Backpropagation calculates the gradients; Gradient Descent or another optimizer uses those gradients to update the parameters.</p>
+    </div>
+
+    <div class="subheading">14. Optimization and training techniques</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Category</th><th>Major concepts</th></tr></thead>
+            <tbody>
+                <tr><td>Optimizers</td><td>SGD, Momentum, RMSProp, Adam, AdamW</td></tr>
+                <tr><td>Loss functions</td><td>MSE, MAE, Binary Cross-Entropy, Categorical Cross-Entropy</td></tr>
+                <tr><td>Initialization</td><td>Xavier/Glorot, He/Kaiming</td></tr>
+                <tr><td>Regularization</td><td>L1, L2, Dropout, Weight Decay</td></tr>
+                <tr><td>Normalization</td><td>Batch Normalization, Layer Normalization, RMSNorm</td></tr>
+                <tr><td>Training stability</td><td>Gradient Clipping, Residual Connections</td></tr>
+                <tr><td>Training problems</td><td>Vanishing gradients, Exploding gradients, Dead ReLU</td></tr>
+                <tr><td>Learning rate control</td><td>Warmup, Decay, Cosine Annealing</td></tr>
+                <tr><td>Training efficiency</td><td>Mixed Precision, Gradient Accumulation, Distributed Training</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="title">Part III — Deep Learning Architectures</div>
+
+    <div class="subheading">15. Major types of Neural Networks</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-21.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 332;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Major architecture and model families. These categories can overlap; for example, a diffusion model can use a Transformer.</span></div></div>
+
+    <div class="subheading">16. Feedforward Neural Network (FNN / MLP)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-22.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 112;"></div></div>
+    <div class="intro">
+        <p>Information travels from input to output without recurrent connections. A Multilayer Perceptron (MLP) is a common type of feedforward network.</p>
+        <p>Key concepts: Dense layers, perceptron, fully connected layers, matrix multiplication, universal approximation theorem.</p>
+        <p>Applications: Tabular data, classification and regression.</p>
+    </div>
+
+    <div class="subheading">17. Convolutional Neural Network (CNN)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-23.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 120;"></div></div>
+    <div class="intro">
+        <p>CNNs extract spatial patterns using learnable filters that slide over input data.</p>
+        <p>Key concepts: Convolution, kernel/filter, stride, padding, feature map, pooling, receptive field, channels, flattening.</p>
+        <p>Applications: Image classification, object detection, facial recognition and medical imaging.</p>
+    </div>
+
+    <div class="subheading">18. Recurrent Neural Network (RNN)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-24.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 155;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">RNN unrolled across three time steps. Hidden state is passed from one step to the next.</span></div></div>
+    <div class="intro">
+        <p>RNNs process sequential data using information retained from previous time steps.</p>
+        <p>Important variants:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Architecture</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Vanilla RNN</td><td>Basic recurrent network</td></tr>
+                <tr><td>LSTM</td><td>Uses gated memory cells to retain long-term information</td></tr>
+                <tr><td>GRU</td><td>Simplified gated recurrent architecture</td></tr>
+                <tr><td>Bidirectional RNN</td><td>Processes sequences in both directions</td></tr>
+            </tbody>
+        </table></div>
+        <p>Key concepts: Hidden state, time step, memory cell, input gate, forget gate, output gate, Backpropagation Through Time (BPTT).</p>
+        <p>Applications: Time-series forecasting, speech recognition and sequential data processing.</p>
+    </div>
+
+    <div class="subheading">19. Transformer</div>
+    <div class="intro">
+        <p>Transformers use attention mechanisms to learn relationships between elements of a sequence.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-gap: calc(var(--spacing, 0.25rem) * 2);"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Self-attention example</span></p><img alt="" data-d-component="svg" src="../static/mlearning-25.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 160;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Illustrative attention weights: the representation of "tired" can incorporate information from other tokens, such as "animal".</span><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Simplified Transformer block</span></p><img alt="" data-d-component="svg" src="../static/mlearning-26.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 241;"></div></div>
+    <div class="intro">
+        <p>Key concepts: Tokenization, embeddings, positional encoding, attention, self-attention, cross-attention, Query-Key-Value (QKV), multi-head attention, attention masking, residual connections and normalization.</p>
+        <p>The core scaled dot-product attention operation is:</p>
+        <div data-tex="\operatorname{Attention}(Q,K,V)=
+\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V" data-display="1">\operatorname{Attention}(Q,K,V)=
+\operatorname{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V</div>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Transformer architecture</th><th>Example</th><th>Primary use</th></tr></thead>
+            <tbody>
+                <tr><td>Encoder-only</td><td>BERT</td><td>Language understanding</td></tr>
+                <tr><td>Decoder-only</td><td>GPT</td><td>Autoregressive text generation</td></tr>
+                <tr><td>Encoder-decoder</td><td>T5</td><td>Sequence-to-sequence tasks</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">20. Autoencoder and Variational Autoencoder (VAE)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-27.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 130;"></div></div>
+    <div class="intro">
+        <p>An autoencoder learns an encoded representation of data and attempts to reconstruct the original input.</p>
+        <p>A VAE learns a probabilistic latent representation that supports generative sampling.</p>
+        <p>Key concepts: Encoder, decoder, bottleneck, latent space, reconstruction loss, latent distribution, KL divergence, reparameterization.</p>
+        <p>Applications: Dimensionality reduction, anomaly detection, denoising and generative modeling.</p>
+    </div>
+
+    <div class="subheading">21. Generative Adversarial Network (GAN)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-28.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 155;"></div></div>
+    <div class="intro">
+        <p>A GAN consists of two competing networks:</p>
+        <p>The generator creates synthetic data, while the discriminator learns to distinguish generated data from real data.</p>
+        <p>Key concepts: Generator, discriminator, adversarial loss, minimax objective, mode collapse and training stability.</p>
+        <p>Applications: Synthetic images, image-to-image translation and data generation.</p>
+    </div>
+
+    <div class="subheading">22. Diffusion Models</div>
+    <div class="intro">
+        <p>Diffusion models learn to generate data by reversing a gradual noising process.</p>
+    </div>
+    <div class="dil" id="ml-w2"></div>
+    <div class="intro">
+        <p>Key concepts: Gaussian noise, forward diffusion, reverse diffusion, noise schedule, denoising network, U-Net, latent diffusion, conditioning and guidance.</p>
+        <p>Applications: Image generation, video generation, audio generation and image restoration.</p>
+    </div>
+
+    <div class="subheading">23. Graph Neural Network (GNN)</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-29.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 160;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Graph nodes learn representations by aggregating information from neighboring nodes.</span></div></div>
+    <div class="intro">
+        <p>Key concepts: Nodes, edges, adjacency matrix, message passing, neighborhood aggregation, graph convolution and graph embeddings.</p>
+        <p>Applications: Social networks, fraud detection, recommendation systems, molecular modeling and knowledge graphs.</p>
+    </div>
+
+    <div class="subheading">24. Neural Network architecture comparison</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Architecture</th><th>Primary mechanism</th><th>Typical data</th></tr></thead>
+            <tbody>
+                <tr><td>MLP</td><td>Fully connected layers</td><td>Tabular data</td></tr>
+                <tr><td>CNN</td><td>Convolutional filters</td><td>Images, spatial data</td></tr>
+                <tr><td>RNN</td><td>Recurrent hidden states</td><td>Sequences</td></tr>
+                <tr><td>LSTM</td><td>Gated memory</td><td>Time series, sequences</td></tr>
+                <tr><td>GRU</td><td>Gated recurrence</td><td>Sequences</td></tr>
+                <tr><td>Transformer</td><td>Attention</td><td>Text, images, audio</td></tr>
+                <tr><td>Autoencoder</td><td>Encoding and reconstruction</td><td>General data</td></tr>
+                <tr><td>VAE</td><td>Probabilistic latent modeling</td><td>Generative data</td></tr>
+                <tr><td>GAN</td><td>Adversarial training</td><td>Synthetic data</td></tr>
+                <tr><td>Diffusion</td><td>Iterative denoising</td><td>Images, audio, video</td></tr>
+                <tr><td>GNN</td><td>Message passing</td><td>Graphs</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="title">Part IV — Modern AI and Generative AI concepts</div>
+
+    <div class="subheading">25. Embeddings and representation learning</div>
+    <div class="intro">
+        <p>An embedding is a numerical vector representing an entity such as a word, sentence, document, image, user or product.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-30.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 221;"><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Illustrative 2D projection of semantic embeddings. Actual embeddings can contain hundreds or thousands of dimensions.</span></div></div>
+    <div class="intro">
+        <p>Important concepts associated with embeddings:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Tokenization</td><td>Splitting data into model-processable units</td></tr>
+                <tr><td>One-hot encoding</td><td>Sparse representation of discrete categories</td></tr>
+                <tr><td>Word embedding</td><td>Dense vector representation of a word</td></tr>
+                <tr><td>Sentence embedding</td><td>Vector representation of a sentence</td></tr>
+                <tr><td>Contextual embedding</td><td>Representation influenced by surrounding context</td></tr>
+                <tr><td>Latent space</td><td>Internal learned representation space</td></tr>
+                <tr><td>Cosine similarity</td><td>Measures angular similarity between vectors</td></tr>
+                <tr><td>Euclidean distance</td><td>Measures geometric distance</td></tr>
+                <tr><td>Contrastive learning</td><td>Learns representations by comparing examples</td></tr>
+                <tr><td>Vector database</td><td>Stores and searches vectors efficiently</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">26. Large Language Models (LLMs)</div>
+    <div class="intro">
+        <p>Most modern LLMs are based on Transformer architectures.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-31.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 338;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Interactive next-token probability</strong></p>
+    </div>
+    <div class="dil" id="ml-w3"></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Major LLM concepts</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Category</th><th>Concepts</th></tr></thead>
+            <tbody>
+                <tr><td>Architecture</td><td>Transformer, Attention, Mixture of Experts (MoE)</td></tr>
+                <tr><td>Input representation</td><td>Tokens, Vocabulary, Embeddings</td></tr>
+                <tr><td>Training</td><td>Pretraining, Self-supervised Learning</td></tr>
+                <tr><td>Adaptation</td><td>Transfer Learning, Fine-tuning, LoRA, QLoRA</td></tr>
+                <tr><td>Alignment</td><td>SFT, RLHF, DPO</td></tr>
+                <tr><td>Generation</td><td>Autoregressive decoding, Beam Search</td></tr>
+                <tr><td>Sampling</td><td>Temperature, Top-K, Top-P</td></tr>
+                <tr><td>Context</td><td>Context window, Position encoding</td></tr>
+                <tr><td>Inference optimization</td><td>Quantization, KV Cache, Distillation</td></tr>
+                <tr><td>Limitations</td><td>Hallucination, Bias, Context limitations</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">27. Applications built using trained models</div>
+    <div class="intro">
+        <p>These are primarily system-level techniques rather than neural network architectures.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Concept</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td>Prompt Engineering</td><td>Designing effective model inputs</td></tr>
+                <tr><td>RAG</td><td>Retrieval-Augmented Generation using external knowledge</td></tr>
+                <tr><td>Vector Search</td><td>Retrieving semantically similar data</td></tr>
+                <tr><td>Semantic Search</td><td>Searching based on meaning instead of exact keywords</td></tr>
+                <tr><td>AI Agent</td><td>System that uses a model to make decisions and perform actions</td></tr>
+                <tr><td>Tool Calling</td><td>Enabling a model to invoke external functions</td></tr>
+                <tr><td>Multimodal AI</td><td>Processing multiple modalities such as text, image and audio</td></tr>
+                <tr><td>MLOps</td><td>Managing the machine learning lifecycle in production</td></tr>
+                <tr><td>LLMOps</td><td>Managing LLM-based applications in production</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="title">Part V — Mathematical foundations</div>
+
+    <div class="subheading">28. Mathematics required for Machine Learning</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: #2563eb18; --x---d-box-color: #2563eb18; --x---d-box-authored-color: #2563eb18;"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="lucide:grid-3x3" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, #2563eb);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M3 15h18"></path><path d="M9 3v18"></path><path d="M15 3v18"></path></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Linear Algebra</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Scalars, vectors, matrices, tensors, dot product, matrix multiplication, transpose, eigenvalues, eigenvectors, matrix decomposition, vector spaces.</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used in neural network layers, embeddings, attention and PCA.</span></div></div><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: #0d948818; --x---d-box-color: #0d948818; --x---d-box-authored-color: #0d948818;"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="lucide:dice-5" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, #0d9488);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><path d="M16 8h.01"></path><path d="M8 8h.01"></path><path d="M8 16h.01"></path><path d="M16 16h.01"></path><path d="M12 12h.01"></path></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Probability</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Random variables, conditional probability, Bayes theorem, probability distributions, Gaussian distribution, expectation, joint and marginal probability.</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used in classification, VAEs, LLMs and diffusion models.</span></div></div><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: #d9770618; --x---d-box-color: #d9770618; --x---d-box-authored-color: #d9770618;"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="lucide:chart-no-axes-combined" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, #d97706);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><path d="M12 16v5"></path><path d="M16 14.639V21"></path><path d="M20 10.656V21"></path><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15"></path><path d="M4 18.463V21"></path><path d="M8 14.656V21"></path></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Statistics</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Mean, median, variance, standard deviation, covariance, correlation, sampling, estimation, Maximum Likelihood Estimation (MLE).</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used in data analysis, model evaluation and statistical learning.</span></div></div><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: #8b5cf618; --x---d-box-color: #8b5cf618; --x---d-box-authored-color: #8b5cf618;"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="function" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, #8b5cf6);" fill="currentColor"><g><path d="M3 7C3 4.79086 4.79086 3 7 3C7.55228 3 8 3.44772 8 4C8 4.55228 7.55228 5 7 5C5.89543 5 5 5.89543 5 7C5 8.08835 5.11007 9.20187 4.85916 10.2708C4.72807 10.8292 4.48839 11.3851 4.05196 11.8698C4.00976 11.9167 3.96623 11.9623 3.92135 12.0068C3.95579 12.0417 3.98943 12.0773 4.02226 12.1137C4.4534 12.5913 4.6952 13.1406 4.83119 13.6951C5.09535 14.7724 5 15.9012 5 17C5 18.1046 5.89543 19 7 19C7.55228 19 8 19.4477 8 20C8 20.5523 7.55228 21 7 21C4.79086 21 3 19.2091 3 17C3 16.0704 3.11189 15.0815 2.88874 14.1715C2.81138 13.856 2.6965 13.6298 2.53765 13.4538C2.37927 13.2783 2.12594 13.0961 1.68377 12.9487C1.27543 12.8126 1 12.4304 1 12C1 11.5696 1.27543 11.1874 1.68377 11.0513C2.14482 10.8976 2.40546 10.7095 2.56569 10.5316C2.72565 10.3539 2.83837 10.1278 2.91208 9.81374C3.12432 8.90958 3 7.92466 3 7ZM16 4C16 3.44772 16.4477 3 17 3C19.2091 3 21 4.79086 21 7C21 7.9278 20.868 8.92181 21.0795 9.82884C21.2326 10.4859 21.6914 10.8431 22.3162 11.0513C22.7246 11.1874 23 11.5696 23 12C23 12.4304 22.7246 12.8126 22.3162 12.9487C21.8443 13.106 21.5802 13.2948 21.42 13.4704C21.2615 13.6442 21.1511 13.8637 21.0795 14.1712C20.868 15.0782 21 16.0722 21 17C21 19.2091 19.2091 21 17 21C16.4477 21 16 20.5523 16 20C16 19.4477 16.4477 19 17 19C18.1046 19 19 18.1046 19 17C19 15.9085 18.8817 14.7894 19.1317 13.7171C19.2619 13.1586 19.5024 12.6049 19.9425 12.1225C19.9806 12.0807 20.0198 12.0398 20.0601 12C20.0198 11.9602 19.9806 11.9193 19.9425 11.8775C19.5024 11.3951 19.2619 10.8414 19.1317 10.2829C18.8817 9.21061 19 8.09155 19 7C19 5.89543 18.1046 5 17 5C16.4477 5 16 4.55228 16 4Z" fill="currentColor"></path><path d="M14.9762 6.78304C15.096 7.32217 14.7561 7.85635 14.2169 7.97616C13.3035 8.17914 13.1394 9.20406 13.0567 9.99997H13.5C14.0523 9.99997 14.5 10.4477 14.5 11C14.5 11.5523 14.0523 12 13.5 12H12.9932C12.9952 12.3977 13 12.8148 13 13.25C13 14.7156 12.739 15.906 12.1176 16.7494C11.4526 17.6519 10.4958 18 9.5 18C8.94772 18 8.5 17.5523 8.5 17C8.5 16.4477 8.94772 16 9.5 16C10.0042 16 10.2974 15.8481 10.5074 15.563C10.761 15.219 11 14.5343 11 13.25C11 12.8501 10.9939 12.4284 10.9919 12H10.5C9.94772 12 9.5 11.5523 9.5 11C9.5 10.4477 9.94772 9.99997 10.5 9.99997H11.0495C11.1324 9.01549 11.3321 7.98784 11.941 7.18356C12.3802 6.60345 12.9941 6.19912 13.7831 6.02378C14.3222 5.90398 14.8564 6.24391 14.9762 6.78304Z" fill="currentColor"></path></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Calculus</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Functions, limits, derivatives, partial derivatives, gradients, chain rule, Jacobian and Hessian.</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used in backpropagation, gradient descent and optimization.</span></div></div><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: #db277718; --x---d-box-color: #db277718; --x---d-box-authored-color: #db277718;"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="lucide:target" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, #db2777);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Mathematical Optimization</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Objective functions, local and global minima, convexity, gradient-based optimization, constrained optimization.</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used to find optimal model parameters.</span></div></div><div data-d-component="divider" aria-hidden="true" style="--x-height: 17px; --x-backgroundColor: var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12)));"></div><div data-d-component="row" data-d-direction="row" data-d-auto-spacing><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-width: 44px; --x-height: 44px; --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem; --x-backgroundColor: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1))); --x---d-box-authored-color: var(--color-surface-tertiary, light-dark(rgba(238, 238, 238, 1), rgba(42, 42, 42, 1)));"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="lucide:binary" aria-hidden="true" focusable="false" style="--x-color: var(--d-inherited-text-color, inherit);" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><rect x="14" y="14" width="4" height="6" rx="2"></rect><rect x="6" y="4" width="4" height="6" rx="2"></rect><path d="M6 20h4"></path><path d="M14 10h4"></path><path d="M6 14h2v6"></path><path d="M14 4h2v6"></path></g></svg></div><div data-d-component="box" data-d-direction="col" style="--x-gap: calc(var(--spacing, 0.25rem) * 1); --x-flex: 1;"><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));"><span data-d-component="text" data-d-inline style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, inherit));">Information Theory</span></p><p data-d-component="text" style="--x-color: var(--d-link-hover-color, var(--d-inherited-text-color, var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1)))));">Information content, entropy, cross-entropy, KL divergence, mutual information and perplexity.</p><span data-d-component="caption" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));">Used in decision trees, classification, VAEs and language models.</span></div></div></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Mathematics required by different architectures</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Mathematics</th><th>ANN</th><th>CNN</th><th>RNN</th><th>LLM</th><th>Diffusion</th></tr></thead>
+            <tbody>
+                <tr><td>Linear algebra</td><td>High</td><td>High</td><td>High</td><td>High</td><td>High</td></tr>
+                <tr><td>Calculus</td><td>High</td><td>High</td><td>High</td><td>High</td><td>High</td></tr>
+                <tr><td>Probability</td><td>Medium</td><td>Medium</td><td>Medium</td><td>High</td><td>High</td></tr>
+                <tr><td>Statistics</td><td>Medium</td><td>Medium</td><td>Medium</td><td>Medium</td><td>High</td></tr>
+                <tr><td>Optimization</td><td>High</td><td>High</td><td>High</td><td>High</td><td>High</td></tr>
+                <tr><td>Information theory</td><td>Medium</td><td>Medium</td><td>Medium</td><td>High</td><td>High</td></tr>
+                <tr><td>Stochastic processes</td><td>Low</td><td>Low</td><td>Low</td><td>Low</td><td>High</td></tr>
+            </tbody>
+        </table></div>
+        <p>These levels are approximate learning priorities for understanding the underlying mechanisms, not prerequisites for simply using trained models.</p>
+    </div>
+
+    <div class="title">Part VI — Complete Learning Roadmap</div>
+
+    <div class="subheading">29. Recommended sequence of learning</div>
+    <div class="dil" id="ml-w4"></div>
+
+    <div class="subheading">30. Programming languages, libraries and frameworks</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Layer</th><th>Technologies</th></tr></thead>
+            <tbody>
+                <tr><td>Programming</td><td>Python, Java, C++</td></tr>
+                <tr><td>Numerical computation</td><td>NumPy, SciPy, JAX</td></tr>
+                <tr><td>Data processing</td><td>Pandas, Polars</td></tr>
+                <tr><td>Visualization</td><td>Matplotlib, Plotly</td></tr>
+                <tr><td>Classical ML</td><td>Scikit-learn, XGBoost, LightGBM</td></tr>
+                <tr><td>Deep Learning</td><td>PyTorch, TensorFlow, Keras</td></tr>
+                <tr><td>Transformer models</td><td>Hugging Face Transformers</td></tr>
+                <tr><td>Java-based ML</td><td>Deep Java Library (DJL), Tribuo, Deeplearning4j</td></tr>
+                <tr><td>Java AI integration</td><td>Spring AI, LangChain4j</td></tr>
+                <tr><td>AI Agent development</td><td>LangGraph, LangChain</td></tr>
+                <tr><td>Vector storage</td><td>pgvector, Qdrant, Milvus, Pinecone</td></tr>
+                <tr><td>Model deployment</td><td>ONNX Runtime, Triton Inference Server</td></tr>
+                <tr><td>Experiment tracking</td><td>MLflow, Weights &amp; Biases</td></tr>
+                <tr><td>Hardware acceleration</td><td>GPU, CUDA, TPU</td></tr>
+            </tbody>
+        </table></div>
+        <p>Given your Java and Spring Boot background, I would recommend using Python with NumPy and PyTorch to learn the internal working of ML and neural networks, and Java with Spring AI or DJL for integrating AI capabilities into backend systems.</p>
+    </div>
+
+    <div class="subheading">31. Overall conceptual map</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" data-d-auto-spacing style="--x-paddingBlockStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingBlockEnd: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineStart: calc(var(--spacing, 0.25rem) * 3); --x-paddingInlineEnd: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-block-end: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-start: calc(var(--spacing, 0.25rem) * 3); --x---w-box-gutter-inline-end: calc(var(--spacing, 0.25rem) * 3); --x-borderBlockStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderBlockEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineStart: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderInlineEnd: 1px solid var(--color-border, light-dark(rgba(13, 13, 13, 0.1), rgba(255, 255, 255, 0.12))); --x-borderStartStartRadius: 0.625rem; --x-borderStartEndRadius: 0.625rem; --x-borderEndStartRadius: 0.625rem; --x-borderEndEndRadius: 0.625rem;"><img alt="" data-d-component="svg" src="../static/mlearning-32.svg" style="--x-color: var(--color-text-prose, light-dark(rgba(13, 13, 13, 1), rgba(255, 255, 255, 1))); --x-width: 100%; --x-aspectRatio: auto 340 / 360;"></div></div>
+    <div class="intro">
+        <p>The most important concepts to understand deeply before moving to advanced architectures such as Transformers, LLMs and Diffusion Models are linear algebra, probability, loss functions, gradient descent, artificial neurons, activation functions, forward propagation and backpropagation.</p>
+        <p>These form the mathematical and computational foundation of modern deep learning. The roadmap above is arranged as a suggested learning progression rather than a strict dependency hierarchy; several topics can be learned in parallel.</p>
+    </div>
+</div>
+</body>
+</html>

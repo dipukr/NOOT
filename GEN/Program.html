@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programs</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (!window.katex) return; // offline: keep the plain-text fallback
+    document.querySelectorAll("[data-tex]").forEach(function (el) {
+        katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+    });
+});
+</script>
+</head>
+<body>
+<div class="note">
+
+    <div class="title">Programs</div>
+
+    <div class="intro">
+        <p>The exercises below are ordered by increasing difficulty.</p>
+        <p>All array-index ranges use inclusive bounds unless otherwise stated.</p>
+    </div>
+
+    <div class="subheading"><span>Two Sum</span><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, find two different elements whose sum equals <code>target</code>. The same element cannot be used twice, and each method returns <code>null</code> when no such pair exists.</p>
+        <p><strong>Input:</strong> <code>nums = [2, 7, 11, 15]</code>, <code>target = 9</code></p>
+        <p><strong>Output:</strong> <code>[0, 1]</code> from <code>twoSum</code> and <code>twoSumOP</code>, <code>[2, 7]</code> from <code>twoSumTP</code> and <code>twoSumBS</code></p>
+        <p>Because <code>nums[0] + nums[1] = 2 + 7 = 9</code>.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="2 \le \text{nums.length} \le 10^4">2 ≤ nums.length ≤ 10^4</span></li>
+            <li><span class="math" data-tex="-10^9 \le \text{nums}[i] \le 10^9">-10^9 ≤ nums[i] ≤ 10^9</span></li>
+            <li><span class="math" data-tex="-10^9 \le \text{target} \le 10^9">-10^9 ≤ target ≤ 10^9</span></li>
+            <li>The same element cannot be used twice, but two equal values at different indices can form the pair.</li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Brute force</strong></p>
+        <p>Checks every pair <code>(i, j)</code> with <code>i &lt; j</code> and returns their indices.</p>
+        <p>Time <span class="math" data-tex="O(n^2)">O(n^2)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = i + <span class="code-number">1</span>; j &lt; nums.length; j++)
+            <span class="code-keyword">if</span> (nums[i] + nums[j] == target)
+                <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {i, j};
+    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Hash map</strong></p>
+        <p>Makes one pass. For each element it stores the complement <code>target - nums[i]</code> with the index <code>i</code>, and stops when a later element matches a stored complement. Returns the indices.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumOP(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+    <span class="code-keyword">var</span> complements = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt;();
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
+        <span class="code-keyword">if</span> (complements.containsKey(nums[i]))
+            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {complements.get(nums[i]), i};
+        complements.put(target - nums[i], i);
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Two pointers</strong></p>
+        <p>Sorts the array, then moves <code>lhs</code> right when the sum is too small and <code>rhs</code> left when it is too large. Sorting loses the original indices, so it returns the two values, and it also sorts the caller's array.</p>
+        <p>Time <span class="math" data-tex="O(n \log n)">O(n log n)</span> for the sort, then <span class="math" data-tex="O(n)">O(n)</span> for the scan.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumTP(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+    <span class="code-class">Arrays</span>.sort(nums);
+    <span class="code-keyword">int</span> lhs = <span class="code-number">0</span>;
+    <span class="code-keyword">int</span> rhs = nums.length - <span class="code-number">1</span>;
+    <span class="code-keyword">while</span> (lhs &lt; rhs) {
+        <span class="code-keyword">int</span> sum = nums[lhs] + nums[rhs];
+        <span class="code-keyword">if</span> (sum == target)
+            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {nums[lhs], nums[rhs]};
+        <span class="code-keyword">if</span> (sum &lt; target) lhs += <span class="code-number">1</span>;
+        <span class="code-keyword">if</span> (sum &gt; target) rhs -= <span class="code-number">1</span>;
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Binary search</strong></p>
+        <p>Sorts the array, then for each element binary-searches for <code>target - nums[i]</code> among the elements to its right. Like two pointers, it returns the two values and sorts the caller's array.</p>
+        <p>Time <span class="math" data-tex="O(n \log n)">O(n log n)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumBS(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+    <span class="code-class">Arrays</span>.sort(nums);
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
+        <span class="code-keyword">int</span> other = target - nums[i];
+        <span class="code-keyword">int</span> found = <span class="code-class">Arrays</span>.binarySearch(nums, i + <span class="code-number">1</span>, nums.length, other);
+        <span class="code-keyword">if</span> (found &gt;= <span class="code-number">0</span>)
+            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {nums[i], other};
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+}</code></pre>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

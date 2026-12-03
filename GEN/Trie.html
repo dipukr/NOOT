@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trie</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+/* Layout rules for the widgets copied from the ChatGPT answer (cards, rows, boxes, grids) */
+.dil { margin: 12px 0 16px; color: #0d0d0d; font-size: 16px; line-height: 1.5;
+    --spacing: 0.25rem; --color-border: rgba(13, 13, 13, 0.1); --color-surface: #fff; --color-surface-elevated: #fff;
+    --color-surface-secondary: #f9f9f9; --color-surface-tertiary: #ececec; --color-text-prose: #0d0d0d;
+    --color-text-secondary: #5d5d5d; --color-text-tertiary: #8f8f8f; --color-text-success: #00a240; --color-text-danger: #e02e2a;
+    --gray-75: #f3f3f3; --dil-radius-sm: 3px; --dil-radius-md: 3px; --dil-radius-lg: 3px; --dil-radius-xl: 3px; }
+.dil [data-d-direction="col"] { display: flex; flex-direction: column; min-width: 0; }
+.dil [data-d-direction="row"] { display: flex; flex-direction: row; min-width: 0; }
+.dil [data-d-auto-spacing][data-d-direction="row"] { gap: 8px; }
+.dil [data-d-auto-spacing][data-d-direction="col"] { gap: 4px; }
+.dil [data-d-align="center"] { align-items: center; }
+.dil [data-d-align="end"] { align-items: flex-end; }
+.dil [data-d-align="stretch"] { align-items: stretch; }
+.dil [data-d-justify="center"] { justify-content: center; }
+.dil [data-d-wrap="wrap"] { flex-wrap: wrap; }
+.dil [data-d-component="grid"] { display: grid; }
+.dil [data-d-component="spacer"] { flex: 1 1 auto; }
+.dil [data-d-component="divider"] { flex: none; align-self: stretch; height: var(--divider-size, 1px); background: var(--divider-color, var(--color-border)); }
+.dil [data-d-direction="row"] > [data-d-component="divider"] { height: auto; width: var(--divider-size, 1px); }
+.dil [data-d-component="title"] { margin: 0; font-family: inherit; font-weight: 600; line-height: 1.3; color: inherit; }
+.dil [data-d-component="title"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="title"][data-d-size="md"] { font-size: 16px; }
+.dil [data-d-component="title"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="title"][data-d-size="xl"] { font-size: 20px; }
+.dil [data-d-component="title"][data-d-size="2xl"] { font-size: 24px; }
+.dil p, .dil [data-d-component="text"] { margin: 0; }
+.dil [data-d-component="text"][data-d-size="3xs"] { font-size: 10px; }
+.dil [data-d-component="text"][data-d-size="xs"] { font-size: 12px; }
+.dil [data-d-component="text"][data-d-size="sm"] { font-size: 14px; }
+.dil [data-d-component="text"][data-d-size="lg"] { font-size: 18px; }
+.dil [data-d-component="caption"] { font-size: 14px; line-height: 1.4; color: var(--color-text-secondary); }
+.dil [data-d-weight="normal"] { font-weight: 400; }
+.dil [data-d-weight="medium"] { font-weight: 500; }
+.dil [data-d-weight="semibold"], .dil strong { font-weight: 600; }
+.dil strong, .dil p:not([class]) strong { color: inherit; }   /* widget text stays dark; the site colors prose bold teal */
+.dil [data-d-tabular-nums] { font-variant-numeric: tabular-nums; }
+.dil [data-d-truncate] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dil [data-d-component="icon"] { flex: none; }
+.dil img[data-d-component="svg"] { display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; }
+.dil code { font-size: 0.9em; }
+.dil .data-table-wrap { margin: 0; }
+.dil .gw-btns { margin: 0; }
+.dil .gw-btn { display: inline-flex; align-items: center; gap: 6px; }
+.dil .gw-btn svg { width: 16px; height: 16px; }
+.dil .gw-tabs { background: #f9f9f9; border-radius: 3px; padding: 2px; }
+.dil .gw-tab.active { background: #fff; box-shadow: 0 0 0 1px rgba(13, 13, 13, 0.08); }
+.dil .gw-btn svg[data-d-component="icon"] { width: 16px; height: 16px; }
+.tp-num { font: inherit; font-size: 15px; width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid rgba(13, 13, 13, 0.15); border-radius: 3px; background: #fff; color: #0d0d0d; }
+.dil .gw-range { margin: 0; }
+.tp-press { cursor: pointer; gap: 8px; }
+.tp-press:hover { background: var(--color-surface-tertiary) !important; }
+</style>
+<script>
+// Renders formulas, and runs the 4 interactive widgets from the ChatGPT answer with a small renderer.
+// The widget logic and layout below (build) are ChatGPT's own; the renderer maps them onto the site's styles.
+document.addEventListener("DOMContentLoaded", function () {
+    if (window.katex) {
+        document.querySelectorAll("[data-tex]").forEach(function (el) {
+            katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+        });
+    }
+    var SVG_NS = "http://www.w3.org/2000/svg";
+    var SVG_TAGS = {svg: 1, defs: 1, marker: 1, path: 1, rect: 1, circle: 1, line: 1, g: 1, polygon: 1, polyline: 1, ellipse: 1};
+    var SVG_ATTR = {fontSize: "font-size", fontWeight: "font-weight", textAnchor: "text-anchor", strokeWidth: "stroke-width",
+        strokeDasharray: "stroke-dasharray", markerEnd: "marker-end", fillOpacity: "fill-opacity", strokeOpacity: "stroke-opacity",
+        dominantBaseline: "dominant-baseline", strokeLinecap: "stroke-linecap", strokeLinejoin: "stroke-linejoin"};
+    var ICONS = {
+        "rotate-ccw": "M4.47 2.5a1 1 0 0 1 1 1v1.57A9.5 9.5 0 1 1 2.54 13.12a1 1 0 0 1 1.99-.23A7.5 7.5 0 1 0 6.38 7H9a1 1 0 1 1 0 2H4.47a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z",
+        "chevron-left": "M15.7 4.3a1 1 0 0 1 0 1.4L9.41 12l6.3 6.3a1 1 0 0 1-1.42 1.4l-7-7a1 1 0 0 1 0-1.4l7-7a1 1 0 0 1 1.42 0Z",
+        "chevron-right": "M8.3 4.3a1 1 0 0 1 1.4 0l7 7a1 1 0 0 1 0 1.4l-7 7a1 1 0 0 1-1.4-1.4l6.29-6.3-6.3-6.3a1 1 0 0 1 0-1.4Z",
+        "pause": "M8 4a1 1 0 0 1 1 1v14a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1Zm8 0a1 1 0 0 1 1 1v14a1 1 0 1 1-2 0V5a1 1 0 0 1 1-1Z",
+        "play": "M7 4.5a1 1 0 0 1 1.5-.86l11 7.5a1 1 0 0 1 0 1.72l-11 7.5A1 1 0 0 1 7 19.5v-15Z",
+        "search": "M10.5 3a7.5 7.5 0 0 1 5.92 12.1l4.24 4.24a1 1 0 0 1-1.42 1.42l-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z",
+        "arrow-up-left": "M7 6h8a1 1 0 1 1 0 2H9.41l8.3 8.3a1 1 0 0 1-1.42 1.4L8 9.42V15a1 1 0 1 1-2 0V7a1 1 0 0 1 1-1Z",
+        "external-link": "M14 3h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V6.41l-8.3 8.3a1 1 0 0 1-1.4-1.42L17.58 5H14a1 1 0 1 1 0-2ZM5 7a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5a1 1 0 1 1 2 0v5a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h5a1 1 0 1 1 0 2H5Z"
+    };
+    var COLORS = {secondary: "var(--color-text-secondary)", success: "var(--color-text-success)", danger: "var(--color-text-danger)", "default": ""};
+
+    // State store shared by all widgets.
+    var store = {};
+    var pending = false;
+    var rerender = function () {
+        if (pending) return;
+        pending = true;
+        Promise.resolve().then(function () { pending = false; renderAll(); });
+    };
+    var DIL = {
+        useState: function (init, opt) {
+            var k = opt.key;
+            if (store[k] === undefined) store[k] = init;
+            return [store[k], function (v) {
+                store[k] = typeof v === "function" ? v(store[k]) : v;
+                rerender();
+            }];
+        },
+        useMemo: function (f) { return f(); }
+    };
+    var __dil = {Fragment: "#fragment", jsx: function (type, props) { return {type: type, props: props || {}, kids: [].slice.call(arguments, 2)}; }};
+    var __dilSafe = function (f, fallback) { try { return f(); } catch (e) { return fallback; } };
+    var GenUI = {openUrl: function (u) { window.open(u, "_blank", "noopener"); }};
+    var __dilConstants = {"255": [{"label": "Insert", "value": "insert"}, {"label": "Search", "value": "search"}, {"label": "Prefix", "value": "prefix"}, {"label": "Delete", "value": "delete"}], "256": "Operation", "257": "0590a00f-88fc-5841-88e0-aa43e311dcfb", "258": null, "713": "Interactive dictionary · ", "714": " stored words", "715": "Enter a prefix (app, ca, bat, java...)", "716": "Maximum suggestions", "717": "Matching words", "718": " found", "719": "No words with this prefix.", "720": "This small UI demonstration uses a fixed word list to simulate the result of the Trie autocomplete algorithm.", "852": "Prefix-sharing calculator", "853": "Number of words", "854": "Characters per word", "855": "Common prefix length", "856": "Independent characters", "857": "Estimated Trie character nodes", "858": "%", "859": "Reduction in character positions through the specified common prefix alone. Additional sharing can reduce the node count further. This is not actual JVM heap-memory savings because Trie nodes carry reference and object overhead.", "1266": "Interactive XOR visualization", "1267": "Number A", "1268": "Number B", "1269": "Choosing opposite bits at higher positions maximizes the numeric XOR result."};
+
+    function build() {
+        const [trieOp,setTrieOp] = DIL.useState("insert",{key:"trieOp"})
+        const [trieStep,setTrieStep] = DIL.useState(-1,{key:"trieStep"})
+        const autocompleteWords = __dilSafe(()=>(["ape","app","apple","application","apply","appointment","approve","apt","ball","banana","bat","batch","battery","car","card","care","career","cat","cater","dog","door","dove","java","javascript","spring","springboot"]),undefined)
+        const [autoPrefix,setAutoPrefix] = DIL.useState("app",{key:"autoPrefix"})
+        const [autoLimit,setAutoLimit] = DIL.useState(6,{key:"autoLimit"})
+        const autoMatches = __dilSafe(()=>(autocompleteWords.filter(w=>w.startsWith(autoPrefix.toLowerCase())).sort()),undefined)
+        const [wordCount,setWordCount] = DIL.useState(100,{key:"wordCount"})
+        const [wordLength,setWordLength] = DIL.useState(15,{key:"wordLength"})
+        const [sharedPrefix,setSharedPrefix] = DIL.useState(8,{key:"sharedPrefix"})
+        const prefixLen = __dilSafe(()=>(Math.min(sharedPrefix,wordLength-1)),undefined)
+        const independentChars = __dilSafe(()=>(wordCount*wordLength),undefined)
+        const sharedNodes = __dilSafe(()=>(1+prefixLen+wordCount*(wordLength-prefixLen)),undefined)
+        const [xorA,setXorA] = DIL.useState(5,{key:"xorA"})
+        const [xorB,setXorB] = DIL.useState(25,{key:"xorB"})
+        return [__dil.jsx("card",{"gap":3},__dilSafe(()=>(__dil.jsx("segmented-control",{"size":"lg","value":trieOp,"onChange":v=>{setTrieOp(v);setTrieStep(-1)},"options":__dilConstants["255"]})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("text",{"color":"secondary","size":"sm"},__dilConstants["256"]),__dil.jsx("spacer",null),__dil.jsx("text",null,__dilSafe(()=>(__dil.jsx("bold",null,trieOp==="insert"?'insert("car")':trieOp==="search"?'search("car")':trieOp==="prefix"?'startsWith("ca")':'delete("car")')),null))),__dilSafe(()=>((__dilConstants["258"]==null?__dil.jsx("__chatgptClientDefinedWidget",{"key":"cdw:5","invocationId":__dilConstants["257"],"bind":Object.fromEntries(Object.entries(({trieOp,trieStep})??{}).map(([name,value])=>[name,typeof value==="function"?{"__appBlockBindEntry":"callback","value":value}:{"__appBlockBindEntry":"value","value":JSON.stringify(value)}]))}):__dilConstants["258"].type==="math"?__dil.jsx("math",{"key":"cdw:5","value":__dilConstants["258"].value}):__dilConstants["258"].type==="text"?__dil.jsx("text",{"key":"cdw:5"},__dilConstants["258"].value):null)),null),__dil.jsx("row",{"align":"center"},__dilSafe(()=>(__dil.jsx("button",{"size":"sm","variant":"outline","uniform":true,"onClick":()=>setTrieStep(s=>Math.max(0,s-1))},__dil.jsx("icon",{"name":"chevron-left"}))),null),__dilSafe(()=>(__dil.jsx("button",{"size":"sm","variant":"outline","onClick":()=>setTrieStep(s=>s===-1?0:-1)},__dilSafe(()=>(__dil.jsx("icon",{"name":trieStep===-1?"pause":"play","size":"sm"})),null),__dilSafe(()=>(trieStep===-1?"Manual mode":"Auto-play"),null))),null),__dilSafe(()=>(__dil.jsx("button",{"size":"sm","variant":"outline","uniform":true,"disabled":trieStep===(trieOp==="prefix"?3:4),"onClick":()=>setTrieStep(s=>Math.min(trieOp==="prefix"?3:4,s+1))},__dil.jsx("icon",{"name":"chevron-right"}))),null),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("caption",null,trieStep===-1?"Auto-playing":`Step ${trieStep+1} of ${trieOp==="prefix"?4:5}`)),null))),
+            __dil.jsx("card",{"gap":3},__dil.jsx("caption",null,__dilConstants["713"],__dilSafe(()=>(autocompleteWords.length),null),__dilConstants["714"]),__dilSafe(()=>(__dil.jsx("input",{"value":autoPrefix,"onChange":setAutoPrefix,"placeholder":__dilConstants["715"]})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("caption",null,__dilConstants["716"]),__dil.jsx("spacer",null),__dil.jsx("text",null,__dilSafe(()=>(__dil.jsx("bold",null,autoLimit)),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":1,"max":10,"step":1,"value":autoLimit,"onChange":setAutoLimit})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("text",{"color":"secondary","size":"sm"},__dilConstants["717"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("text",{"weight":"medium","color":autoMatches.length>0?"success":"secondary"},__dilSafe(()=>(autoMatches.length),null),__dilConstants["718"])),null)),__dilSafe(()=>((autoMatches.slice(0,autoLimit)).map((w)=>__dilSafe(()=>(__dilSafe(()=>(__dil.jsx("pressable",{"key":w,"onClick":()=>setAutoPrefix(w),"padding":2,"background":"surface-secondary","radius":"md","direction":"row","align":"center"},__dil.jsx("icon",{"name":"search","color":"secondary","size":"sm"}),__dil.jsx("text",null,__dilSafe(()=>(__dil.jsx("text",{"color":"success","weight":"semibold","inline":true},w.slice(0,autoPrefix.length))),null),__dilSafe(()=>(w.slice(autoPrefix.length)),null)),__dil.jsx("spacer",null),__dil.jsx("icon",{"name":"arrow-up-left","size":"sm","color":"secondary"}))),null)),null))),[]),(__dilSafe(()=>(autoMatches.length===0),false))?__dil.jsx("box",{"padding":3,"align":"center"},__dil.jsx("text",{"color":"secondary"},__dilConstants["719"])):null,__dil.jsx("caption",null,__dilConstants["720"])),
+            __dil.jsx("card",{"gap":3},__dil.jsx("title",null,__dilConstants["852"]),__dil.jsx("row",{"align":"center"},__dil.jsx("caption",null,__dilConstants["853"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("text",{"weight":"medium","tabularNums":true},wordCount)),null)),__dilSafe(()=>(__dil.jsx("slider",{"min":2,"max":1000,"step":1,"value":wordCount,"onChange":setWordCount})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("caption",null,__dilConstants["854"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("text",{"weight":"medium"},wordLength)),null)),__dilSafe(()=>(__dil.jsx("slider",{"min":5,"max":30,"step":1,"value":wordLength,"onChange":v=>{setWordLength(v);setSharedPrefix(p=>Math.min(p,v-1))}})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("caption",null,__dilConstants["855"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("text",{"weight":"medium"},prefixLen)),null)),__dilSafe(()=>(__dil.jsx("slider",{"min":0,"max":wordLength-1,"step":1,"value":prefixLen,"onChange":setSharedPrefix})),null),__dil.jsx("divider",null),__dil.jsx("row",{"align":"center"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["856"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("bold",null,independentChars.toLocaleString("en-US"))),null))),__dil.jsx("box",{"height":23,"background":"#94a3b8","radius":"sm"}),__dil.jsx("row",{"align":"center"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["857"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("bold",null,(sharedNodes-1).toLocaleString("en-US"))),null))),__dil.jsx("box",{"height":23,"background":"surface-tertiary","radius":"sm"},__dilSafe(()=>(__dil.jsx("box",{"height":"100%","width":`${(sharedNodes-1)/independentChars*100}%`,"background":"#2563eb","radius":"sm"})),null)),__dil.jsx("title",{"size":"2xl","color":"success","tabularNums":true},__dilSafe(()=>(((1-(sharedNodes-1)/independentChars)*100).toFixed(1)),null),__dilConstants["858"]),__dil.jsx("caption",null,__dilConstants["859"])),
+            __dil.jsx("card",{"gap":3},__dil.jsx("title",null,__dilConstants["1266"]),__dil.jsx("row",{"align":"center"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["1267"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("bold",null,xorA)),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0,"max":31,"step":1,"value":xorA,"onChange":setXorA})),null),__dil.jsx("row",{"align":"center"},__dil.jsx("text",null,__dil.jsx("caption",null,__dilConstants["1268"]),__dil.jsx("spacer",null),__dilSafe(()=>(__dil.jsx("bold",null,xorB)),null))),__dilSafe(()=>(__dil.jsx("slider",{"min":0,"max":31,"step":1,"value":xorB,"onChange":setXorB})),null),__dilSafe(()=>(([[xorA,"A"],[xorB,"B"],[xorA^xorB,"XOR"]]).map((v,i)=>__dilSafe(()=>(__dil.jsx(__dil.Fragment,null,(__dilSafe(()=>(i===2),false))?__dil.jsx("divider",null):null,__dil.jsx("row",{"align":"center","gap":2},__dil.jsx("box",{"width":"44px"},__dilSafe(()=>(__dil.jsx("text",{"weight":"medium"},v[1])),null)),__dilSafe(()=>((Number(v[0]).toString(2).padStart(5,"0").split("")).map((bit,j)=>__dilSafe(()=>(__dilSafe(()=>(__dil.jsx("box",{"flex":1,"height":36,"radius":"md","align":"center","justify":"center","background":i===2?(bit==="1"?"#dcfce7":"surface-tertiary"):"#dbeafe"},__dilSafe(()=>(__dil.jsx("title",{"size":"lg","color":i===2?(bit==="1"?"#15803d":"secondary"):"#1d4ed8"},bit)),null))),null)),null))),[]),__dil.jsx("box",{"width":"32px","align":"end"},__dilSafe(()=>(__dil.jsx("text",{"weight":"medium"},v[0])),null))))),null))),[]),__dil.jsx("caption",null,__dilConstants["1269"]))];
+    }
+
+    // vnode -> DOM
+    var units = function (v) { return typeof v === "number" ? v * 4 + "px" : v; };
+    var pxs = function (v) { return typeof v === "number" ? v + "px" : v; };
+    var colorOf = function (v) { return v in COLORS ? COLORS[v] : v; };
+    var bgOf = function (v) { return typeof v === "string" && v.indexOf("surface") === 0 ? "var(--color-" + v + ")" : v; };
+    var radiusOf = function (v) { return v === "full" ? "9999px" : "var(--dil-radius-" + v + ")"; };
+    var on = function (el, type, fn) {
+        el.__on = el.__on || {};
+        el.__on[type] = fn;
+        el.addEventListener(type, function (e) { if (this.__on && this.__on[type]) this.__on[type](e); });
+    };
+    var icon = function (name) {
+        var s = document.createElementNS(SVG_NS, "svg");
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("fill", "currentColor");
+        s.setAttribute("aria-hidden", "true");
+        s.setAttribute("data-d-component", "icon");
+        var p = document.createElementNS(SVG_NS, "path");
+        p.setAttribute("d", ICONS[name] || "");
+        s.appendChild(p);
+        return s;
+    };
+    var append = function (parent, kids, svg) {
+        kids.forEach(function (k) {
+            if (k === null || k === undefined || k === false || k === true) return;
+            if (Array.isArray(k)) { append(parent, k, svg); return; }
+            if (typeof k !== "object") { parent.appendChild(document.createTextNode(String(k))); return; }
+            parent.appendChild(render(k, svg));
+        });
+    };
+    var div = function (attrs, style) {
+        var d = document.createElement("div");
+        Object.keys(attrs).forEach(function (a) { if (attrs[a] !== undefined) d.setAttribute(a, attrs[a]); });
+        Object.keys(style || {}).forEach(function (s) { if (style[s] !== undefined && style[s] !== null && style[s] !== "") d.style[s] = style[s]; });
+        return d;
+    };
+    function boxStyle(p) {
+        return {
+            gap: p.gap !== undefined ? units(p.gap) : undefined,
+            padding: typeof p.padding === "object" ? units(p.padding.y || 0) + " " + units(p.padding.x || 0) : units(p.padding),
+            background: bgOf(p.background), borderRadius: p.radius ? radiusOf(p.radius) : undefined,
+            width: pxs(p.size || p.width), height: pxs(p.size || p.height), flex: p.flex !== undefined ? String(p.flex) : undefined,
+            border: p.border ? "1px solid var(--color-border)" : undefined, overflow: p.radius === "full" ? "hidden" : undefined,
+            flexShrink: p.height !== undefined || p.size ? "0" : undefined
+        };
+    }
+    function textLike(tag, comp, p) {
+        var el = document.createElement(tag);
+        el.setAttribute("data-d-component", comp);
+        if (p.size) el.setAttribute("data-d-size", p.size);
+        if (p.weight) el.setAttribute("data-d-weight", p.weight);
+        if (p.tabularNums) el.setAttribute("data-d-tabular-nums", "");
+        if (p.color) el.style.color = colorOf(p.color);
+        if (p.textAlign) el.style.textAlign = p.textAlign;
+        return el;
+    }
+    function render(n, svg) {
+        var p = n.props, t = n.type, el;
+        if (t === "#fragment") { el = document.createDocumentFragment(); append(el, n.kids, svg); return el; }
+        if (svg || SVG_TAGS[t]) {
+            el = document.createElementNS(SVG_NS, t);
+            Object.keys(p).forEach(function (a) {
+                if (a === "key" || p[a] === undefined || p[a] === null) return;
+                el.setAttribute(SVG_ATTR[a] || a, p[a]);
+            });
+            if (t === "svg") {
+                el.setAttribute("font-family", "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif");
+                el.setAttribute("style", "display: block; width: 100%; max-width: 680px; height: auto; margin: 0 auto; color: #0d0d0d;");
+            }
+            append(el, n.kids, true);
+            return el;
+        }
+        switch (t) {
+            case "card":
+                el = div({"data-d-component": "card", "data-d-direction": "col"}, {border: "1px solid var(--color-border)",
+                    borderRadius: "var(--dil-radius-xl)", padding: "16px", background: "var(--color-surface-elevated)", gap: units(p.gap !== undefined ? p.gap : 3)});
+                break;
+            case "box":
+                el = div({"data-d-component": "box", "data-d-direction": "col", "data-d-align": p.align}, boxStyle(p));
+                if (p.justify) el.style.justifyContent = p.justify === "between" ? "space-between" : p.justify;
+                break;
+            case "row":
+                el = div({"data-d-component": "row", "data-d-direction": "row", "data-d-auto-spacing": "", "data-d-align": p.align, "data-d-wrap": p.wrap},
+                    {gap: p.gap !== undefined ? units(p.gap) : undefined, justifyContent: p.justify === "between" ? "space-between" : p.justify});
+                break;
+            case "col":
+                el = div({"data-d-component": "col", "data-d-direction": "col", "data-d-auto-spacing": "", "data-d-align": p.align}, {gap: p.gap !== undefined ? units(p.gap) : undefined});
+                break;
+            case "grid":
+                el = div({"data-d-component": "grid"}, {gridTemplateColumns: "repeat(" + (p.columns || 2) + ", minmax(0px, 1fr))", gap: units(p.gap !== undefined ? p.gap : 3)});
+                break;
+            case "grid-item":
+                el = div({"data-d-component": "grid-item", "data-d-direction": "col", "data-d-auto-spacing": ""});
+                break;
+            case "spacer":
+                return div({"data-d-component": "spacer"});
+            case "divider":
+                return div({"data-d-component": "divider"});
+            case "label":
+                el = textLike("p", "text", {size: "sm", weight: "medium", color: "secondary"});
+                break;
+            case "caption":
+                el = textLike("span", "caption", p);
+                break;
+            case "title":
+                el = textLike("div", "title", {size: p.size || "md", tabularNums: p.tabularNums, color: p.color, textAlign: p.textAlign});
+                var strong = document.createElement("strong");
+                append(strong, n.kids, false);
+                el.appendChild(strong);
+                return el;
+            case "text":
+                el = textLike(p.inline ? "span" : "p", "text", p);
+                break;
+            case "bold":
+                el = document.createElement("strong");
+                break;
+            case "icon":
+                el = icon(p.name);
+                if (p.color) el.style.color = colorOf(p.color);
+                if (p.size === "sm") { el.style.width = "14px"; el.style.height = "14px"; }
+                else { el.style.width = "16px"; el.style.height = "16px"; }
+                return el;
+            case "pressable":
+                el = div({"data-d-component": "pressable", "data-d-direction": p.direction || "col", "data-d-align": p.align, "class": "tp-press", role: "button", tabindex: "0"}, boxStyle(p));
+                if (p.onClick) on(el, "click", function () { p.onClick(); });
+                break;
+            case "math":
+                el = document.createElement("span");
+                if (window.katex) katex.render(String(p.value), el, {throwOnError: false});
+                else el.textContent = p.value;
+                return el;
+            case "__chatgptClientDefinedWidget":
+                el = div({"data-keep": "", "data-d-component": "box", "data-d-direction": "col"});
+                return el;
+            case "button":
+                el = document.createElement("button");
+                el.className = "gw-btn" + (p.variant === "outline" ? "" : " primary");
+                el.disabled = !!p.disabled;
+                if (p.onClick) on(el, "click", function () { p.onClick(); });
+                break;
+            case "input":
+                el = document.createElement("input");
+                el.type = p.inputType || "text";
+                el.className = "tp-num";
+                if (p.placeholder) el.placeholder = p.placeholder;
+                el.value = p.value;
+                el.setAttribute("value", p.value);
+                if (p.onChange) on(el, "input", function (e) { p.onChange(e.target.value); });
+                return el;
+            case "slider":
+                el = document.createElement("input");
+                el.type = "range";
+                el.className = "gw-range";
+                ["min", "max", "step"].forEach(function (a) { el.setAttribute(a, p[a]); });
+                el.value = p.value;
+                el.setAttribute("value", p.value);
+                if (p.onChange) on(el, "input", function (e) { p.onChange(Number(e.target.value)); });
+                return el;
+            case "segmented-control":
+                el = div({"class": "gw-tabs", role: "tablist"});
+                (p.options || []).forEach(function (o) {
+                    var b = document.createElement("button");
+                    b.className = "gw-tab" + (o.value === p.value ? " active" : "");
+                    b.textContent = o.label;
+                    on(b, "click", function () { p.onChange(o.value); });
+                    el.appendChild(b);
+                });
+                return el;
+            case "checkbox":
+                el = document.createElement("label");
+                el.className = "tp-check";
+                var box = document.createElement("input");
+                box.type = "checkbox";
+                box.checked = !!p.checked;
+                if (p.checked) box.setAttribute("checked", "");
+                on(box, "change", function (e) { p.onChange(e.target.checked); });
+                el.appendChild(box);
+                var body = div({"data-d-component": "col", "data-d-direction": "col"});
+                append(body, n.kids, false);
+                el.appendChild(body);
+                return el;
+            default:
+                el = document.createElement("div");
+        }
+        append(el, n.kids, false);
+        return el;
+    }
+
+    // Patch the live DOM to match a fresh render, so inputs keep focus and sliders keep dragging.
+    function morph(from, to) {
+        if (from.nodeType !== to.nodeType || from.nodeName !== to.nodeName) { from.parentNode.replaceChild(to, from); return; }
+        if (from.nodeType === 3) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+        var i, a;
+        for (i = from.attributes.length - 1; i >= 0; i--) {
+            a = from.attributes[i].name;
+            if (!to.hasAttribute(a)) from.removeAttribute(a);
+        }
+        for (i = 0; i < to.attributes.length; i++) {
+            a = to.attributes[i];
+            if (from.getAttribute(a.name) !== a.value) from.setAttribute(a.name, a.value);
+        }
+        if (to.__on) {
+            Object.keys(to.__on).forEach(function (type) {
+                if (!from.__on || !from.__on[type]) on(from, type, to.__on[type]);
+                else from.__on[type] = to.__on[type];
+            });
+        }
+        if (from.nodeName === "INPUT") {
+            if (from.value !== to.value) from.value = to.value;
+            from.checked = to.checked;
+        }
+        if (from.nodeName === "BUTTON") from.disabled = to.disabled;
+        if (from.hasAttribute && from.hasAttribute("data-keep")) return;
+        var fc = from.childNodes, tc = [].slice.call(to.childNodes);
+        for (i = 0; i < tc.length; i++) {
+            if (i < fc.length) morph(fc[i], tc[i]);
+            else from.appendChild(tc[i]);
+        }
+        while (fc.length > tc.length) from.removeChild(from.lastChild);
+    }
+
+
+    // Animated Trie shown inside the first widget: the small app ChatGPT generated for it, with its ids scoped.
+    var trieAnim = (function () {
+        var frames = {
+            insert: [
+                ["root", "Start at the root. The Trie initially contains cat.", 0],
+                ["c", "Read 'c'. A child already exists, so reuse it.", 0],
+                ["a", "Read 'a'. Reuse the shared prefix ca.", 0],
+                ["r", "Read 'r'. No child exists. Create a new node.", 1],
+                ["r", "Mark r as the end of a word. Both cat and car are stored.", 2]
+            ],
+            search: [
+                ["root", "Start at the root. Both cat and car are stored.", 2],
+                ["c", "Find the existing child c.", 2],
+                ["a", "Find the existing child a.", 2],
+                ["r", "Find the existing child r.", 2],
+                ["r", "All characters matched and r is terminal. Return true.", 2]
+            ],
+            prefix: [
+                ["root", "Start at the root to check prefix ca.", 2],
+                ["c", "The child c exists. Continue traversal.", 2],
+                ["a", "The child a exists. All prefix characters matched.", 2],
+                ["a", "Return true even though a is not a terminal node.", 2]
+            ],
+            "delete": [
+                ["root", "Start at the root. Both cat and car are stored.", 2],
+                ["c", "Traverse the existing child c.", 2],
+                ["a", "Traverse the existing child a.", 2],
+                ["r", "Unmark r as the end of car.", 1],
+                ["a", "Remove the now-unused leaf r. Keep ca because cat still uses it.", 0]
+            ]
+        };
+        var MARKUP = '<svg viewBox="0 0 340 265" width="100%" style="display:block;max-height:320px;margin:0 auto" role="img" aria-label="Trie operation animation">' +
+            '<g stroke="#94a3b8" stroke-width="2.5" fill="none"><path data-id="edge1" d="M170 41 V70"/><path data-id="edge2" d="M170 103 V132"/>' +
+            '<path data-id="edge3" d="M160 160 L100 211"/><path data-id="edge4" d="M180 160 L240 211" stroke-dasharray="5 4" opacity=".3"/></g>' +
+            '<g font-size="15" font-weight="600" text-anchor="middle">' +
+            '<g data-id="root"><rect x="143" y="10" width="54" height="32" rx="8" fill="#e2e8f0" stroke="#94a3b8"/><text x="170" y="31" fill="#334155">root</text></g>' +
+            '<g data-id="c"><circle cx="170" cy="87" r="17" fill="#e2e8f0" stroke="#94a3b8"/><text x="170" y="92" fill="#334155">c</text></g>' +
+            '<g data-id="a"><circle cx="170" cy="149" r="17" fill="#e2e8f0" stroke="#94a3b8"/><text x="170" y="154" fill="#334155">a</text></g>' +
+            '<g data-id="t"><circle cx="90" cy="226" r="19" fill="#15803d" stroke="#15803d"/><text x="90" y="231" fill="white">t</text><text x="90" y="258" font-size="11" fill="#16a34a">cat</text></g>' +
+            '<g data-id="r" opacity=".25"><circle cx="250" cy="226" r="19" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="250" y="231" fill="#334155">r</text><text data-id="rlabel" x="250" y="258" font-size="11" fill="#64748b">new node</text></g>' +
+            '</g></svg>' +
+            '<div style="display:flex;justify-content:center;gap:15px;flex-wrap:wrap;font-size:11px;margin:8px 0">' +
+            '<span><b style="color:#2563eb">●</b> Traversal</span><span><b style="color:#16a34a">●</b> Stored word</span><span><b style="color:#d97706">●</b> Modified node</span></div>' +
+            '<div style="border:1px solid #94a3b855;border-radius:3px;padding:12px;min-height:65px">' +
+            '<div data-id="progress" style="font-size:11px;opacity:.7;margin-bottom:6px">Step 1 of 5</div>' +
+            '<div data-id="message" style="font-size:14px;line-height:1.5">Start at the root. The Trie initially contains cat.</div></div>';
+        var box = null, timer = null, last = null;
+        var q = function (id) { return box.querySelector('[data-id="' + id + '"]'); };
+        function render(op, index) {
+            var list = frames[op] || frames.insert;
+            var i = Math.min(Math.max(index, 0), list.length - 1);
+            var active = list[i][0], msg = list[i][1], rstate = list[i][2];
+            ["root", "c", "a", "t", "r"].forEach(function (id) {
+                var g = q(id), shape = g.firstElementChild, label = g.children[1];
+                var terminal = id === "t" || (id === "r" && rstate === 2);
+                var changed = id === "r" && rstate === 1;
+                shape.setAttribute("fill", active === id ? (changed ? "#d97706" : terminal && i === list.length - 1 ? "#15803d" : "#2563eb") : terminal ? "#15803d" : changed ? "#fef3c7" : "#e2e8f0");
+                shape.setAttribute("stroke", active === id ? "#2563eb" : terminal ? "#15803d" : changed ? "#d97706" : "#94a3b8");
+                label.setAttribute("fill", active === id || terminal ? "white" : "#334155");
+                shape.style.transition = "fill .35s, stroke .35s";
+            });
+            var r = q("r");
+            r.setAttribute("opacity", rstate === 0 ? (op === "insert" ? ".25" : "0") : "1");
+            r.style.transition = "opacity .35s";
+            r.firstElementChild.setAttribute("stroke-dasharray", rstate === 0 ? "4 3" : "none");
+            var edge4 = q("edge4");
+            edge4.setAttribute("opacity", rstate === 0 ? (op === "insert" ? ".3" : "0") : "1");
+            edge4.setAttribute("stroke-dasharray", rstate === 0 ? "5 4" : "none");
+            q("rlabel").textContent = rstate === 2 ? "car" : rstate === 1 ? "not terminal" : "new node";
+            ["edge1", "edge2", "edge4"].forEach(function (id, n) {
+                q(id).setAttribute("stroke", i >= n + 1 && (op !== "prefix" || n < 2) && !(n === 2 && rstate === 0) ? "#2563eb" : "#94a3b8");
+            });
+            q("progress").textContent = "Step " + (i + 1) + " of " + list.length;
+            q("message").textContent = msg;
+        }
+        return {
+            mount: function (el) { box = el; el.innerHTML = MARKUP; },
+            play: function (op, step) {
+                if (!box || last === op + "|" + step) return;
+                last = op + "|" + step;
+                clearInterval(timer);
+                if (step >= 0) { render(op, step); return; }
+                var i = 0;
+                render(op, 0);
+                timer = setInterval(function () { i = (i + 1) % frames[op].length; render(op, i); }, 1450);
+            }
+        };
+    })();
+
+    var mounts = [];
+    for (var m = 0; m < 4; m++) mounts.push(document.getElementById("trie-w" + m));
+    function renderAll() {
+        var widgets = build();
+        widgets.forEach(function (w, i) {
+            var mount = mounts[i];
+            if (!mount) return;
+            var fresh = render(w, false);
+            if (mount.firstChild) morph(mount.firstChild, fresh);
+            else mount.appendChild(fresh);
+        });
+        var host = mounts[0] && mounts[0].querySelector("[data-keep]");
+        if (host && !host.firstChild) trieAnim.mount(host);
+        trieAnim.play(store.trieOp, store.trieStep);
+    }
+    renderAll();
+});
+</script>
+</head>
+<body>
+<div class="note">
+    <div class="title">Trie Data Structure — Complete Guide</div>
+
+    <div class="intro">
+        <p>A <strong>Trie</strong>, also known as a <strong>Prefix Tree</strong> or <strong>Digital Tree</strong>, is a tree-based data structure designed for efficiently storing, searching and retrieving sequences, especially strings.</p>
+        <p>Unlike a Binary Search Tree, which compares complete values, a Trie breaks values into individual characters and stores their common prefixes only once.</p>
+        <p>Tries are particularly useful when operations involve prefixes, autocomplete, dictionaries, spell checking, IP routing and pattern matching.</p>
+    </div>
+
+    <div class="subheading">1. Understanding the Trie</div>
+    <div class="intro">
+        <p>Suppose we want to store the following words:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>app
+apple
+application
+bat
+ball
+cat</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Instead of storing each word independently, a Trie shares their common prefixes.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-01.svg" style="aspect-ratio: auto 360 / 424; color: var(--color-text-prose); width: 100%;"><div data-d-component="row" data-d-direction="row" data-d-justify="center" data-d-wrap="wrap" style="gap: calc(var(--spacing, 0.25rem) * 4);"><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: 9999px; background-color: rgb(148, 163, 184); flex-shrink: 0; height: 12px; width: 12px;"></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Character node</span></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: 9999px; background-color: rgb(21, 128, 61); flex-shrink: 0; height: 12px; width: 12px;"></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">End of a word</span></div></div></div></div>
+    <div class="intro">
+        <p>Notice that:</p>
+        <ul>
+            <li><code>app</code>, <code>apple</code> and <code>application</code> share the prefix <code>app</code>.</li>
+            <li><code>bat</code> and <code>ball</code> share the prefix <code>ba</code>.</li>
+            <li>Every path from the root to a terminal node represents a stored word.</li>
+            <li>A node can represent the end of a word and still have children.</li>
+            <li>The root represents an empty prefix.</li>
+        </ul>
+        <p>The word Trie comes from the word <em>retrieval</em>.</p>
+    </div>
+
+    <div class="subheading">2. Structure of a Trie node</div>
+    <div class="intro">
+        <p>A typical Trie node contains two essential pieces of information: references to its children and a flag indicating whether it represents the end of a complete word.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-02.svg" style="aspect-ratio: auto 340 / 221; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>2.1 Array-based node</strong></p>
+        <p>For lowercase English letters, we can use an array of 26 child references.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">TrieNode</span> {
+    <span class="code-class">TrieNode</span>[] children = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>[<span class="code-number">26</span>];
+    <span class="code-keyword">boolean</span> isEndOfWord;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Each character corresponds to an array index.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Character</th><th>Calculation</th><th>Index</th></tr></thead>
+            <tbody>
+                <tr><td>a</td><td><code>'a' - 'a'</code></td><td>0</td></tr>
+                <tr><td>b</td><td><code>'b' - 'a'</code></td><td>1</td></tr>
+                <tr><td>c</td><td><code>'c' - 'a'</code></td><td>2</td></tr>
+                <tr><td>m</td><td><code>'m' - 'a'</code></td><td>12</td></tr>
+                <tr><td>z</td><td><code>'z' - 'a'</code></td><td>25</td></tr>
+            </tbody>
+        </table></div>
+        <p>Accessing a child is a constant-time operation.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">int</span> index = ch - <span class="code-string">'a'</span>;
+<span class="code-class">TrieNode</span> child = node.children[index];</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>2.2 HashMap-based node</strong></p>
+        <p>Instead of allocating 26 references for every node, we can allocate child mappings only when required.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">TrieNode</span> {
+    <span class="code-class">Map</span>&lt;<span class="code-class">Character</span>, <span class="code-class">TrieNode</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">boolean</span> isEndOfWord;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is particularly useful for sparse tries and larger character sets.</p>
+        <p class="minor-heading"><strong>2.3 Why is isEndOfWord required?</strong></p>
+        <p>Consider a Trie containing only <code>apple</code>.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-03.svg" style="aspect-ratio: auto 340 / 107; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Although the path <code>a → p → p</code> exists, <code>app</code> has not been inserted.</p>
+        <p>Therefore:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>search(<span class="code-string">"apple"</span>);     <span class="code-comment">true</span>
+search(<span class="code-string">"app"</span>);       <span class="code-comment">false</span>
+startsWith(<span class="code-string">"app"</span>);   <span class="code-comment">true</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>A prefix existing in a Trie does not necessarily mean that the prefix is a stored word.</strong></p>
+    </div>
+
+    <div class="subheading">3. Fundamental operations</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Description</th></tr></thead>
+            <tbody>
+                <tr><td><code>insert(word)</code></td><td>Insert a word</td></tr>
+                <tr><td><code>search(word)</code></td><td>Check whether an exact word exists</td></tr>
+                <tr><td><code>startsWith(prefix)</code></td><td>Check whether a prefix exists</td></tr>
+                <tr><td><code>delete(word)</code></td><td>Remove a word</td></tr>
+                <tr><td><code>autocomplete(prefix)</code></td><td>Retrieve words beginning with a prefix</td></tr>
+                <tr><td><code>countWordsWithPrefix(prefix)</code></td><td>Count matching words</td></tr>
+                <tr><td><code>longestPrefixOf(text)</code></td><td>Find the longest stored word that prefixes the text</td></tr>
+                <tr><td><code>size()</code></td><td>Count stored words</td></tr>
+                <tr><td><code>isEmpty()</code></td><td>Check whether the Trie is empty</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">4. Insertion, searching and deletion — interactive animation</div>
+    <div class="intro">
+        <p>The following visualization demonstrates how a Trie traverses character nodes, reuses existing prefixes, creates new nodes and removes unnecessary nodes.</p>
+    </div>
+    <div class="dil" id="trie-w0"></div>
+    <div class="intro">
+        <p>Select an operation to view its animation. Use manual mode and the arrow buttons to examine each step individually.</p>
+        <p class="minor-heading"><strong>4.1 Insertion</strong></p>
+        <p>Suppose the Trie already contains <code>cat</code>, and we want to insert <code>car</code>.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-04.svg" style="aspect-ratio: auto 340 / 205; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Algorithm:</p>
+        <ol>
+            <li>Start at the root.</li>
+            <li>Read each character of the word.</li>
+            <li>If the corresponding child exists, move to it.</li>
+            <li>Otherwise, create a child and move to it.</li>
+            <li>After processing all characters, mark the final node as terminal.</li>
+        </ol>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">void</span> insert(<span class="code-class">String</span> word) {
+    <span class="code-class">TrieNode</span> current = root;
+    <span class="code-keyword">for</span> (<span class="code-keyword">char</span> ch : word.toCharArray()) {
+        <span class="code-keyword">int</span> index = ch - <span class="code-string">'a'</span>;
+        <span class="code-keyword">if</span> (current.children[index] == <span class="code-keyword">null</span>) {
+            current.children[index] = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>();
+        }
+        current = current.children[index];
+    }
+    current.isEndOfWord = <span class="code-keyword">true</span>;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Time complexity: <strong>O(L)</strong>, where L is the length of the word.</p>
+        <p>At most L new nodes will be created.</p>
+        <p class="minor-heading"><strong>4.2 Exact word searching</strong></p>
+        <p>Searching is similar to insertion, except that we never create new nodes.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> search(<span class="code-class">String</span> word) {
+    <span class="code-class">TrieNode</span> current = root;
+    <span class="code-keyword">for</span> (<span class="code-keyword">char</span> ch : word.toCharArray()) {
+        <span class="code-keyword">int</span> index = ch - <span class="code-string">'a'</span>;
+        <span class="code-keyword">if</span> (current.children[index] == <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+        }
+        current = current.children[index];
+    }
+    <span class="code-keyword">return</span> current.isEndOfWord;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>A successful search requires two conditions:</p>
+        <ul>
+            <li>Every character in the word must have a corresponding path.</li>
+            <li>The final node must be marked as a terminal node.</li>
+        </ul>
+        <p>Time complexity: <strong>O(L)</strong>.</p>
+        <p class="minor-heading"><strong>4.3 Prefix searching</strong></p>
+        <p>Prefix searching does not require the final node to be terminal.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> startsWith(<span class="code-class">String</span> prefix) {
+    <span class="code-class">TrieNode</span> current = root;
+    <span class="code-keyword">for</span> (<span class="code-keyword">char</span> ch : prefix.toCharArray()) {
+        <span class="code-keyword">int</span> index = ch - <span class="code-string">'a'</span>;
+        <span class="code-keyword">if</span> (current.children[index] == <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+        }
+        current = current.children[index];
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Suppose the Trie contains <code>apple</code>, <code>app</code>, <code>bat</code> and <code>ball</code>.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Input</th><th><code>search()</code></th><th><code>startsWith()</code></th></tr></thead>
+            <tbody>
+                <tr><td>app</td><td>true</td><td>true</td></tr>
+                <tr><td>appl</td><td>false</td><td>true</td></tr>
+                <tr><td>apple</td><td>true</td><td>true</td></tr>
+                <tr><td>ba</td><td>false</td><td>true</td></tr>
+                <tr><td>bat</td><td>true</td><td>true</td></tr>
+                <tr><td>ban</td><td>false</td><td>false</td></tr>
+                <tr><td>apples</td><td>false</td><td>false</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>4.4 Deletion</strong></p>
+        <p>Deletion is slightly more complicated because nodes can be shared by multiple words.</p>
+        <p>Consider a Trie containing:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>app
+apple
+ape</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Case 1: Delete a word that is a prefix of another word.</strong></p>
+        <p>Deleting <code>app</code> must not affect <code>apple</code>.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-05.svg" style="aspect-ratio: auto 340 / 240; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Only the terminal flag is cleared. The nodes remain unchanged.</p>
+        <p><strong>Case 2: Delete a word whose suffix is not shared.</strong></p>
+        <p>If both <code>app</code> and <code>apple</code> exist, deleting <code>apple</code> allows the nodes <code>l</code> and <code>e</code> to be removed.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-06.svg" style="aspect-ratio: auto 340 / 228; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p><strong>Case 3: Delete a word that does not share any nodes.</strong></p>
+        <p>The entire branch can be removed.</p>
+        <p><strong>Case 4: Delete a word that does not exist.</strong></p>
+        <p>The Trie remains unchanged.</p>
+        <p>A non-root node can be safely removed only when:</p>
+        <div data-tex="\neg isEndOfWord \;\land\; childrenCount = 0" data-display="1">\neg isEndOfWord \;\land\; childrenCount = 0</div>
+        <p>Deletion generally traverses from root to the final node and then moves backward, pruning unused nodes.</p>
+    </div>
+
+    <div class="subheading">5. Complete Trie implementation from scratch in Java</div>
+    <div class="intro">
+        <p>The following implementation supports:</p>
+        <ul>
+            <li>Insertion, exact search, prefix search and deletion.</li>
+            <li>Autocomplete and lexicographically sorted traversal.</li>
+            <li>Counting words with a given prefix in O(P).</li>
+            <li>Finding the longest stored prefix of a string.</li>
+            <li>Duplicate prevention, size tracking and input validation.</li>
+        </ul>
+        <p>It uses an array-based representation for lowercase English letters and implements a <strong>set of distinct words</strong>, not a multiset. Empty strings are supported.</p>
+        <p class="minor-heading"><strong>Trie.java</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Trie</span> {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">int</span> ALPHABET_SIZE = <span class="code-number">26</span>;
+
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">TrieNode</span> {
+        <span class="code-class">TrieNode</span>[] children = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>[ALPHABET_SIZE];
+        <span class="code-keyword">boolean</span> isEndOfWord;
+        <span class="code-keyword">int</span> childCount;
+        <span class="code-keyword">int</span> prefixCount; <span class="code-comment">Number of distinct words in this subtree</span>
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">TrieNode</span> root = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>();
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> insert(<span class="code-class">String</span> word) { <span class="code-comment">INSERT</span>
+        validate(word);
+        <span class="code-class">TrieNode</span> current = root;
+        <span class="code-class">TrieNode</span>[] path = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>[word.length() + <span class="code-number">1</span>];
+        path[<span class="code-number">0</span>] = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; word.length(); i++) {
+            <span class="code-keyword">int</span> index = word.charAt(i) - <span class="code-string">'a'</span>;
+            <span class="code-keyword">if</span> (current.children[index] == <span class="code-keyword">null</span>) {
+                current.children[index] = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>();
+                current.childCount++;
+            }
+            current = current.children[index];
+            path[i + <span class="code-number">1</span>] = current;
+        }
+        <span class="code-keyword">if</span> (current.isEndOfWord) { <span class="code-comment">Word already exists</span>
+            <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+        }
+        current.isEndOfWord = <span class="code-keyword">true</span>;
+        <span class="code-keyword">for</span> (<span class="code-class">TrieNode</span> node : path) { <span class="code-comment">Update counts along the entire path</span>
+            node.prefixCount++;
+        }
+        <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> search(<span class="code-class">String</span> word) { <span class="code-comment">EXACT SEARCH</span>
+        <span class="code-class">TrieNode</span> node = findNode(word);
+        <span class="code-keyword">return</span> node != <span class="code-keyword">null</span> &amp;&amp; node.isEndOfWord;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> startsWith(<span class="code-class">String</span> prefix) { <span class="code-comment">PREFIX SEARCH</span>
+        <span class="code-keyword">return</span> findNode(prefix) != <span class="code-keyword">null</span>;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">TrieNode</span> findNode(<span class="code-class">String</span> text) { <span class="code-comment">FIND NODE</span>
+        validate(text);
+        <span class="code-class">TrieNode</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; text.length(); i++) {
+            <span class="code-keyword">int</span> index = text.charAt(i) - <span class="code-string">'a'</span>;
+            current = current.children[index];
+            <span class="code-keyword">if</span> (current == <span class="code-keyword">null</span>) {
+                <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+            }
+        }
+        <span class="code-keyword">return</span> current;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> delete(<span class="code-class">String</span> word) { <span class="code-comment">DELETE</span>
+        validate(word);
+        <span class="code-class">TrieNode</span>[] path = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>[word.length() + <span class="code-number">1</span>];
+        <span class="code-class">TrieNode</span> current = root;
+        path[<span class="code-number">0</span>] = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; word.length(); i++) { <span class="code-comment">Step 1: Find the complete word</span>
+            <span class="code-keyword">int</span> index = word.charAt(i) - <span class="code-string">'a'</span>;
+            current = current.children[index];
+            <span class="code-keyword">if</span> (current == <span class="code-keyword">null</span>) {
+                <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+            }
+            path[i + <span class="code-number">1</span>] = current;
+        }
+        <span class="code-keyword">if</span> (!current.isEndOfWord) {
+            <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+        }
+        current.isEndOfWord = <span class="code-keyword">false</span>; <span class="code-comment">Step 2: Unmark the word</span>
+        <span class="code-keyword">for</span> (<span class="code-class">TrieNode</span> node : path) { <span class="code-comment">Step 3: Update prefix counts</span>
+            node.prefixCount--;
+        }
+        <span class="code-comment">Step 4: Remove unused nodes, bottom-up</span>
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = word.length(); i &gt; <span class="code-number">0</span>; i--) {
+            <span class="code-class">TrieNode</span> node = path[i];
+            <span class="code-keyword">if</span> (node.isEndOfWord || node.childCount &gt; <span class="code-number">0</span>) {
+                <span class="code-keyword">break</span>;
+            }
+            <span class="code-class">TrieNode</span> parent = path[i - <span class="code-number">1</span>];
+            <span class="code-keyword">int</span> index = word.charAt(i - <span class="code-number">1</span>) - <span class="code-string">'a'</span>;
+            parent.children[index] = <span class="code-keyword">null</span>;
+            parent.childCount--;
+        }
+        <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> countWordsWithPrefix(<span class="code-class">String</span> prefix) { <span class="code-comment">COUNT WORDS WITH PREFIX</span>
+        <span class="code-class">TrieNode</span> node = findNode(prefix);
+        <span class="code-keyword">return</span> node == <span class="code-keyword">null</span> ? <span class="code-number">0</span> : node.prefixCount;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; autocomplete(<span class="code-class">String</span> prefix, <span class="code-keyword">int</span> limit) { <span class="code-comment">AUTOCOMPLETE</span>
+        <span class="code-keyword">if</span> (limit &lt; <span class="code-number">0</span>) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Limit cannot be negative"</span>);
+        }
+        <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
+        <span class="code-class">TrieNode</span> node = findNode(prefix);
+        <span class="code-keyword">if</span> (node != <span class="code-keyword">null</span> &amp;&amp; limit &gt; <span class="code-number">0</span>) {
+            collectWords(node, <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>(prefix), result, limit);
+        }
+        <span class="code-keyword">return</span> result;
+    }
+
+    <span class="code-comment">DEPTH-FIRST TRAVERSAL</span>
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> collectWords(<span class="code-class">TrieNode</span> node, <span class="code-class">StringBuilder</span> word, <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; result,
+                              <span class="code-keyword">int</span> limit) {
+        <span class="code-keyword">if</span> (result.size() &gt;= limit) {
+            <span class="code-keyword">return</span>;
+        }
+        <span class="code-keyword">if</span> (node.isEndOfWord) {
+            result.add(word.toString());
+        }
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; ALPHABET_SIZE &amp;&amp; result.size() &lt; limit; i++) {
+            <span class="code-keyword">if</span> (node.children[i] != <span class="code-keyword">null</span>) {
+                word.append((<span class="code-keyword">char</span>) (<span class="code-string">'a'</span> + i));
+                collectWords(node.children[i], word, result, limit);
+                word.deleteCharAt(word.length() - <span class="code-number">1</span>); <span class="code-comment">Backtrack</span>
+            }
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; getAllWords() { <span class="code-comment">ALL WORDS IN SORTED ORDER</span>
+        <span class="code-keyword">return</span> autocomplete(<span class="code-string">""</span>, <span class="code-class">Integer</span>.MAX_VALUE);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">Optional</span>&lt;<span class="code-class">String</span>&gt; longestPrefixOf(<span class="code-class">String</span> text) { <span class="code-comment">LONGEST STORED PREFIX</span>
+        validate(text);
+        <span class="code-class">TrieNode</span> current = root;
+        <span class="code-keyword">int</span> longest = root.isEndOfWord ? <span class="code-number">0</span> : -<span class="code-number">1</span>;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; text.length(); i++) {
+            current = current.children[text.charAt(i) - <span class="code-string">'a'</span>];
+            <span class="code-keyword">if</span> (current == <span class="code-keyword">null</span>) {
+                <span class="code-keyword">break</span>;
+            }
+            <span class="code-keyword">if</span> (current.isEndOfWord) {
+                longest = i + <span class="code-number">1</span>;
+            }
+        }
+        <span class="code-keyword">return</span> longest == -<span class="code-number">1</span>
+                ? <span class="code-class">Optional</span>.empty()
+                : <span class="code-class">Optional</span>.of(text.substring(<span class="code-number">0</span>, longest));
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() { <span class="code-comment">SIZE</span>
+        <span class="code-keyword">return</span> root.prefixCount;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isEmpty() { <span class="code-comment">EMPTY CHECK</span>
+        <span class="code-keyword">return</span> size() == <span class="code-number">0</span>;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> validate(<span class="code-class">String</span> text) { <span class="code-comment">INPUT VALIDATION</span>
+        <span class="code-class">Objects</span>.requireNonNull(text, <span class="code-string">"Text cannot be null"</span>);
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; text.length(); i++) {
+            <span class="code-keyword">char</span> ch = text.charAt(i);
+            <span class="code-keyword">if</span> (ch &lt; <span class="code-string">'a'</span> || ch &gt; <span class="code-string">'z'</span>) {
+                <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Only lowercase a-z is supported"</span>);
+            }
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Main.java</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+    <span class="code-class">Trie</span> trie = <span class="code-keyword">new</span> <span class="code-class">Trie</span>();
+    trie.insert(<span class="code-string">"app"</span>);
+    trie.insert(<span class="code-string">"apple"</span>);
+    trie.insert(<span class="code-string">"application"</span>);
+    trie.insert(<span class="code-string">"ape"</span>);
+    trie.insert(<span class="code-string">"bat"</span>);
+    trie.insert(<span class="code-string">"ball"</span>);
+    <span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"app"</span>));
+    <span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"appl"</span>));
+    <span class="code-class">System</span>.out.println(trie.startsWith(<span class="code-string">"appl"</span>));
+    <span class="code-class">System</span>.out.println(trie.countWordsWithPrefix(<span class="code-string">"ap"</span>));
+    <span class="code-class">System</span>.out.println(trie.autocomplete(<span class="code-string">"app"</span>, <span class="code-number">10</span>));
+    <span class="code-class">System</span>.out.println(trie.longestPrefixOf(<span class="code-string">"applesauce"</span>).orElse(<span class="code-string">""</span>));
+    <span class="code-class">System</span>.out.println(trie.getAllWords());
+    <span class="code-class">System</span>.out.println(trie.size());
+    trie.delete(<span class="code-string">"app"</span>);
+    <span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"app"</span>));
+    <span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"apple"</span>));
+    <span class="code-class">System</span>.out.println(trie.size());
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Output:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>true
+false
+true
+4
+[app, apple, application]
+apple
+[ape, app, apple, application, ball, bat]
+6
+false
+true
+5</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading">6. Understanding the internal working of the implementation</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>6.1 The prefixCount field</strong></p>
+        <p>Without additional metadata, counting words that begin with a prefix would require traversing the entire subtree.</p>
+        <p>Instead, every node maintains the number of complete words in its subtree.</p>
+        <p>Consider:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>app, apple, ape, bat, ball</code></pre>
+        </div>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-07.svg" style="aspect-ratio: auto 340 / 282; color: var(--color-text-prose); width: 100%;"><div data-d-component="row" data-d-direction="row" data-d-justify="center" style="gap: calc(var(--spacing, 0.25rem) * 4);"><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: 9999px; background-color: rgb(37, 99, 235); flex-shrink: 0; height: 12px; width: 12px;"></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Prefix count</span></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-border data-d-has-height style="border: 1px solid rgb(22, 163, 74); border-radius: var(--dil-radius-sm); background-color: rgb(220, 252, 231); flex-shrink: 0; height: 12px; width: 12px;"></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Terminal node</span></div></div></div></div>
+    <div class="intro">
+        <p>For any node:</p>
+        <div data-tex="count(node)=terminal(node)+
+\sum_{child} count(child)" data-display="1">count(node)=terminal(node)+
+\sum_{child} count(child)</div>
+        <p>Here, <code>terminal(node)</code> is 1 if the node represents a complete word and 0 otherwise.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Prefix</th><th>Count</th></tr></thead>
+            <tbody>
+                <tr><td>Empty string</td><td>5</td></tr>
+                <tr><td>a</td><td>3</td></tr>
+                <tr><td>ap</td><td>3</td></tr>
+                <tr><td>app</td><td>2</td></tr>
+                <tr><td>appl</td><td>1</td></tr>
+                <tr><td>b</td><td>2</td></tr>
+                <tr><td>ba</td><td>2</td></tr>
+                <tr><td>bat</td><td>1</td></tr>
+            </tbody>
+        </table></div>
+        <p>This allows the count operation to run in <strong>O(P)</strong> time instead of traversing all matching words.</p>
+        <p>The root's <code>prefixCount</code> represents the total number of stored words, allowing <code>size()</code> to run in O(1).</p>
+        <p class="minor-heading"><strong>6.2 The childCount field</strong></p>
+        <p>Without <code>childCount</code>, we would have to check all 26 positions to determine whether a node has any children.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">private</span> <span class="code-keyword">boolean</span> hasChildren(<span class="code-class">TrieNode</span> node) {
+    <span class="code-keyword">for</span> (<span class="code-class">TrieNode</span> child : node.children) {
+        <span class="code-keyword">if</span> (child != <span class="code-keyword">null</span>) {
+            <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+        }
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Maintaining <code>childCount</code> lets us perform the same check directly.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">boolean</span> hasChildren = node.childCount &gt; <span class="code-number">0</span>;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>For a fixed alphabet of 26 characters, both are O(1) asymptotically, but the counter avoids repeated array scans.</p>
+        <p class="minor-heading"><strong>6.3 Recursive deletion alternative</strong></p>
+        <p>Deletion can also be implemented using recursion rather than storing the path in an array.</p>
+        <p>The following is a simpler alternative for a basic Trie without <code>prefixCount</code> or <code>childCount</code> metadata.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> delete(<span class="code-class">String</span> word) {
+    <span class="code-keyword">if</span> (!search(word)) {
+        <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+    }
+    delete(root, word, <span class="code-number">0</span>);
+    <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+}
+
+<span class="code-keyword">private</span> <span class="code-keyword">boolean</span> delete(<span class="code-class">TrieNode</span> node, <span class="code-class">String</span> word, <span class="code-keyword">int</span> depth) {
+    <span class="code-keyword">if</span> (depth == word.length()) {
+        node.isEndOfWord = <span class="code-keyword">false</span>;
+    } <span class="code-keyword">else</span> {
+        <span class="code-keyword">int</span> index = word.charAt(depth) - <span class="code-string">'a'</span>;
+        <span class="code-keyword">boolean</span> removeChild = delete(node.children[index], word, depth + <span class="code-number">1</span>);
+        <span class="code-keyword">if</span> (removeChild) {
+            node.children[index] = <span class="code-keyword">null</span>;
+        }
+    }
+    <span class="code-keyword">return</span> !node.isEndOfWord &amp;&amp; !hasChildren(node);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The recursive method returns <code>true</code> when the current node can be safely removed by its parent. The root itself is never removed.</p>
+        <p>The iterative approach avoids stack overflow for very long keys, while the recursive approach is easier to understand.</p>
+    </div>
+
+    <div class="subheading">7. Trie traversal and autocomplete</div>
+    <div class="intro">
+        <p>Autocomplete is one of the most important applications of a Trie.</p>
+        <p>Suppose a dictionary contains:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>app
+apple
+application
+apply
+apt
+banana</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The user enters <code>app</code>.</p>
+        <p>The algorithm first locates the node corresponding to <code>app</code>, then performs a Depth-First Search (DFS) on its subtree.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-08.svg" style="aspect-ratio: auto 340 / 310; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Once the prefix node is found, traversal continues only through its descendants. The path labeled “catio” abbreviates five consecutive character nodes.</span></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>7.1 Interactive autocomplete demonstration</strong></p>
+    </div>
+    <div class="dil" id="trie-w1"></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>7.2 How backtracking works</strong></p>
+        <p>In the Java implementation, a single <code>StringBuilder</code> is shared during recursive traversal.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>word.append(ch);
+collectWords(child, word, result, limit);
+word.deleteCharAt(word.length() - <span class="code-number">1</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The last statement is essential.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">1</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Start with the requested prefix</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">2</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: var(--color-text-prose);">l</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Append l</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">3</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(220, 252, 231); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(21, 128, 61);">l</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(220, 252, 231); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(21, 128, 61);">e</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Append e and collect the word</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">4</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: var(--color-text-prose);">l</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Backtrack: remove e</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">5</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(220, 252, 231); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(21, 128, 61);">l</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(220, 252, 231); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(21, 128, 61);">y</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Append y and collect the word</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">6</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: var(--color-text-prose);">l</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Backtrack: remove y</span></div></div><div data-d-align="center" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 25px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">7</span></div><div data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 1);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">a</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-sm); background-color: rgb(219, 234, 254); flex-shrink: 0; height: 24px; width: 24px;"><p data-d-component="text" data-d-weight="medium" style="color: rgb(29, 78, 216);">p</p></div></div><div data-d-component="spacer"></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" style="flex: 1 1 0%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Backtrack: remove l</span></div></div></div></div>
+    <div class="intro">
+        <p>Without backtracking, characters belonging to previously visited branches would remain in the string and produce incorrect words.</p>
+        <p>Using a shared <code>StringBuilder</code> also avoids creating a new intermediate string at every recursive call.</p>
+        <p class="minor-heading"><strong>7.3 Lexicographical sorting using a Trie</strong></p>
+        <p>Because the array-based implementation traverses children in the order <code>a</code> to <code>z</code>, its DFS naturally produces lexicographically sorted words.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Trie</span> trie = <span class="code-keyword">new</span> <span class="code-class">Trie</span>();
+trie.insert(<span class="code-string">"dog"</span>);
+trie.insert(<span class="code-string">"apple"</span>);
+trie.insert(<span class="code-string">"cat"</span>);
+trie.insert(<span class="code-string">"app"</span>);
+<span class="code-class">System</span>.out.println(trie.getAllWords());</code></pre>
+        </div>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>[app, apple, cat, dog]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>With a HashMap-based Trie, children are not automatically ordered. Use a <code>TreeMap</code>, sort the child keys before traversal or use an array if sorted output is required.</p>
+        <p><strong>Diagram clarification:</strong> In the autocomplete example above, <code>apt</code> branches from <code>ap</code>, not <code>app</code>, and must be excluded from the matching subtree. The correct matching structure is:</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 1);"><img alt="" data-d-component="svg" src="../static/trie-09.svg" style="aspect-ratio: auto 340 / 202; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Multi-character labels abbreviate consecutive nodes. Only the green-bordered subtree is visited after locating app.</span></div></div>
+
+    <div class="subheading">8. Time and space complexity analysis</div>
+    <div class="intro">
+        <p>Let:</p>
+        <ul>
+            <li>N = number of stored words.</li>
+            <li>L = length of the input word.</li>
+            <li>P = length of the requested prefix.</li>
+            <li>A = alphabet size.</li>
+            <li>V = total number of Trie nodes.</li>
+            <li>S = total number of characters across all stored words.</li>
+            <li>K = number of nodes visited during autocomplete.</li>
+            <li>C = total number of characters in the returned words.</li>
+        </ul>
+        <p class="minor-heading"><strong>8.1 Time complexity</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Array-based</th><th>HashMap-based</th></tr></thead>
+            <tbody>
+                <tr><td>Insert</td><td>O(L)</td><td>O(L) expected</td></tr>
+                <tr><td>Search</td><td>O(L)</td><td>O(L) expected</td></tr>
+                <tr><td>Prefix search</td><td>O(P)</td><td>O(P) expected</td></tr>
+                <tr><td>Delete</td><td>O(L)</td><td>O(L) expected</td></tr>
+                <tr><td>Count prefix, with counter</td><td>O(P)</td><td>O(P) expected</td></tr>
+                <tr><td>Longest stored prefix</td><td>O(L)</td><td>O(L) expected</td></tr>
+                <tr><td>Size</td><td>O(1)</td><td>O(1)</td></tr>
+                <tr><td>Autocomplete</td><td>O(P + A·K + C)</td><td>O(P + K + C)*</td></tr>
+                <tr><td>Retrieve all words</td><td>O(A·V + S)</td><td>O(V + S)*</td></tr>
+            </tbody>
+        </table></div>
+        <p>* HashMap traversal assumes iteration cost proportional to the stored children, with no sorting overhead. In Java, oversized HashMap capacities can add iteration cost.</p>
+        <p>For a fixed alphabet, such as 26 lowercase letters, A is a constant. Therefore autocomplete simplifies to:</p>
+        <div data-tex="O(P+K+C)" data-display="1">O(P+K+C)</div>
+        <p>The Java insertion and deletion implementations above also use O(L) temporary space to maintain the traversal path for prefix counters and pruning.</p>
+        <p class="minor-heading"><strong>8.2 Why Trie searching is O(L), not O(log N)</strong></p>
+        <p>A Trie does not perform comparisons against other complete words.</p>
+        <p>For example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>search("apple")</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>It follows exactly five character transitions if the path exists.</p>
+        <p>Whether the Trie contains 100 words or 10 million words, searching for <code>apple</code> still requires at most five child lookups, excluding input validation and hardware-level effects.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-component="title" data-d-size="sm" data-d-weight="semibold"><strong>Character lookups for a five-letter word</strong></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 116px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">100 words</span></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 20px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 100%;"></div></div><p data-d-component="text" data-d-weight="medium" data-d-tabular-nums="true">5</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 116px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">10,000 words</span></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 20px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 100%;"></div></div><p data-d-component="text" data-d-weight="medium" data-d-tabular-nums="true">5</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 116px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">1,000,000 words</span></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 20px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 100%;"></div></div><p data-d-component="text" data-d-weight="medium" data-d-tabular-nums="true">5</p></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 116px;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">10,000,000 words</span></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 20px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 100%;"></div></div><p data-d-component="text" data-d-weight="medium" data-d-tabular-nums="true">5</p></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Illustrative operation counts for a successful search, not measured execution times.</span></div></div>
+    <div class="intro">
+        <p>This does not mean that Trie operations are always faster than HashMap operations. Cache misses, memory layout and pointer traversal can make a HashMap faster in practice for exact lookups.</p>
+        <p class="minor-heading"><strong>8.3 Space complexity</strong></p>
+        <p>If each node maintains an array of A child references:</p>
+        <div data-tex="Space = O(A \cdot V)" data-display="1">Space = O(A \cdot V)</div>
+        <p>For a fixed alphabet:</p>
+        <div data-tex="Space = O(V)" data-display="1">Space = O(V)</div>
+        <p>The number of nodes equals one root plus the number of distinct non-empty prefixes.</p>
+        <div data-tex="V \leq 1+\sum_{i=1}^{N}|word_i|" data-display="1">V \leq 1+\sum_{i=1}^{N}|word_i|</div>
+        <p>The worst case occurs when words share very few prefixes.</p>
+        <p class="minor-heading"><strong>8.4 Memory savings from prefix sharing</strong></p>
+    </div>
+    <div class="dil" id="trie-w2"></div>
+    <div class="intro">
+        <p>A Trie can eliminate repeated character positions while still consuming more heap memory than a simple collection of strings.</p>
+        <p>This is one of the primary disadvantages of a conventional Trie.</p>
+    </div>
+
+    <div class="subheading">9. Array-based vs HashMap-based Trie</div>
+    <div class="intro">
+        <p>A Trie node usually has relatively few children, even when the alphabet is large.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 3);"><img alt="" data-d-component="svg" src="../static/trie-10.svg" style="aspect-ratio: auto 340 / 205; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Feature</th><th>Array-based Trie</th><th>HashMap-based Trie</th></tr></thead>
+            <tbody>
+                <tr><td>Child lookup</td><td>O(1)</td><td>Expected O(1)</td></tr>
+                <tr><td>Alphabet</td><td>Fixed</td><td>Flexible</td></tr>
+                <tr><td>Empty child slots</td><td>Allocated</td><td>No explicit mapping</td></tr>
+                <tr><td>Memory efficiency</td><td>Good for dense nodes</td><td>Can be better for sparse nodes</td></tr>
+                <tr><td>Ordered traversal</td><td>Natural</td><td>Requires ordering</td></tr>
+                <tr><td>Implementation</td><td>Simple</td><td>Flexible</td></tr>
+                <tr><td>Per-child overhead</td><td>Low</td><td>Higher</td></tr>
+                <tr><td>Unicode support</td><td>Requires adaptation</td><td>Easier</td></tr>
+            </tbody>
+        </table></div>
+        <p>A HashMap can itself have significant object and backing-array overhead. Therefore it is not guaranteed to consume less memory than a 26-element array.</p>
+        <p class="minor-heading"><strong>9.1 HashMap-based implementation</strong></p>
+        <p>This implementation uses Unicode code points rather than Java's 16-bit <code>char</code> values, allowing supplementary characters such as emoji to be treated as single code points.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">MapTrie</span> {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+        <span class="code-class">Map</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Node</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+        <span class="code-keyword">boolean</span> isEndOfWord;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> root = <span class="code-keyword">new</span> <span class="code-class">Node</span>();
+
+    <span class="code-keyword">public</span> <span class="code-keyword">void</span> insert(<span class="code-class">String</span> word) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> cp : word.codePoints().toArray()) {
+            current = current.children.computeIfAbsent(cp, key -&gt; <span class="code-keyword">new</span> <span class="code-class">Node</span>());
+        }
+        current.isEndOfWord = <span class="code-keyword">true</span>;
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> findNode(<span class="code-class">String</span> text) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> cp : text.codePoints().toArray()) {
+            current = current.children.get(cp);
+            <span class="code-keyword">if</span> (current == <span class="code-keyword">null</span>) {
+                <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
+            }
+        }
+        <span class="code-keyword">return</span> current;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> search(<span class="code-class">String</span> word) {
+        <span class="code-class">Node</span> node = findNode(word);
+        <span class="code-keyword">return</span> node != <span class="code-keyword">null</span> &amp;&amp; node.isEndOfWord;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> startsWith(<span class="code-class">String</span> prefix) {
+        <span class="code-keyword">return</span> findNode(prefix) != <span class="code-keyword">null</span>;
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">MapTrie</span> trie = <span class="code-keyword">new</span> <span class="code-class">MapTrie</span>();
+trie.insert(<span class="code-string">"Java"</span>);
+trie.insert(<span class="code-string">"नमस्ते"</span>);
+trie.insert(<span class="code-string">"日本語"</span>);
+trie.insert(<span class="code-string">"😀happy"</span>);
+<span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"Java"</span>));      <span class="code-comment">true</span>
+<span class="code-class">System</span>.out.println(trie.search(<span class="code-string">"java"</span>));      <span class="code-comment">false</span>
+<span class="code-class">System</span>.out.println(trie.startsWith(<span class="code-string">"नम"</span>));    <span class="code-comment">true</span>
+<span class="code-class">System</span>.out.println(trie.startsWith(<span class="code-string">"😀"</span>));    <span class="code-comment">true</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>For multilingual production systems, also consider Unicode normalization, case folding and grapheme clusters. A user-visible character can consist of multiple Unicode code points.</p>
+    </div>
+
+    <div class="subheading">10. Different types of Tries</div>
+    <div class="intro">
+        <p>There are several variations of the Trie data structure, each designed to solve particular problems.</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 18px;"><path d="M12.0005 2.40039C13.856 2.40049 15.3597 3.90426 15.3599 5.75977C15.3599 7.28167 14.3481 8.56627 12.9604 8.97949V11.04H16.3198C17.9104 11.04 19.2006 12.3293 19.2007 13.9199V15.0205C19.4467 15.0941 19.6883 15.1971 19.9204 15.3311C21.5269 16.2589 22.0773 18.3132 21.1499 19.9199C20.2221 21.5266 18.1668 22.0771 16.5601 21.1494C14.9536 20.2215 14.4039 18.1663 15.3315 16.5596C15.7784 15.7861 16.4864 15.2581 17.2798 15.0215V13.9199C17.2797 13.3898 16.85 12.96 16.3198 12.96H12.0005H11.9995H7.68018C7.15 12.96 6.72025 13.3897 6.72021 13.9199V15.0215C7.51388 15.258 8.22251 15.7858 8.66943 16.5596C9.59709 18.1663 9.04655 20.2216 7.43994 21.1494C5.83325 22.0767 3.77881 21.5264 2.85107 19.9199C1.92355 18.3132 2.474 16.2589 4.08057 15.3311C4.31271 15.197 4.55421 15.0941 4.80029 15.0205V13.9199C4.80033 12.3293 6.08961 11.04 7.68018 11.04H11.0396V8.97852C9.65233 8.56502 8.64014 7.28137 8.64014 5.75977C8.64028 3.9042 10.1449 2.40039 12.0005 2.40039ZM7.00732 17.5195C6.6097 16.8313 5.72891 16.5958 5.04053 16.9932C4.3521 17.3907 4.11581 18.2715 4.51318 18.96C4.91064 19.6483 5.79153 19.8844 6.47998 19.4873C7.16845 19.0898 7.40484 18.208 7.00732 17.5195ZM18.9604 16.9932C18.2721 16.5957 17.3913 16.8313 16.9937 17.5195C16.5961 18.208 16.8316 19.0898 17.52 19.4873C18.2085 19.8848 19.0892 19.6484 19.4868 18.96C19.8843 18.2715 19.6489 17.3907 18.9604 16.9932ZM12.0005 4.32031C11.2053 4.32031 10.5602 4.96459 10.5601 5.75977C10.5601 6.55506 11.2052 7.2002 12.0005 7.2002C12.7957 7.2001 13.4399 6.555 13.4399 5.75977C13.4398 4.96465 12.7956 4.32041 12.0005 4.32031Z" fill="currentColor"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Standard Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">One character per edge; general prefix searching.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 18px;"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M6 21V9a9 9 0 0 0 9 9"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Compressed Trie (Radix Tree)</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Combines consecutive single-child paths.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 18px;"><line x1="6" x2="6" y1="3" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Patricia Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Compressed digital tree, commonly used for binary keys.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 18px;"><path d="M21 12h-8"></path><path d="M21 6H8"></path><path d="M21 18h-8"></path><path d="M3 6v4c0 1.1.9 2 2 2h3"></path><path d="M3 10v6c0 1.1.9 2 2 2h3"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Ternary Search Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Uses three child references per character node.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 18px;"><rect x="14" y="14" width="4" height="6" rx="2"></rect><rect x="6" y="4" width="4" height="6" rx="2"></rect><path d="M6 20h4"></path><path d="M14 10h4"></path><path d="M6 14h2v6"></path><path d="M14 4h2v6"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Binary Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Stores binary representations of numbers or addresses.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 18px;"><path d="M21 6H3"></path><path d="M10 12H3"></path><path d="M10 18H3"></path><circle cx="17" cy="15" r="3"></circle><path d="m21 19-1.9-1.9"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Suffix Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Stores all suffixes of a string.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 18px;"><path fill-rule="evenodd" d="M2.954 7.807A1 1 0 0 0 3.968 9c.064.002.13-.003.196-.014l3-.5a1 1 0 0 0-.328-1.972l-.778.13a8 8 0 1 1-2.009 6.247 1 1 0 0 0-1.988.219C2.614 18.11 6.852 22 12 22c5.523 0 10-4.477 10-10S17.523 2 12 2a9.975 9.975 0 0 0-7.434 3.312l-.08-.476a1 1 0 0 0-1.972.328l.44 2.643ZM12 7a1 1 0 0 1 1 1v3.586l2.207 2.207a1 1 0 0 1-1.414 1.414l-2.5-2.5A1 1 0 0 1 11 12V8a1 1 0 0 1 1-1Z" clip-rule="evenodd"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Persistent Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Preserves previous versions through structural sharing.</span></p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-component="row" data-d-direction="row" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 32px; width: 32px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 18px;"><path d="M4.94845 4.68299C5.32822 4.24896 5.87687 4 6.4536 4H17.5461C18.1228 4 18.6714 4.24896 19.0512 4.68299L22.5512 8.68299C23.6827 9.97616 22.7644 12 21.0461 12H2.9536C1.23528 12 0.316926 9.97616 1.44845 8.68299L4.94845 4.68299ZM17.5461 6L6.4536 6L2.9536 10H21.0461L17.5461 6ZM1.99983 15C1.99983 14.4477 2.44755 14 2.99983 14H20.9998C21.5521 14 21.9998 14.4477 21.9998 15C21.9998 15.5523 21.5521 16 20.9998 16H2.99983C2.44755 16 1.99983 15.5523 1.99983 15ZM2.99983 19C2.99983 18.4477 3.44755 18 3.99983 18H19.9998C20.5521 18 20.9998 18.4477 20.9998 19C20.9998 19.5523 20.5521 20 19.9998 20H3.99983C3.44755 20 2.99983 19.5523 2.99983 19Z" fill="currentColor"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Concurrent Trie</strong></span><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Supports safe concurrent access and modification.</span></p></div></div></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>10.1 Compressed Trie (Radix Tree)</strong></p>
+        <p>A standard Trie can waste substantial memory when nodes have only one child.</p>
+        <p>A compressed Trie combines consecutive single-child paths into a single edge containing multiple characters, provided no stored word ends at an intermediate node.</p>
+        <p>Consider the words <code>romane</code>, <code>romanus</code> and <code>romulus</code>.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-11.svg" style="aspect-ratio: auto 340 / 308; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>A Radix Tree node can be represented as:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RadixNode</span> {
+    <span class="code-class">Map</span>&lt;<span class="code-class">Character</span>, <span class="code-class">RadixEdge</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">boolean</span> isEndOfWord;
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RadixEdge</span> {
+    <span class="code-class">String</span> label;
+    <span class="code-class">RadixNode</span> destination;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Insertion requires finding the common prefix between the new word and an existing edge label.</p>
+        <p>For example, inserting <code>car</code> followed by <code>cat</code>:</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-12.svg" style="aspect-ratio: auto 340 / 156; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Advantages include fewer nodes, fewer pointer traversals and potentially better cache behavior. The trade-off is more complicated insertion, deletion and edge-label management.</p>
+        <p class="minor-heading"><strong>10.2 Ternary Search Trie (TST)</strong></p>
+        <p>A Ternary Search Trie stores a character and three child references instead of an array or HashMap.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">TernaryNode</span> {
+    <span class="code-keyword">char</span> character;
+    <span class="code-class">TernaryNode</span> left;
+    <span class="code-class">TernaryNode</span> middle;
+    <span class="code-class">TernaryNode</span> right;
+    <span class="code-keyword">boolean</span> isEndOfWord;
+}</code></pre>
+        </div>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-13.svg" style="aspect-ratio: auto 340 / 171; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>The traversal rules are:</p>
+        <ul>
+            <li>If the input character is smaller than the node's character, move left without consuming it.</li>
+            <li>If it is greater, move right without consuming it.</li>
+            <li>If it matches, consume the character and move to the middle child.</li>
+        </ul>
+        <p>A TST combines characteristics of a Binary Search Tree and a Trie.</p>
+        <p>It reduces the number of child references per node, but search performance depends on how well the left and right branches are balanced.</p>
+        <p class="minor-heading"><strong>10.3 Binary Trie</strong></p>
+        <p>A Binary Trie stores values using their binary representations.</p>
+        <p>Every node contains at most two children.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">BinaryTrieNode</span> {
+    <span class="code-class">BinaryTrieNode</span>[] children = <span class="code-keyword">new</span> <span class="code-class">BinaryTrieNode</span>[<span class="code-number">2</span>];
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Suppose we insert the integers 5, 6 and 9 using four-bit representations.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Decimal</th><th>Binary</th></tr></thead>
+            <tbody>
+                <tr><td>5</td><td>0101</td></tr>
+                <tr><td>6</td><td>0110</td></tr>
+                <tr><td>9</td><td>1001</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-14.svg" style="aspect-ratio: auto 340 / 255; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Binary Tries are useful for maximum XOR problems, IP routing, longest binary prefix matching and bitwise searches.</p>
+        <p class="minor-heading"><strong>10.4 Suffix Trie</strong></p>
+        <p>A Suffix Trie stores every suffix of a given string.</p>
+        <p>For example, the string <code>banana</code> has the following non-empty suffixes:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>banana
+anana
+nana
+ana
+na
+a</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Adding a unique terminating character makes suffix boundaries explicit.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>banana$
+anana$
+nana$
+ana$
+na$
+a$
+$</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Once these suffixes are inserted, searching for any substring becomes a prefix-search operation.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>startsWith("nan")   → true
+startsWith("ana")   → true
+startsWith("xyz")   → false</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>For a string of length N:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Operation</th><th>Complexity</th></tr></thead>
+            <tbody>
+                <tr><td>Naive suffix Trie construction</td><td>O(N²)</td></tr>
+                <tr><td>Worst-case space</td><td>O(N²)</td></tr>
+                <tr><td>Substring existence search</td><td>O(M)</td></tr>
+            </tbody>
+        </table></div>
+        <p>M is the length of the substring.</p>
+        <p>Suffix Trees compress the Suffix Trie and can achieve O(N) space with an appropriate edge representation. Suffix Arrays are another more memory-efficient alternative.</p>
+    </div>
+
+    <div class="subheading">11. Advanced Trie algorithms with Java examples</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>11.1 Maximum XOR of two numbers</strong></p>
+        <p>Given an array:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">int</span>[] nums = {<span class="code-number">3</span>, <span class="code-number">10</span>, <span class="code-number">5</span>, <span class="code-number">25</span>, <span class="code-number">2</span>, <span class="code-number">8</span>};</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Find the maximum XOR obtainable from two distinct array positions.</p>
+        <p>A brute-force approach checks every pair in O(N²) time.</p>
+        <p>A Binary Trie improves this to O(N·B), where B is the number of bits.</p>
+        <p>The key observation is:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>0 XOR 1 = 1
+1 XOR 0 = 1
+0 XOR 0 = 0
+1 XOR 1 = 0</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>To maximize the XOR result, prefer the opposite bit at each position, starting from the most significant bit.</p>
+    </div>
+    <div class="dil" id="trie-w3"></div>
+    <div class="intro">
+        <p>Java implementation for non-negative integers:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">MaximumXor</span> {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+        <span class="code-class">Node</span>[] children = <span class="code-keyword">new</span> <span class="code-class">Node</span>[<span class="code-number">2</span>];
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> root = <span class="code-keyword">new</span> <span class="code-class">Node</span>();
+
+    <span class="code-keyword">private</span> <span class="code-keyword">void</span> insert(<span class="code-keyword">int</span> number) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">30</span>; i &gt;= <span class="code-number">0</span>; i--) {
+            <span class="code-keyword">int</span> bit = (number &gt;&gt;&gt; i) &amp; <span class="code-number">1</span>;
+            <span class="code-keyword">if</span> (current.children[bit] == <span class="code-keyword">null</span>) {
+                current.children[bit] = <span class="code-keyword">new</span> <span class="code-class">Node</span>();
+            }
+            current = current.children[bit];
+        }
+    }
+
+    <span class="code-keyword">private</span> <span class="code-keyword">int</span> findMaximumXor(<span class="code-keyword">int</span> number) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">int</span> result = <span class="code-number">0</span>;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">30</span>; i &gt;= <span class="code-number">0</span>; i--) {
+            <span class="code-keyword">int</span> bit = (number &gt;&gt;&gt; i) &amp; <span class="code-number">1</span>;
+            <span class="code-keyword">int</span> opposite = bit ^ <span class="code-number">1</span>;
+            <span class="code-keyword">if</span> (current.children[opposite] != <span class="code-keyword">null</span>) {
+                result |= (<span class="code-number">1</span> &lt;&lt; i);
+                current = current.children[opposite];
+            } <span class="code-keyword">else</span> {
+                current = current.children[bit];
+            }
+        }
+        <span class="code-keyword">return</span> result;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">int</span> maxXor(<span class="code-keyword">int</span>[] nums) {
+        <span class="code-keyword">if</span> (nums.length &lt; <span class="code-number">2</span>) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"At least two numbers required"</span>);
+        }
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num : nums) {
+            <span class="code-keyword">if</span> (num &lt; <span class="code-number">0</span>) {
+                <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(
+                        <span class="code-string">"Only non-negative numbers supported"</span>);
+            }
+        }
+        <span class="code-class">MaximumXor</span> trie = <span class="code-keyword">new</span> <span class="code-class">MaximumXor</span>();
+        trie.insert(nums[<span class="code-number">0</span>]);
+        <span class="code-keyword">int</span> max = <span class="code-number">0</span>;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt; nums.length; i++) {
+            max = <span class="code-class">Math</span>.max(max, trie.findMaximumXor(nums[i]));
+            trie.insert(nums[i]);
+        }
+        <span class="code-keyword">return</span> max;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+        <span class="code-keyword">int</span>[] nums = {<span class="code-number">3</span>, <span class="code-number">10</span>, <span class="code-number">5</span>, <span class="code-number">25</span>, <span class="code-number">2</span>, <span class="code-number">8</span>};
+        <span class="code-class">System</span>.out.println(maxXor(nums)); <span class="code-comment">28</span>
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Here, <code>5 XOR 25 = 28</code>, which is the maximum possible result.</p>
+        <p>Since Java's non-negative integers have at most 31 significant bits, the algorithm is effectively O(N) for fixed-width integers.</p>
+        <p class="minor-heading"><strong>11.2 Wildcard searching</strong></p>
+        <p>Suppose a Trie contains:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>bad
+dad
+mad
+bat
+ball</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>We want to support <code>.</code> as a wildcard representing exactly one character.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>search("bad")  → true
+search(".ad")  → true
+search("b..")  → true
+search("..")   → false
+search("b.l.") → true</code></pre>
+        </div>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-15.svg" style="aspect-ratio: auto 340 / 224; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">The wildcard explores possible branches. Non-wildcard characters restrict the traversal.</span></div></div>
+    <div class="intro">
+        <p>The following methods can be added to the array-based Trie implementation.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> searchPattern(<span class="code-class">String</span> pattern) {
+    <span class="code-keyword">for</span> (<span class="code-keyword">char</span> ch : pattern.toCharArray()) {
+        <span class="code-keyword">if</span> (ch != <span class="code-string">'.'</span> &amp;&amp; (ch &lt; <span class="code-string">'a'</span> || ch &gt; <span class="code-string">'z'</span>)) {
+            <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Invalid pattern character"</span>);
+        }
+    }
+    <span class="code-keyword">return</span> match(root, pattern, <span class="code-number">0</span>);
+}
+
+<span class="code-keyword">private</span> <span class="code-keyword">boolean</span> match(<span class="code-class">TrieNode</span> node, <span class="code-class">String</span> pattern, <span class="code-keyword">int</span> index) {
+    <span class="code-keyword">if</span> (index == pattern.length()) {
+        <span class="code-keyword">return</span> node.isEndOfWord;
+    }
+    <span class="code-keyword">char</span> ch = pattern.charAt(index);
+    <span class="code-keyword">if</span> (ch == <span class="code-string">'.'</span>) {
+        <span class="code-keyword">for</span> (<span class="code-class">TrieNode</span> child : node.children) {
+            <span class="code-keyword">if</span> (child != <span class="code-keyword">null</span> &amp;&amp; match(child, pattern, index + <span class="code-number">1</span>)) {
+                <span class="code-keyword">return</span> <span class="code-keyword">true</span>;
+            }
+        }
+        <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+    }
+    <span class="code-class">TrieNode</span> child = node.children[ch - <span class="code-string">'a'</span>];
+    <span class="code-keyword">return</span> child != <span class="code-keyword">null</span> &amp;&amp; match(child, pattern, index + <span class="code-number">1</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Unlike a normal search, wildcard searching can explore many paths.</p>
+        <p>In a densely populated Trie with W wildcard positions, the worst-case upper bound is O(L·A^W), although traversal is also limited by the nodes actually present.</p>
+        <p class="minor-heading"><strong>11.3 Longest common prefix</strong></p>
+        <p>Given:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>flower
+flow
+flight</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The longest common prefix is <code>fl</code>.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-16.svg" style="aspect-ratio: auto 340 / 166; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>Starting from the root, continue while the current node has exactly one child and is not a terminal node.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> longestCommonPrefix() {
+    <span class="code-class">TrieNode</span> current = root;
+    <span class="code-class">StringBuilder</span> prefix = <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>();
+    <span class="code-keyword">while</span> (current.childCount == <span class="code-number">1</span> &amp;&amp; !current.isEndOfWord) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">26</span>; i++) {
+            <span class="code-keyword">if</span> (current.children[i] != <span class="code-keyword">null</span>) {
+                prefix.append((<span class="code-keyword">char</span>) (<span class="code-string">'a'</span> + i));
+                current = current.children[i];
+                <span class="code-keyword">break</span>;
+            }
+        }
+    }
+    <span class="code-keyword">return</span> prefix.toString();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>After constructing the Trie, finding the longest common prefix requires O(A·P) time, or O(P) for a fixed alphabet.</p>
+        <p class="minor-heading"><strong>11.4 Spell checking using edit distance</strong></p>
+        <p>Tries can also be combined with the Levenshtein Distance algorithm to find words similar to a misspelled input.</p>
+        <p>For example:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>Input: aple
+Maximum edit distance: 1
+
+Possible suggestions:
+    apple
+    ape
+    able</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Instead of calculating edit distance against every dictionary word independently, dynamic programming rows can be propagated along the Trie branches.</p>
+        <p>A branch can be pruned when its minimum achievable edit distance exceeds the allowed threshold.</p>
+        <p>This is an important optimization for dictionary search and fuzzy autocomplete.</p>
+        <p class="minor-heading"><strong>11.5 Multi-pattern searching: Aho–Corasick algorithm</strong></p>
+        <p>Aho–Corasick extends a Trie with failure links and output information.</p>
+        <p>Suppose we want to find these patterns:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>he
+she
+his
+hers</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Inside the text:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>ushers</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Rather than restarting a Trie search from every position, Aho–Corasick uses failure links to determine the longest useful suffix of the current matched prefix.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-17.svg" style="aspect-ratio: auto 340 / 234; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Selected failure links are shown as dashed orange arrows. They avoid restarting matching from scratch.</span></div></div>
+    <div class="intro">
+        <p>After preprocessing the patterns, the text can be searched in O(T + Z) time under standard constant-time transition assumptions, where T is the text length and Z is the number of reported matches.</p>
+        <p>Applications include keyword detection, log scanning, text filtering and intrusion detection.</p>
+    </div>
+
+    <div class="subheading">12. Real-world applications</div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="gap: calc(var(--spacing, 0.25rem) * 3);"><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 20px;"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.875 4.5C7.35418 4.5 4.5 7.35418 4.5 10.875C4.5 14.3958 7.35418 17.25 10.875 17.25C14.3958 17.25 17.25 14.3958 17.25 10.875C17.25 7.35418 14.3958 4.5 10.875 4.5ZM2.5 10.875C2.5 6.24962 6.24962 2.5 10.875 2.5C15.5004 2.5 19.25 6.24962 19.25 10.875C19.25 12.8273 18.582 14.6236 17.462 16.0478L21.2071 19.7929C21.5976 20.1834 21.5976 20.8166 21.2071 21.2071C20.8166 21.5976 20.1834 21.5976 19.7929 21.2071L16.0478 17.462C14.6236 18.582 12.8273 19.25 10.875 19.25C6.24962 19.25 2.5 15.5004 2.5 10.875Z" fill="currentColor"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Search engine autocomplete</strong></span></p><p data-d-component="text">Finds queries beginning with the characters entered by a user. Additional metadata such as search frequency and popularity scores can rank the suggestions.</p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 20px;"><path fill-rule="evenodd" d="M14.447 7.106a1 1 0 0 1 .447 1.341l-4 8a1 1 0 1 1-1.788-.894l4-8a1 1 0 0 1 1.341-.447ZM6.6 7.2a1 1 0 0 1 .2 1.4L4.25 12l2.55 3.4a1 1 0 0 1-1.6 1.2l-3-4a1 1 0 0 1 0-1.2l3-4a1 1 0 0 1 1.4-.2Zm10.8 0a1 1 0 0 1 1.4.2l3 4a1 1 0 0 1 0 1.2l-3 4a1 1 0 0 1-1.6-1.2l2.55-3.4-2.55-3.4a1 1 0 0 1 .2-1.4Z" clip-rule="evenodd"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>IDE code completion</strong></span></p><p data-d-component="text">Searches candidate class names, method names, variable names and symbols using prefixes, combined with language-specific scope and type information.</p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 20px;"><rect width="20" height="8" x="2" y="14" rx="2"></rect><path d="M6.01 18H6"></path><path d="M10.01 18H10"></path><path d="M15 10v4"></path><path d="M17.84 7.17a4 4 0 0 0-5.66 0"></path><path d="M20.66 4.34a8 8 0 0 0-11.31 0"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>IP routing</strong></span></p><p data-d-component="text">Binary and compressed prefix trees support longest-prefix matching to select the most specific matching network route.</p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 20px;"><path d="M22 6.017c0-1.104-.907-2.037-2.049-2l-.594.025c-2.732.148-4.952.705-7.333 1.953l-.512.279-.087.054a1 1 0 0 0 .971 1.737l.092-.046.454-.246C15.195 6.59 17.26 6.106 20 6.016v11.837c-3.034.046-5.42.582-7.99 1.99l-.517.295-.086.056a1 1 0 0 0 1.009 1.715l.09-.047.455-.258c2.105-1.157 4.045-1.645 6.537-1.738l.543-.014a1.995 1.995 0 0 0 1.95-1.8l.009-.198V6.017Z"></path><path d="M2 6.017c0-1.104.907-2.037 2.049-2l.594.025c2.732.148 4.952.705 7.333 1.953l.512.279.087.054a1 1 0 0 1-.971 1.737l-.092-.046-.454-.246C8.805 6.59 6.74 6.106 4 6.016v11.837c3.034.046 5.42.582 7.99 1.99l.517.295.086.056a1 1 0 0 1-1.009 1.715l-.09-.047-.455-.258c-2.105-1.157-4.045-1.644-6.537-1.738l-.543-.014a1.995 1.995 0 0 1-1.95-1.8L2 17.855V6.017Z"></path><path d="M13 7.5v13h-2v-13h2Z"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Dictionaries and spell checkers</strong></span></p><p data-d-component="text">Provides exact word validation, prefix searching and approximate word matching.</p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" style="font-size: 20px;"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"></rect><rect width="20" height="8" x="2" y="14" rx="2" ry="2"></rect><line x1="6" x2="6.01" y1="6" y2="6"></line><line x1="6" x2="6.01" y1="18" y2="18"></line></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>API routing</strong></span></p><p data-d-component="text">Radix-style trees can organize URL paths and route requests to corresponding handlers.</p></div></div><div data-d-component="divider" style="--divider-color: var(--color-border-subtle); --divider-size: 1px;"></div><div data-d-align="start" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-align="center" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height data-d-justify="center" style="border-radius: var(--dil-radius-md); background-color: var(--color-surface-secondary); flex-shrink: 0; height: 40px; width: 40px;"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" data-d-component="icon" style="font-size: 20px;"><path d="M6.00633 5.5C6.02321 5.53319 6.07042 5.60366 6.19525 5.70906C6.42458 5.9027 6.81573 6.12215 7.38659 6.32603C8.5196 6.73067 10.1506 7 12 7C13.8494 7 15.4804 6.73067 16.6134 6.32603C17.1843 6.12215 17.5754 5.9027 17.8048 5.70906C17.9296 5.60366 17.9768 5.53319 17.9937 5.5C17.9768 5.46681 17.9296 5.39634 17.8048 5.29094C17.5754 5.0973 17.1843 4.87785 16.6134 4.67397C15.4804 4.26933 13.8494 4 12 4C10.1506 4 8.5196 4.26933 7.38659 4.67397C6.81573 4.87785 6.42458 5.0973 6.19525 5.29094C6.07042 5.39634 6.02321 5.46681 6.00633 5.5ZM18 7.91726C17.7726 8.02403 17.5333 8.12123 17.2861 8.20951C15.8856 8.70968 14.0166 9 12 9C9.98341 9 8.1144 8.70968 6.71392 8.20951C6.46674 8.12123 6.22738 8.02403 6 7.91726V11.986C6.00906 12.0096 6.04856 12.0852 6.19525 12.2091C6.42458 12.4027 6.81573 12.6221 7.38659 12.826C8.5196 13.2307 10.1506 13.5 12 13.5C13.8494 13.5 15.4804 13.2307 16.6134 12.826C17.1843 12.6221 17.5754 12.4027 17.8048 12.2091C17.9514 12.0852 17.9909 12.0096 18 11.986V7.91726ZM18 14.4173C17.7726 14.524 17.5333 14.6212 17.2861 14.7095C15.8856 15.2097 14.0166 15.5 12 15.5C9.98341 15.5 8.1144 15.2097 6.71392 14.7095C6.46674 14.6212 6.22738 14.524 6 14.4173V18.486C6.00906 18.5096 6.04856 18.5852 6.19525 18.7091C6.42458 18.9027 6.81573 19.1221 7.38659 19.326C8.5196 19.7307 10.1506 20 12 20C13.8494 20 15.4804 19.7307 16.6134 19.326C17.1843 19.1221 17.5754 18.9027 17.8048 18.7091C17.9514 18.5852 17.9909 18.5096 18 18.486V14.4173ZM4 5.5C4 4.74631 4.43048 4.16346 4.90494 3.76283C5.38405 3.35829 6.01803 3.03902 6.71392 2.79049C8.1144 2.29032 9.98341 2 12 2C14.0166 2 15.8856 2.29032 17.2861 2.79049C17.982 3.03902 18.616 3.35829 19.0951 3.76283C19.5695 4.16346 20 4.74631 20 5.5V18.5C20 19.2537 19.5695 19.8365 19.0951 20.2372C18.616 20.6417 17.982 20.961 17.2861 21.2095C15.8856 21.7097 14.0166 22 12 22C9.98341 22 8.1144 21.7097 6.71392 21.2095C6.01803 20.961 5.38405 20.6417 4.90494 20.2372C4.43048 19.8365 4 19.2537 4 18.5V5.5Z" fill="currentColor"></path></svg></div><div data-d-component="box" data-d-direction="col" style="flex: 1 1 0%; gap: calc(var(--spacing, 0.25rem) * 1);"><p data-d-component="text"><span data-d-component="text" data-d-default-strong data-d-inline><strong>Database indexing</strong></span></p><p data-d-component="text">Adaptive Radix Trees and other compressed tree structures can support ordered indexing, point lookups and prefix operations.</p></div></div></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>12.1 Practical example: IP longest-prefix matching</strong></p>
+        <p>Suppose a router contains the following routing table.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Network prefix</th><th>Next hop</th></tr></thead>
+            <tbody>
+                <tr><td>0.0.0.0/0</td><td>Router A</td></tr>
+                <tr><td>10.0.0.0/8</td><td>Router B</td></tr>
+                <tr><td>10.1.0.0/16</td><td>Router C</td></tr>
+                <tr><td>10.1.2.0/24</td><td>Router D</td></tr>
+            </tbody>
+        </table></div>
+        <p>For the destination IP address <code>10.1.2.45</code>, all four routes match.</p>
+        <p>The router should choose the most specific matching prefix.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-18.svg" style="aspect-ratio: auto 340 / 243; color: var(--color-text-prose); width: 100%;"><div data-d-auto-spacing data-d-component="row" data-d-direction="row" data-d-justify="center"><p data-d-component="text" data-d-weight="medium" style="color: var(--color-text-success);">Selected route: 10.1.2.0/24 → Router D</p></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Intermediate binary nodes are omitted for readability.</span></div></div>
+    <div class="intro">
+        <p>An IPv4 Binary Trie requires at most 32 bit transitions for a lookup. IPv6 requires at most 128.</p>
+        <p class="minor-heading"><strong>12.2 Practical example: ranked autocomplete system</strong></p>
+        <p>Basic Trie autocomplete returns words in lexicographical order, which is often not what users want.</p>
+        <p>Suppose a search system contains the following query frequencies:</p>
+    </div>
+    <div class="dil"><div data-d-component="box" data-d-direction="col" style="gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 100px;"><p data-d-component="text" data-d-size="sm">apple</p></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 21px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 100%;"></div></div><div data-d-align="end" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 52px;"><p data-d-component="text" data-d-size="sm" data-d-tabular-nums="true">9,500</p></div></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 100px;"><p data-d-component="text" data-d-size="sm">application</p></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 21px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 75.7895%;"></div></div><div data-d-align="end" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 52px;"><p data-d-component="text" data-d-size="sm" data-d-tabular-nums="true">7,200</p></div></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 100px;"><p data-d-component="text" data-d-size="sm">app store</p></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 21px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 64.2105%;"></div></div><div data-d-align="end" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 52px;"><p data-d-component="text" data-d-size="sm" data-d-tabular-nums="true">6,100</p></div></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 100px;"><p data-d-component="text" data-d-size="sm">apply</p></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 21px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 29.4737%;"></div></div><div data-d-align="end" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 52px;"><p data-d-component="text" data-d-size="sm" data-d-tabular-nums="true">2,800</p></div></div><div data-d-align="center" data-d-auto-spacing data-d-component="row" data-d-direction="row"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 100px;"><p data-d-component="text" data-d-size="sm">appointment</p></div><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: var(--color-surface-tertiary); flex: 1 1 0%; height: 21px;"><div data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width data-d-has-height style="border-radius: var(--dil-radius-sm); background-color: rgb(37, 99, 235); flex-shrink: 0; height: 100%; width: 11.5789%;"></div></div><div data-d-align="end" data-d-auto-spacing data-d-component="box" data-d-direction="col" data-d-has-width style="width: 52px;"><p data-d-component="text" data-d-size="sm" data-d-tabular-nums="true">1,100</p></div></div><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Illustrative search popularity scores.</span></div></div>
+    <div class="intro">
+        <p>For fast ranked autocomplete, each node could cache its top K suggestions.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RankedTrieNode</span> {
+    <span class="code-class">Map</span>&lt;<span class="code-class">Character</span>, <span class="code-class">RankedTrieNode</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <span class="code-keyword">boolean</span> isEndOfWord;
+    <span class="code-keyword">long</span> frequency;
+    <span class="code-class">List</span>&lt;<span class="code-class">Suggestion</span>&gt; topSuggestions = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">record</span> <span class="code-class">Suggestion</span>(<span class="code-class">String</span> word, <span class="code-keyword">long</span> score) {}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Then the retrieval operation becomes:</p>
+        <ol>
+            <li>Locate the requested prefix.</li>
+            <li>Read the cached top suggestions.</li>
+            <li>Return the highest-ranked entries.</li>
+        </ol>
+        <p>With a valid top-K cache already maintained, this takes O(P + K) time when returning references to existing suggestions.</p>
+        <p>The trade-off is additional memory and more expensive updates when popularity scores change.</p>
+        <p>A production autocomplete service might use the following architecture.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-19.svg" style="aspect-ratio: auto 340 / 352; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>For read-heavy systems, a new Trie snapshot can be constructed in the background and atomically swapped into service, allowing readers to continue using the previous snapshot until the new version is ready.</p>
+    </div>
+
+    <div class="subheading">13. Thread-safe and concurrent Trie in Java</div>
+    <div class="intro">
+        <p>The original implementation is not thread-safe.</p>
+        <p>Consider two threads inserting <code>car</code> and <code>cat</code> into an empty Trie simultaneously.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-20.svg" style="aspect-ratio: auto 340 / 268; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p>This race condition occurs because the following check-then-act operation is not atomic.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">if</span> (current.children[index] == <span class="code-keyword">null</span>) {
+    current.children[index] = <span class="code-keyword">new</span> <span class="code-class">TrieNode</span>();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Two threads can create separate nodes for the same character. The losing node and its subsequent modifications may become unreachable.</p>
+        <p class="minor-heading"><strong>13.1 ReadWriteLock implementation</strong></p>
+        <p>One solution is to allow concurrent readers but require exclusive access for mutations.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ConcurrentTrie</span> {
+    <span class="code-keyword">private</span> <span class="code-class">Trie</span> trie = <span class="code-keyword">new</span> <span class="code-class">Trie</span>();
+    <span class="code-keyword">private</span> <span class="code-class">ReentrantReadWriteLock</span> lock = <span class="code-keyword">new</span> <span class="code-class">ReentrantReadWriteLock</span>();
+    <span class="code-keyword">private</span> <span class="code-class">Lock</span> readLock = lock.readLock();
+    <span class="code-keyword">private</span> <span class="code-class">Lock</span> writeLock = lock.writeLock();
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> insert(<span class="code-class">String</span> word) {
+        writeLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.insert(word);
+        } <span class="code-keyword">finally</span> {
+            writeLock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> delete(<span class="code-class">String</span> word) {
+        writeLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.delete(word);
+        } <span class="code-keyword">finally</span> {
+            writeLock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> search(<span class="code-class">String</span> word) {
+        readLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.search(word);
+        } <span class="code-keyword">finally</span> {
+            readLock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> startsWith(<span class="code-class">String</span> prefix) {
+        readLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.startsWith(prefix);
+        } <span class="code-keyword">finally</span> {
+            readLock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; autocomplete(<span class="code-class">String</span> prefix, <span class="code-keyword">int</span> limit) {
+        readLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.autocomplete(prefix, limit);
+        } <span class="code-keyword">finally</span> {
+            readLock.unlock();
+        }
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">int</span> size() {
+        readLock.lock();
+        <span class="code-keyword">try</span> {
+            <span class="code-keyword">return</span> trie.size();
+        } <span class="code-keyword">finally</span> {
+            readLock.unlock();
+        }
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This provides a straightforward thread-safe wrapper around the original Trie.</p>
+        <p>The main limitation is that a write locks the entire Trie, even when two writers are modifying unrelated branches.</p>
+        <p class="minor-heading"><strong>13.2 Fine-grained concurrency using ConcurrentHashMap</strong></p>
+        <p>For an insert-only Trie, we can use atomic child creation through <code>ConcurrentHashMap.computeIfAbsent()</code>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ConcurrentInsertTrie</span> {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
+        <span class="code-class">ConcurrentHashMap</span>&lt;<span class="code-class">Character</span>, <span class="code-class">Node</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">ConcurrentHashMap</span>&lt;&gt;();
+        <span class="code-class">AtomicBoolean</span> isEndOfWord = <span class="code-keyword">new</span> <span class="code-class">AtomicBoolean</span>(<span class="code-keyword">false</span>);
+    }
+
+    <span class="code-keyword">private</span> <span class="code-class">Node</span> root = <span class="code-keyword">new</span> <span class="code-class">Node</span>();
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> insert(<span class="code-class">String</span> word) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; word.length(); i++) {
+            <span class="code-keyword">char</span> ch = word.charAt(i);
+            current = current.children.computeIfAbsent(ch, key -&gt; <span class="code-keyword">new</span> <span class="code-class">Node</span>());
+        }
+        <span class="code-keyword">return</span> current.isEndOfWord.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>);
+    }
+
+    <span class="code-keyword">public</span> <span class="code-keyword">boolean</span> search(<span class="code-class">String</span> word) {
+        <span class="code-class">Node</span> current = root;
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; word.length(); i++) {
+            current = current.children.get(word.charAt(i));
+            <span class="code-keyword">if</span> (current == <span class="code-keyword">null</span>) {
+                <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+            }
+        }
+        <span class="code-keyword">return</span> current.isEndOfWord.get();
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This prevents competing threads from overwriting each other's child nodes.</p>
+        <p>However, simply replacing HashMap with ConcurrentHashMap does not make all Trie operations atomic. Prefix counts, deletion, pruning and consistent traversal require additional coordination.</p>
+        <p>In particular, a pruning thread must not remove a node into which another thread is concurrently inserting.</p>
+        <p class="minor-heading"><strong>13.3 Immutable and Persistent Tries</strong></p>
+        <p>Another approach is to use immutable nodes and create modified copies only along the affected path.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-21.svg" style="aspect-ratio: auto 340 / 240; color: var(--color-text-prose); width: 100%;"><span data-d-component="caption" data-d-size="lg" data-d-weight="normal">Conceptual structural sharing: unchanged branches can be referenced by multiple versions.</span></div></div>
+    <div class="intro">
+        <p>The essential mechanism is path copying. For example, when adding <code>car</code> to a Trie containing <code>cat</code> and <code>dog</code>, create a new root, copy the <code>c</code> and <code>a</code> nodes, add <code>r</code> to the copied <code>a</code> node and retain references to the existing <code>t</code> and <code>dog</code> subtree.</p>
+        <p>An <code>AtomicReference</code> can then publish the new root.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">while</span> (<span class="code-keyword">true</span>) {
+    <span class="code-class">ImmutableNode</span> oldRoot = root.get();
+    <span class="code-class">ImmutableNode</span> newRoot = insertByCopyingPath(oldRoot, word);
+    <span class="code-keyword">if</span> (root.compareAndSet(oldRoot, newRoot)) {
+        <span class="code-keyword">break</span>;
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Readers work with a consistent immutable snapshot. Writers use CAS to detect conflicting root changes.</p>
+        <p>This is useful for read-heavy systems, versioning, snapshots and non-blocking publication of updates, at the cost of additional allocation and possible writer retries.</p>
+    </div>
+
+    <div class="subheading">14. Trie vs other data structures</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>14.1 Trie vs HashMap vs Balanced Binary Search Tree</strong></p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Feature</th><th>Trie</th><th>HashMap</th><th>Balanced BST</th></tr></thead>
+            <tbody>
+                <tr><td>Exact string search</td><td>O(L)</td><td>O(L) expected*</td><td>O(L log N) worst case</td></tr>
+                <tr><td>Insert</td><td>O(L)</td><td>O(L) expected*</td><td>O(L log N) worst case</td></tr>
+                <tr><td>Prefix existence</td><td>O(P)</td><td>O(N·P) scan</td><td>O(P log N) upper bound</td></tr>
+                <tr><td>Prefix enumeration</td><td>Native</td><td>Requires scanning</td><td>Ordered range scan</td></tr>
+                <tr><td>Sorted traversal</td><td>Supported</td><td>Not native</td><td>Native</td></tr>
+                <tr><td>Shared prefixes</td><td>Yes</td><td>No</td><td>No</td></tr>
+                <tr><td>Memory overhead</td><td>Often high</td><td>Moderate to high</td><td>Per-node overhead</td></tr>
+                <tr><td>Range queries</td><td>Limited</td><td>Poor</td><td>Good</td></tr>
+            </tbody>
+        </table></div>
+        <p>* HashMap operations are commonly described as expected O(1) with respect to the number of entries. However, computing an uncached hash of a string takes O(L), and equality comparisons may also depend on string length. Java strings can cache their hash codes.</p>
+    </div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><div data-d-component="title" data-d-size="sm" data-d-weight="semibold"><strong>How different structures store strings</strong></div><img alt="" data-d-component="svg" src="../static/trie-22.svg" style="aspect-ratio: auto 340 / 260; color: var(--color-text-prose); width: 100%;"></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>14.2 Why not just use a HashMap?</strong></p>
+        <p>Suppose there are one million dictionary words.</p>
+        <p>Checking an exact word with a HashMap is efficient.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>dictionary.containsKey(<span class="code-string">"application"</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>However, retrieving every word beginning with <code>app</code> generally requires scanning the keys.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>dictionary.keySet().stream().filter(word -&gt; word.startsWith(<span class="code-string">"app"</span>)).toList();</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>A Trie can directly locate the matching prefix and explore only the relevant subtree.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>trie.autocomplete(<span class="code-string">"app"</span>, <span class="code-number">10</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This is the fundamental advantage of a Trie over a HashMap.</p>
+        <p class="minor-heading"><strong>14.3 Why not use a sorted array?</strong></p>
+        <p>A sorted array is also a good solution for prefix searching.</p>
+        <p>Binary search can find the beginning of a prefix range, followed by sequential traversal of the matching entries.</p>
+        <p>A sorted array may have better cache locality, lower memory overhead and simpler storage. Its major disadvantage is expensive insertion or deletion in the middle of the array.</p>
+        <p>A Trie is attractive when the dictionary is dynamic and prefix operations are central to the application's workload.</p>
+    </div>
+
+    <div class="subheading">15. Advantages and disadvantages</div>
+    <div class="intro">
+        <p class="minor-heading"><strong><strong> Advantages</strong></strong></p>
+        <ul>
+            <li>Efficient prefix searching</li>
+            <li>Search cost independent of word count in the standard model</li>
+            <li>Shares common prefixes</li>
+            <li>Natural autocomplete support</li>
+            <li>Lexicographical traversal</li>
+            <li>Efficient longest-prefix matching</li>
+            <li>Supports wildcard and fuzzy searching</li>
+        </ul>
+        <p class="minor-heading"><strong><strong> Disadvantages</strong></strong></p>
+        <ul>
+            <li>High per-node memory overhead</li>
+            <li>Potentially poor cache locality</li>
+            <li>More complicated deletion</li>
+            <li>Alphabet representation challenges</li>
+            <li>Recursive traversal can overflow the stack</li>
+            <li>Concurrent pruning is complex</li>
+            <li>May be slower than HashMap for exact lookups</li>
+        </ul>
+    </div>
+
+    <div class="subheading">16. Common implementation mistakes</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Mistake</th><th>Consequence</th></tr></thead>
+            <tbody>
+                <tr><td>Not maintaining <code>isEndOfWord</code></td><td>Prefixes are incorrectly recognized as complete words</td></tr>
+                <tr><td>Deleting a shared node</td><td>Other stored words are lost</td></tr>
+                <tr><td>Incrementing counts for duplicate insertions</td><td>Incorrect size and prefix counts</td></tr>
+                <tr><td>Forgetting DFS backtracking</td><td>Incorrect autocomplete results</td></tr>
+                <tr><td>Assuming every character is lowercase a-z</td><td>Invalid array indexes</td></tr>
+                <tr><td>Using HashMap and expecting sorted traversal</td><td>Incorrect ordering assumptions</td></tr>
+                <tr><td>Ignoring Unicode normalization</td><td>Visually equivalent strings may not match</td></tr>
+                <tr><td>Using unbounded recursion</td><td>Possible <code>StackOverflowError</code></td></tr>
+                <tr><td>Ignoring concurrent updates</td><td>Lost updates or inconsistent metadata</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>Important edge cases to test</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-class">Trie</span> trie = <span class="code-keyword">new</span> <span class="code-class">Trie</span>();
+assert trie.isEmpty();
+assert trie.insert(<span class="code-string">"app"</span>);
+assert !trie.insert(<span class="code-string">"app"</span>);  <span class="code-comment">Duplicate</span>
+assert trie.insert(<span class="code-string">"apple"</span>);
+assert trie.size() == <span class="code-number">2</span>;
+assert trie.search(<span class="code-string">"app"</span>);
+assert trie.startsWith(<span class="code-string">"ap"</span>);
+assert !trie.search(<span class="code-string">"ap"</span>);
+assert trie.countWordsWithPrefix(<span class="code-string">"app"</span>) == <span class="code-number">2</span>;
+assert trie.delete(<span class="code-string">"app"</span>);
+assert !trie.search(<span class="code-string">"app"</span>);
+assert trie.search(<span class="code-string">"apple"</span>);
+assert !trie.delete(<span class="code-string">"unknown"</span>);
+assert trie.delete(<span class="code-string">"apple"</span>);
+assert trie.isEmpty();
+assert trie.insert(<span class="code-string">""</span>);
+assert trie.search(<span class="code-string">""</span>);
+assert trie.size() == <span class="code-number">1</span>;
+assert trie.delete(<span class="code-string">""</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Run Java with assertions enabled using the <code>-ea</code> JVM option.</p>
+    </div>
+
+    <div class="subheading">17. Common Trie interview problems</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Problem</th><th>Difficulty</th><th>Main technique</th></tr></thead>
+            <tbody>
+                <tr><td>Implement Trie</td><td>Medium</td><td>Insert, search, prefix</td></tr>
+                <tr><td>Design Add and Search Words</td><td>Medium</td><td>Trie + DFS</td></tr>
+                <tr><td>Replace Words</td><td>Medium</td><td>Shortest prefix matching</td></tr>
+                <tr><td>Map Sum Pairs</td><td>Medium</td><td>Subtree aggregate values</td></tr>
+                <tr><td>Search Suggestions System</td><td>Medium</td><td>Prefix + ordered DFS</td></tr>
+                <tr><td>Maximum XOR of Two Numbers</td><td>Medium</td><td>Binary Trie</td></tr>
+                <tr><td>Longest Word in Dictionary</td><td>Medium</td><td>Prefix validation</td></tr>
+                <tr><td>Word Search II</td><td>Hard</td><td>Trie + backtracking</td></tr>
+                <tr><td>Palindrome Pairs</td><td>Hard</td><td>Reverse Trie</td></tr>
+                <tr><td>Stream of Characters</td><td>Hard</td><td>Reverse Trie or Aho–Corasick</td></tr>
+                <tr><td>Maximum XOR With an Element From Array</td><td>Hard</td><td>Binary Trie + offline queries</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">18. When should you use a Trie?</div>
+    <div class="dil"><div data-d-component="card" data-d-direction="col" data-d-has-border data-d-variant="default" style="border: 1px solid var(--color-border); border-radius: var(--dil-radius-xl); padding-block: calc(var(--spacing, 0.25rem) * 4); padding-inline: calc(var(--spacing, 0.25rem) * 4); background-color: var(--color-surface-elevated); gap: calc(var(--spacing, 0.25rem) * 2);"><img alt="" data-d-component="svg" src="../static/trie-23.svg" style="aspect-ratio: auto 340 / 292; color: var(--color-text-prose); width: 100%;"></div></div>
+
+    <div class="subheading">19. Summary cheat sheet</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Property</th><th>Trie</th></tr></thead>
+            <tbody>
+                <tr><td>Classification</td><td>Non-linear, tree-based data structure</td></tr>
+                <tr><td>Other name</td><td>Prefix Tree, Digital Tree</td></tr>
+                <tr><td>Root</td><td>Empty prefix</td></tr>
+                <tr><td>Node</td><td>Children + terminal flag</td></tr>
+                <tr><td>Maximum children</td><td>Alphabet size</td></tr>
+                <tr><td>Tree height</td><td>Maximum key length</td></tr>
+                <tr><td>Insertion</td><td>O(L)</td></tr>
+                <tr><td>Exact search</td><td>O(L)</td></tr>
+                <tr><td>Deletion</td><td>O(L), fixed alphabet</td></tr>
+                <tr><td>Prefix search</td><td>O(P)</td></tr>
+                <tr><td>Space</td><td>O(A·V) for array-based nodes</td></tr>
+                <tr><td>Traversal</td><td>DFS or BFS</td></tr>
+                <tr><td>Sorted retrieval</td><td>DFS with ordered children</td></tr>
+                <tr><td>Balancing required</td><td>No</td></tr>
+                <tr><td>Duplicate support</td><td>Optional, using frequency counters</td></tr>
+                <tr><td>Best suited for</td><td>Prefix-based operations</td></tr>
+            </tbody>
+        </table></div>
+        <p>The most important difference between a Trie and other search data structures is that <strong>a Trie organizes keys by their internal structure rather than treating each key as an independent value.</strong></p>
+        <p>A HashMap answers whether a complete key exists. A Binary Search Tree organizes keys according to their ordering. A Trie additionally understands how keys are related through their common prefixes, making it especially valuable for autocomplete, dictionary searching and longest-prefix matching.</p>
+    </div>
+</div>
+</body>
+</html>
