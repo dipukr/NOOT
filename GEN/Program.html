@@ -6,6 +6,13 @@
 <title>Programs</title>
 <link rel="stylesheet" href="../src/styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+.code-wrapper pre, .code-wrapper code { font-family: "Code Saver", "Courier New", monospace; }
+.code-wrapper pre { font-size: 17px; }
+@media (max-width: 800px) {
+    .code-wrapper pre { font-size: 13px; }
+}
+</style>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -26,12 +33,12 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>All array-index ranges use inclusive bounds unless otherwise stated.</p>
     </div>
 
-    <div class="subheading"><span>Two Sum</span><span class="pill-tag pill-easy">Easy</span></div>
+    <div class="subheading"><span>Two Sum</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/two-sum/">Leet 1</a><span class="pill-tag pill-easy">Easy</span></div>
 
     <div class="intro">
-        <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, find two different elements whose sum equals <code>target</code>. The same element cannot be used twice, and each method returns <code>null</code> when no such pair exists.</p>
+        <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, find two different elements whose sum equals <code>target</code>. <br>The same element cannot be used twice, and each method returns <code>null</code> when no such pair exists.</p>
         <p><strong>Input:</strong> <code>nums = [2, 7, 11, 15]</code>, <code>target = 9</code></p>
-        <p><strong>Output:</strong> <code>[0, 1]</code> from <code>twoSum</code> and <code>twoSumOP</code>, <code>[2, 7]</code> from <code>twoSumTP</code> and <code>twoSumBS</code></p>
+        <p><strong>Output:</strong> <code>[0, 1]</code> from brute force and hash map, <code>[2, 7]</code> from two pointers and binary search</p>
         <p>Because <code>nums[0] + nums[1] = 2 + 7 = 9</code>.</p>
         <p><strong>Constraints:</strong></p>
         <ul>
@@ -49,11 +56,11 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
         <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = i + <span class="code-number">1</span>; j &lt; nums.length; j++)
             <span class="code-keyword">if</span> (nums[i] + nums[j] == target)
-                <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {i, j};
+                <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(i, j);
     <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
 }</code></pre>
         </div>
@@ -66,11 +73,11 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumOP(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
     <span class="code-keyword">var</span> complements = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
         <span class="code-keyword">if</span> (complements.containsKey(nums[i]))
-            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {complements.get(nums[i]), i};
+            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(complements.get(nums[i]), i);
         complements.put(target - nums[i], i);
     }
     <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
@@ -85,14 +92,14 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumTP(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
     <span class="code-class">Arrays</span>.sort(nums);
     <span class="code-keyword">int</span> lhs = <span class="code-number">0</span>;
     <span class="code-keyword">int</span> rhs = nums.length - <span class="code-number">1</span>;
     <span class="code-keyword">while</span> (lhs &lt; rhs) {
         <span class="code-keyword">int</span> sum = nums[lhs] + nums[rhs];
         <span class="code-keyword">if</span> (sum == target)
-            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {nums[lhs], nums[rhs]};
+            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(nums[lhs], nums[rhs]);
         <span class="code-keyword">if</span> (sum &lt; target) lhs += <span class="code-number">1</span>;
         <span class="code-keyword">if</span> (sum &gt; target) rhs -= <span class="code-number">1</span>;
     }
@@ -108,13 +115,13 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] twoSumBS(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
     <span class="code-class">Arrays</span>.sort(nums);
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
         <span class="code-keyword">int</span> other = target - nums[i];
         <span class="code-keyword">int</span> found = <span class="code-class">Arrays</span>.binarySearch(nums, i + <span class="code-number">1</span>, nums.length, other);
         <span class="code-keyword">if</span> (found &gt;= <span class="code-number">0</span>)
-            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-keyword">int</span>[] {nums[i], other};
+            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(nums[i], other);
     }
     <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
 }</code></pre>
@@ -122,7 +129,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
 
 
-    <div class="subheading"><span>Find all missing numbers</span><span class="pill-tag pill-easy">Easy</span></div>
+    <div class="subheading"><span>Find all missing numbers</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/">Leet 448</a><span class="pill-tag pill-easy">Easy</span></div>
 
     <div class="intro">
         <p>Given an array <code>nums</code> of <code>n</code> integers where every value lies in the range <code>1</code> to <code>n</code>, return all numbers in that range that do not appear in the array. Some values may appear more than once, which is why others are missing.</p>
@@ -164,7 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbersNM(<span class="code-keyword">int</span>[] nums) {
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbers(<span class="code-keyword">int</span>[] nums) {
     <span class="code-keyword">var</span> missingNums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
         <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]);
@@ -224,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumberNM(<span class="code-keyword">int</span>[] nums) {
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumber(<span class="code-keyword">int</span>[] nums) {
     <span class="code-keyword">int</span> smallest = nums.length;
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
         <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]) % nums.length;
@@ -242,7 +249,7 @@ document.addEventListener("DOMContentLoaded", function () {
     </div>
 
 
-    <div class="subheading"><span>String compression</span><span class="pill-tag pill-medium">Medium</span></div>
+    <div class="subheading"><span>String compression</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/string-compression-iii/">Leet 3163</a><span class="pill-tag pill-medium">Medium</span></div>
 
     <div class="intro">
         <p>Given a string <code>word</code>, compress it by replacing each run of the same character with the run's length followed by the character. A run can be at most 9 characters long, so a longer run is split into several pieces: 14 a's become <code>9a5a</code>.</p>
@@ -263,8 +270,7 @@ document.addEventListener("DOMContentLoaded", function () {
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> compressedString(<span class="code-class">String</span> word) {
-    <span class="code-keyword">if</span> (word.length() == <span class="code-number">1</span>)
-        <span class="code-keyword">return</span> <span class="code-string">&quot;1&quot;</span> + word;
+    <span class="code-keyword">if</span> (word.length() == <span class="code-number">1</span>) <span class="code-keyword">return</span> <span class="code-string">&quot;1&quot;</span> + word;
     <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">StringBuilder</span>();
     <span class="code-keyword">int</span> i = <span class="code-number">1</span>, count = <span class="code-number">1</span>;
     <span class="code-keyword">char</span> prevChar = word.charAt(<span class="code-number">0</span>);
@@ -285,6 +291,109 @@ document.addEventListener("DOMContentLoaded", function () {
         prevChar = currChar;
     }
     <span class="code-keyword">return</span> <span class="code-class">String</span>.valueOf(result);
+}</code></pre>
+        </div>
+    </div>
+
+
+    <div class="subheading"><span>Maximum subarray sum</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/maximum-subarray/">Leet 53</a><span class="pill-tag pill-medium">Medium</span></div>
+
+    <div class="intro">
+        <p>Given an integer array <code>data</code>, find the contiguous non-empty subarray with the largest sum and return that sum.</p>
+        <p><strong>Input:</strong> <code>data = [-2, 1, -3, 4, -1, 2, 1, -5, 4]</code></p>
+        <p><strong>Output:</strong> <code>6</code></p>
+        <p>Because the subarray <code>[4, -1, 2, 1]</code> has the largest sum, <code>4 - 1 + 2 + 1 = 6</code>. When every element is negative, the answer is the largest single element.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="1 \le \text{data.length} \le 10^5">1 ≤ data.length ≤ 10^5</span></li>
+            <li><span class="math" data-tex="-10^4 \le \text{data}[i] \le 10^4">-10^4 ≤ data[i] ≤ 10^4</span></li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Brute force</strong></p>
+        <p>Tries every subarray <code>[i, j]</code> and adds up its elements in a third loop.</p>
+        <p>Time <span class="math" data-tex="O(n^3)">O(n^3)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxSubarraySum(<span class="code-keyword">int</span>[] data) {
+    <span class="code-keyword">int</span> maxSum = <span class="code-class">Integer</span>.MIN_VALUE;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; data.length; i++) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = i; j &lt; data.length; j++) {
+            <span class="code-keyword">int</span> localSum = <span class="code-number">0</span>;
+            <span class="code-keyword">for</span> (<span class="code-keyword">int</span> k = i; k &lt;= j; k++)
+                localSum += data[k];
+            maxSum = <span class="code-class">Math</span>.max(maxSum, localSum);
+        }
+    }
+    <span class="code-keyword">return</span> maxSum;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Prefix sum</strong></p>
+        <p><code>getPrefixSum</code> stores in <code>sum[i]</code> the total of <code>data[0..i]</code>, so the sum of any subarray <code>[i, j]</code> is <code>sum[j] - sum[i - 1]</code> in constant time. It still tries every pair <code>(i, j)</code>.</p>
+        <p>Time <span class="math" data-tex="O(n^2)">O(n^2)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span>[] getPrefixSum(<span class="code-keyword">int</span>[] data) {
+    <span class="code-keyword">int</span>[] sum = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[data.length];
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; data.length; i++)
+        sum[i] = data[i] + (i == <span class="code-number">0</span> ? <span class="code-number">0</span> : sum[i - <span class="code-number">1</span>]);
+    <span class="code-keyword">return</span> sum;
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">int</span> maxSubarraySum(<span class="code-keyword">int</span>[] data) {
+    <span class="code-keyword">int</span>[] sum = getPrefixSum(data);
+    <span class="code-keyword">int</span> maxSum = <span class="code-class">Integer</span>.MIN_VALUE;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; data.length; i++) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = i; j &lt; data.length; j++) {
+            <span class="code-keyword">int</span> currSum = sum[j] - (i == <span class="code-number">0</span> ? <span class="code-number">0</span> : sum[i - <span class="code-number">1</span>]);
+            maxSum = <span class="code-class">Math</span>.max(maxSum, currSum);
+        }
+    }
+    <span class="code-keyword">return</span> maxSum;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Sliding window</strong></p>
+        <p>Grows the window <code>[low, high]</code> one element at a time and reads its sum from the prefix sums. A window whose sum is negative can only lower any subarray that extends it, so it is dropped and the next window starts at <code>high + 1</code>.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> for the prefix sums.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxSubarraySum(<span class="code-keyword">int</span>[] data) {
+    <span class="code-keyword">int</span>[] sum = getPrefixSum(data);
+    <span class="code-keyword">int</span> low = <span class="code-number">0</span>;
+    <span class="code-keyword">int</span> max = <span class="code-class">Integer</span>.MIN_VALUE;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> high = <span class="code-number">0</span>; high &lt; data.length; high++) {
+        <span class="code-keyword">int</span> wsum = sum[high] - (low == <span class="code-number">0</span> ? <span class="code-number">0</span> : sum[low - <span class="code-number">1</span>]);
+        max = <span class="code-class">Math</span>.max(max, wsum);
+        <span class="code-keyword">if</span> (wsum &lt; <span class="code-number">0</span>)
+            low = high + <span class="code-number">1</span>;
+    }
+    <span class="code-keyword">return</span> max;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Kadane's algorithm</strong></p>
+        <p>Keeps <code>currSum</code>, the best sum of a subarray ending at <code>i</code>: either <code>data[i]</code> alone or <code>data[i]</code> added to the best subarray ending at <code>i - 1</code>. The answer is the largest <code>currSum</code> seen.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> maxSubarraySum(<span class="code-keyword">int</span>[] data) {
+    <span class="code-keyword">int</span> currSum = data[<span class="code-number">0</span>];
+    <span class="code-keyword">int</span> maxSum = data[<span class="code-number">0</span>];
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt; data.length; i++) {
+        currSum = <span class="code-class">Math</span>.max(data[i], currSum + data[i]);
+        maxSum = <span class="code-class">Math</span>.max(maxSum, currSum);
+    }
+    <span class="code-keyword">return</span> maxSum;
 }</code></pre>
         </div>
     </div>
