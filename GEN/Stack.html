@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stack</title>
 <link rel="stylesheet" href="../src/styles.css">
+<style>
+/* Code Saver is a commercial font with no web copy, so it shows only where it is installed; elsewhere the site's Courier New is used */
+.code-wrapper pre, .code-wrapper code, .intro code { font-family: "Code Saver", "Courier New", Consolas, monospace; }
+</style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
@@ -692,6 +696,43 @@ Removal order:
     <div class="svg-diagram">
         <img src="../static/stack-balanced.svg" alt="Balanced brackets for {[()]}: push {, push [, push (, then ) pops (, ] pops [, } pops {, leaving the stack empty so all brackets matched" style="width:100%;max-width:576px">
     </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Balanced parentheses with helper methods</strong></p>
+        <p>The check is split into small helpers: <code>left</code> and <code>right</code> tell whether a character is an opening or a closing bracket, and <code>match</code> checks that a closing bracket fits the opening bracket on top of the stack. It peeks first and pops only after a match. It treats any character that is not a bracket as an error.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> left(<span class="code-keyword">char</span> c)  {<span class="code-keyword">return</span> c == <span class="code-string">'('</span> || c == <span class="code-string">'{'</span> || c == <span class="code-string">'['</span>;}
+<span class="code-keyword">public</span> <span class="code-keyword">boolean</span> right(<span class="code-keyword">char</span> c) {<span class="code-keyword">return</span> c == <span class="code-string">')'</span> || c == <span class="code-string">'}'</span> || c == <span class="code-string">']'</span>;}
+
+<span class="code-keyword">public</span> <span class="code-keyword">boolean</span> match(<span class="code-keyword">char</span> a, <span class="code-keyword">char</span> b) {
+    <span class="code-keyword">switch</span> (a) {
+    <span class="code-keyword">case</span> <span class="code-string">')'</span>: <span class="code-keyword">return</span> b == <span class="code-string">'('</span>;
+    <span class="code-keyword">case</span> <span class="code-string">'}'</span>: <span class="code-keyword">return</span> b == <span class="code-string">'{'</span>;
+    <span class="code-keyword">case</span> <span class="code-string">']'</span>: <span class="code-keyword">return</span> b == <span class="code-string">'['</span>;
+    }
+    <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBalanced(<span class="code-class">String</span> expression) {
+    <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">Stack</span>&lt;<span class="code-class">Character</span>&gt;();
+    <span class="code-keyword">for</span> (<span class="code-keyword">char</span> ch: expression.toCharArray()) {
+        <span class="code-keyword">if</span> (left(ch)) stack.push(ch);
+        <span class="code-keyword">else</span> <span class="code-keyword">if</span> (right(ch)) {
+            <span class="code-keyword">if</span> (stack.isEmpty() || !match(ch, stack.peek()))
+                <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
+            <span class="code-keyword">else</span> stack.pop();
+        } <span class="code-keyword">else</span> <span class="code-class">Error</span>.fatal(<span class="code-string">&quot;illegal expression&quot;</span>);
+    }
+    <span class="code-keyword">return</span> stack.isEmpty();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Time:</strong> O(n) | <strong>Auxiliary space:</strong> O(n)</p>
+        <p class="minor-heading"><strong>Modern Java switch expression</strong></p>
+        <p>The same algorithm in one method, using a switch with arrow labels (Java 14+): one case lists all three opening brackets, another all three closing brackets, and <code>default</code> skips any character that is not a bracket.</p>
+    </div>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public</span> <span class="code-keyword">boolean</span> isBalanced(<span class="code-class">String</span> expression) {
@@ -703,7 +744,9 @@ Removal order:
                 <span class="code-keyword">if</span> (stack.isEmpty())
                     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
                 <span class="code-keyword">char</span> open = stack.pop();
-                <span class="code-keyword">if</span> ((c == <span class="code-string">')'</span> &amp;&amp; open != <span class="code-string">'('</span>) || (c == <span class="code-string">']'</span> &amp;&amp; open != <span class="code-string">'['</span>) || (c == <span class="code-string">'}'</span> &amp;&amp; open != <span class="code-string">'{'</span>))
+                <span class="code-keyword">if</span> ((c == <span class="code-string">')'</span> &amp;&amp; open != <span class="code-string">'('</span>) ||
+                    (c == <span class="code-string">']'</span> &amp;&amp; open != <span class="code-string">'['</span>) ||
+                    (c == <span class="code-string">'}'</span> &amp;&amp; open != <span class="code-string">'{'</span>))
                     <span class="code-keyword">return</span> <span class="code-keyword">false</span>;
             }
             <span class="code-keyword">default</span> -&gt; {}    <span class="code-comment">Ignore non-bracket characters</span>
@@ -777,6 +820,51 @@ evaluatePostfix(<span class="code-string">"20 5 /"</span>);        <span class="
         <p>The order in which operands are popped is important. For subtraction and division, the first popped value is the <strong>right operand</strong>, not the left.</p>
         <p><strong>Time:</strong> O(n) | <strong>Auxiliary space:</strong> O(n)</p>
         <p>The reverse approach can evaluate prefix notation by scanning from right to left. To convert infix notation to postfix notation, we can use the <strong>shunting-yard algorithm</strong>, which maintains a separate stack for operators.</p>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Prefix expression evaluation</strong></p>
+        <p>In prefix notation the operator comes before its operands, so <code>* + 5 3 2</code> means <code>(5 + 3) * 2</code>. Scan the expression from right to left: push every operand, and on an operator pop two values, apply the operator and push the result. The first value popped is the <strong>left operand</strong>, the opposite of postfix evaluation. The last value left on the stack is the answer.</p>
+        <p>This version reads single-digit operands and skips spaces.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> evaluatePrefix(<span class="code-class">String</span> expression) {
+    <span class="code-keyword">var</span> stack = <span class="code-keyword">new</span> <span class="code-class">Stack</span>&lt;<span class="code-class">Integer</span>&gt;();
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = expression.length() - <span class="code-number">1</span>; i &gt;= <span class="code-number">0</span>; i--) {
+        <span class="code-keyword">char</span> ch = expression.charAt(i);
+        <span class="code-keyword">if</span> (<span class="code-class">Character</span>.isDigit(ch))
+            stack.push(ch - <span class="code-string">'0'</span>);
+        <span class="code-keyword">else</span> <span class="code-keyword">if</span> (ch == <span class="code-string">'+'</span>) {
+            <span class="code-keyword">int</span> a = stack.pop();
+            <span class="code-keyword">int</span> b = stack.pop();
+            stack.push(a + b);
+        } <span class="code-keyword">else</span> <span class="code-keyword">if</span> (ch == <span class="code-string">'-'</span>) {
+            <span class="code-keyword">int</span> a = stack.pop();
+            <span class="code-keyword">int</span> b = stack.pop();
+            stack.push(a - b);
+        } <span class="code-keyword">else</span> <span class="code-keyword">if</span> (ch == <span class="code-string">'*'</span>) {
+            <span class="code-keyword">int</span> a = stack.pop();
+            <span class="code-keyword">int</span> b = stack.pop();
+            stack.push(a * b);
+        } <span class="code-keyword">else</span> <span class="code-keyword">if</span> (ch == <span class="code-string">'/'</span>) {
+            <span class="code-keyword">int</span> a = stack.pop();
+            <span class="code-keyword">int</span> b = stack.pop();
+            stack.push(a / b);
+        }
+    }
+    <span class="code-keyword">return</span> stack.pop();
+}</code></pre>
+        </div>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code>evaluatePrefix(<span class="code-string">&quot;* + 5 3 2&quot;</span>);     <span class="code-number">16</span>
+evaluatePrefix(<span class="code-string">&quot;- 9 3&quot;</span>);         <span class="code-number">6</span>
+evaluatePrefix(<span class="code-string">&quot;+ * 2 3 4&quot;</span>);     <span class="code-number">10</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Time:</strong> O(n) | <strong>Auxiliary space:</strong> O(n)</p>
     </div>
 
     <div class="subheading">Monotonic stack</div>

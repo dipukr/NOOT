@@ -105,6 +105,39 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </div>
 
+    <div class="subheading"><span>Minimum total price of K consecutive items</span><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p><strong>Input:</strong> <code>nums = [5, 2, 8, 1, 3, 9]</code>, <code>K = 3</code></p>
+        <p><strong>Output:</strong> <code>11</code></p>
+        <p>The cheapest window is <code>[2, 8, 1]</code>.</p>
+        <p>This is the minimum-sum version of a fixed-size window: slide the window one step at a time, subtracting the element that leaves and adding the one that enters. Assumes <code>1 &le; K &le; n</code>.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> minTotalPrice(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> K) {
+    <span class="code-keyword">int</span> winSum = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; K; i++)
+        winSum += nums[i];
+    <span class="code-keyword">int</span> minTotal = winSum;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length - K; i++) {
+        winSum -= nums[i];
+        winSum += nums[i + K];
+        minTotal = <span class="code-class">Math</span>.min(minTotal, winSum);
+    }
+    <span class="code-keyword">return</span> minTotal;
+}
+
+<span class="code-keyword">public</span> <span class="code-keyword">void</span> main() {
+    <span class="code-keyword">int</span>[] nums = {<span class="code-number">5</span>, <span class="code-number">2</span>, <span class="code-number">8</span>, <span class="code-number">1</span>, <span class="code-number">3</span>, <span class="code-number">9</span>};
+    <span class="code-keyword">int</span> K = <span class="code-number">3</span>;
+    <span class="code-keyword">int</span> total = minTotalPrice(nums, K);
+    <span class="code-class">Console</span>.draw(<span class="code-string">"Minimum total price of {K} consecutive items = {total}"</span>);
+}</code></pre>
+        </div>
+    </div>
+
     <div class="subheading"><span>First negative integer in every window</span><span class="pill-tag pill-easy">Easy</span></div>
 
     <div class="intro">
