@@ -6,8 +6,11 @@
 <title>Connection Pool</title>
 <link rel="stylesheet" href="../src/styles.css">
 <style>
-/* Code Saver is a commercial font with no web copy, so it shows only where it is installed; elsewhere the site's Courier New is used */
-.code-wrapper pre, .code-wrapper code { font-family: "Code Saver", "Courier New", Consolas, monospace; }
+.code-wrapper pre, .code-wrapper code { font-family: "Consolas", "Courier New", monospace; }
+.code-wrapper pre { font-size: 17px; }
+@media (max-width: 800px) {
+    .code-wrapper pre { font-size: 13px; }
+}
 /* Connection pool diagrams and widgets (page-specific, ported from the ChatGPT answer) */
 .cp-block { margin: 14px 0 22px; padding: 16px 18px; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 3px; overflow: hidden; font-size: 15px; line-height: 1.55; }
 .cp-block svg { display: block; width: 100%; max-width: 650px; height: auto; margin: 0 auto; font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
@@ -118,26 +121,14 @@
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public</span> <span class="code-class">User</span> findUserById(<span class="code-keyword">int</span> id) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
-    <span class="code-class">String</span> url = <span class="code-string">&quot;jdbc:sqlserver://localhost:1433;&quot;</span>
-               + <span class="code-string">&quot;databaseName=appdb;encrypt=true&quot;</span>;
-
-    <span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection =
-             <span class="code-class">DriverManager</span>.getConnection(url, username, password);
-
+    <span class="code-class">String</span> url = <span class="code-string">"jdbc:sqlserver://localhost:1433;"</span> + <span class="code-string">"databaseName=appdb;encrypt=true"</span>;
+    <span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = <span class="code-class">DriverManager</span>.getConnection(url, username, password);
          <span class="code-class">PreparedStatement</span> ps = connection.prepareStatement(
-             <span class="code-string">&quot;SELECT id, name FROM users WHERE id = ?&quot;</span>)) {
-
+             <span class="code-string">"SELECT id, name FROM users WHERE id = ?"</span>)) {
         ps.setInt(<span class="code-number">1</span>, id);
-
         <span class="code-keyword">try</span> (<span class="code-class">ResultSet</span> rs = ps.executeQuery()) {
-            <span class="code-keyword">if</span> (rs.next()) {
-                <span class="code-keyword">return new</span> <span class="code-class">User</span>(
-                    rs.getInt(<span class="code-string">&quot;id&quot;</span>),
-                    rs.getString(<span class="code-string">&quot;name&quot;</span>)
-                );
-            }
-
+            <span class="code-keyword">if</span> (rs.next())
+                <span class="code-keyword">return new</span> <span class="code-class">User</span>(rs.getInt(<span class="code-string">"id"</span>), rs.getString(<span class="code-string">"name"</span>));
             <span class="code-keyword">return null</span>;
         }
     }
@@ -273,7 +264,6 @@
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">Connection</span> con = <span class="code-class">DriverManager</span>.getConnection(url, user, password);
-
 con.close(); <span class="code-comment">// Closes the physical connection</span></code></pre>
         </div>
     </div>
@@ -283,7 +273,6 @@ con.close(); <span class="code-comment">// Closes the physical connection</span>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">Connection</span> con = dataSource.getConnection();
-
 con.close(); <span class="code-comment">// Returns the physical connection to the pool</span></code></pre>
         </div>
     </div>
@@ -320,10 +309,8 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
 <pre><code><span class="code-class">List</span>&lt;<span class="code-class">Connection</span>&gt; availableConnections = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
 
 <span class="code-keyword">public</span> <span class="code-class">Connection</span> getConnection() {
-    <span class="code-keyword">if</span> (!availableConnections.isEmpty()) {
+    <span class="code-keyword">if</span> (!availableConnections.isEmpty())
         <span class="code-keyword">return</span> availableConnections.remove(<span class="code-number">0</span>);
-    }
-
     <span class="code-keyword">return null</span>;
 }</code></pre>
         </div>
@@ -364,8 +351,7 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Connection</span>&gt; connections =
-        <span class="code-keyword">new</span> <span class="code-class">ArrayBlockingQueue</span>&lt;&gt;(<span class="code-number">5</span>);</code></pre>
+<pre><code><span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Connection</span>&gt; connections = <span class="code-keyword">new</span> <span class="code-class">ArrayBlockingQueue</span>&lt;&gt;(<span class="code-number">5</span>);</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -389,88 +375,38 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
     </div>
     <div class="cp-block"><svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 350 228" width="100%" role="img"><text x="8" y="22" font-size="11" fill="currentColor" text-anchor="start" font-weight="600">Initial state</text><text x="342" y="22" font-size="10" fill="#16a34a" text-anchor="end">5 available</text><rect x="8" y="32" width="334" height="41" rx="7" stroke="#94a3b8" stroke-dasharray="4 3" fill="none"/><rect x="15" y="38" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="45" y="56" font-size="11" fill="currentColor" text-anchor="middle">C1</text><rect x="80" y="38" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="110" y="56" font-size="11" fill="currentColor" text-anchor="middle">C2</text><rect x="145" y="38" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="175" y="56" font-size="11" fill="currentColor" text-anchor="middle">C3</text><rect x="210" y="38" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="240" y="56" font-size="11" fill="currentColor" text-anchor="middle">C4</text><rect x="275" y="38" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="305" y="56" font-size="11" fill="currentColor" text-anchor="middle">C5</text><text x="8" y="95" font-size="11" fill="currentColor" text-anchor="start" font-weight="600">Thread A borrows C1</text><text x="342" y="95" font-size="10" fill="#16a34a" text-anchor="end">4 available</text><rect x="8" y="105" width="334" height="41" rx="7" stroke="#94a3b8" stroke-dasharray="4 3" fill="none"/><rect x="15" y="111" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="45" y="129" font-size="11" fill="currentColor" text-anchor="middle">C2</text><rect x="80" y="111" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="110" y="129" font-size="11" fill="currentColor" text-anchor="middle">C3</text><rect x="145" y="111" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="175" y="129" font-size="11" fill="currentColor" text-anchor="middle">C4</text><rect x="210" y="111" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="240" y="129" font-size="11" fill="currentColor" text-anchor="middle">C5</text><rect x="275" y="111" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.025" stroke="#94a3b8" stroke-opacity="0.4"/><text x="305" y="129" font-size="11" fill="currentColor" text-anchor="middle">—</text><text x="8" y="168" font-size="11" fill="currentColor" text-anchor="start" font-weight="600">Thread A returns C1</text><text x="342" y="168" font-size="10" fill="#16a34a" text-anchor="end">5 available</text><rect x="8" y="178" width="334" height="41" rx="7" stroke="#94a3b8" stroke-dasharray="4 3" fill="none"/><rect x="15" y="184" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="45" y="202" font-size="11" fill="currentColor" text-anchor="middle">C2</text><rect x="80" y="184" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="110" y="202" font-size="11" fill="currentColor" text-anchor="middle">C3</text><rect x="145" y="184" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="175" y="202" font-size="11" fill="currentColor" text-anchor="middle">C4</text><rect x="210" y="184" width="60" height="29" rx="4" fill="#16a34a" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="240" y="202" font-size="11" fill="currentColor" text-anchor="middle">C5</text><rect x="275" y="184" width="60" height="29" rx="4" fill="#2563eb" fill-opacity="0.12" stroke="#16a34a" stroke-opacity="1"/><text x="305" y="202" font-size="11" fill="currentColor" text-anchor="middle">C1</text></svg></div>
     <div class="intro">
-        <p class="minor-heading"><strong>SimpleConnectionPool.java</strong></p>
+        <p class="minor-heading"><strong>ConnectionPool.java</strong></p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">import</span> java.sql.Connection;
-<span class="code-keyword">import</span> java.sql.DriverManager;
-<span class="code-keyword">import</span> java.sql.SQLException;
-<span class="code-keyword">import</span> java.sql.SQLTransientConnectionException;
+<pre><code><span class="code-keyword">public class</span> <span class="code-class">ConnectionPool</span> {
+    <span class="code-keyword">private</span> <span class="code-class">String</span> url;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> username;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> password;
+    <span class="code-keyword">private</span> <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Connection</span>&gt; connections;
 
-<span class="code-keyword">import</span> java.util.concurrent.ArrayBlockingQueue;
-<span class="code-keyword">import</span> java.util.concurrent.BlockingQueue;
-<span class="code-keyword">import</span> java.util.concurrent.TimeUnit;
-
-<span class="code-keyword">public class</span> <span class="code-class">SimpleConnectionPool</span> {
-
-    <span class="code-keyword">private final</span> <span class="code-class">BlockingQueue</span>&lt;<span class="code-class">Connection</span>&gt; pool;
-
-    <span class="code-keyword">public</span> SimpleConnectionPool(
-            <span class="code-class">String</span> url,
-            <span class="code-class">String</span> username,
-            <span class="code-class">String</span> password,
-            <span class="code-keyword">int</span> poolSize
-    ) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
-        pool = <span class="code-keyword">new</span> <span class="code-class">ArrayBlockingQueue</span>&lt;&gt;(poolSize);
-
-        <span class="code-keyword">try</span> {
-            <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; poolSize; i++) {
-
-                <span class="code-class">Connection</span> connection =
-                        <span class="code-class">DriverManager</span>.getConnection(
-                                url,
-                                username,
-                                password
-                        );
-
-                pool.add(connection);
-            }
-        } <span class="code-keyword">catch</span> (<span class="code-class">SQLException</span> e) {
-            closeIdleConnections();
-            <span class="code-keyword">throw</span> e;
-        }
+    <span class="code-keyword">public</span> <span class="code-class">ConnectionPool</span>(<span class="code-class">String</span> url, <span class="code-class">String</span> username, <span class="code-class">String</span> password, <span class="code-keyword">int</span> maxPoolSize) {
+        <span class="code-keyword">this</span>.url = url;
+        <span class="code-keyword">this</span>.username = username;
+        <span class="code-keyword">this</span>.password = password;
+        <span class="code-keyword">this</span>.connections = <span class="code-keyword">new</span> <span class="code-class">ArrayBlockingQueue</span>&lt;&gt;(maxPoolSize);
+        <span class="code-class">Stream</span>.generate(<span class="code-keyword">this</span>::createConnection).limit(maxPoolSize).forEach(connections::add);
     }
 
-    <span class="code-keyword">public</span> <span class="code-class">Connection</span> borrowConnection()
-            <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>, <span class="code-class">InterruptedException</span> {
-
-        <span class="code-class">Connection</span> connection =
-                pool.poll(<span class="code-number">5</span>, <span class="code-class">TimeUnit</span>.SECONDS);
-
-        <span class="code-keyword">if</span> (connection == <span class="code-keyword">null</span>) {
-            <span class="code-keyword">throw new</span> <span class="code-class">SQLTransientConnectionException</span>(
-                    <span class="code-string">&quot;Connection pool exhausted&quot;</span>
-            );
-        }
-
-        <span class="code-keyword">return</span> connection;
+    <span class="code-keyword">public</span> <span class="code-class">Connection</span> createConnection() <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+        <span class="code-keyword">return</span> <span class="code-class">DriverManager</span>.getConnection(url, username, password);
     }
 
-    <span class="code-keyword">public void</span> returnConnection(<span class="code-class">Connection</span> connection) {
+    <span class="code-keyword">public</span> <span class="code-class">Connection</span> borrowConnection() <span class="code-keyword">throws</span> <span class="code-class">Exception</span> { <span class="code-keyword">return</span> connections.take(); }
 
-        <span class="code-keyword">if</span> (!pool.offer(connection)) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">&quot;Pool is full&quot;</span>);
-        }
+    <span class="code-keyword">public void</span> returnConnection(<span class="code-class">Connection</span> connection) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+        <span class="code-keyword">if</span> (connection != <span class="code-keyword">null</span> &amp;&amp; !connection.isClosed())
+            connections.offer(connection);
     }
 
-    <span class="code-keyword">public int</span> availableConnections() {
-        <span class="code-keyword">return</span> pool.size();
-    }
-
-    <span class="code-comment">// Call only after all borrowers have finished.</span>
-    <span class="code-keyword">public void</span> closeIdleConnections() {
-
-        <span class="code-class">Connection</span> connection;
-
-        <span class="code-keyword">while</span> ((connection = pool.poll()) != <span class="code-keyword">null</span>) {
-            <span class="code-keyword">try</span> {
-                connection.close();
-            } <span class="code-keyword">catch</span> (<span class="code-class">SQLException</span> e) {
-                e.printStackTrace();
-            }
-        }
+    <span class="code-keyword">public void</span> shutdown() <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+        <span class="code-keyword">for</span> (<span class="code-class">Connection</span> conn: connections)
+            conn.close();
     }
 }</code></pre>
         </div>
@@ -480,29 +416,14 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-class">SimpleConnectionPool</span> pool = <span class="code-keyword">new</span> <span class="code-class">SimpleConnectionPool</span>(
-        url,
-        username,
-        password,
-        <span class="code-number">5</span>
-);
-
+<pre><code><span class="code-class">ConnectionPool</span> pool = <span class="code-keyword">new</span> <span class="code-class">ConnectionPool</span>(url, username, password, <span class="code-number">5</span>);
 <span class="code-class">Connection</span> connection = pool.borrowConnection();
-
 <span class="code-keyword">try</span> {
-
-    <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement =
-             connection.prepareStatement(
-                     <span class="code-string">&quot;SELECT * FROM users&quot;</span>
-             );
-
+    <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement = connection.prepareStatement(<span class="code-string">"SELECT * FROM users"</span>);
          <span class="code-class">ResultSet</span> resultSet = statement.executeQuery()) {
-
-        <span class="code-keyword">while</span> (resultSet.next()) {
-            <span class="code-class">System</span>.out.println(resultSet.getString(<span class="code-string">&quot;name&quot;</span>));
-        }
+        <span class="code-keyword">while</span> (resultSet.next())
+            <span class="code-class">System</span>.out.println(resultSet.getString(<span class="code-string">"name"</span>));
     }
-
 } <span class="code-keyword">finally</span> {
     pool.returnConnection(connection);
 }</code></pre>
@@ -513,12 +434,12 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code>pool.poll(<span class="code-number">5</span>, <span class="code-class">TimeUnit</span>.SECONDS);</code></pre>
+<pre><code>connections.take();</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>If a connection is available, it is removed from the queue and returned immediately.</p>
-        <p>Otherwise, the thread waits for up to five seconds for another thread to return a connection.</p>
+        <p>Otherwise, the thread waits until another thread returns a connection. There is no timeout, so it can wait forever if no connection comes back.</p>
         <p>Unlike busy waiting, the queue does not require the thread to continuously check whether a connection is available.</p>
         <p class="minor-heading"><strong>Limitations of this implementation</strong></p>
         <p>Although the queue is thread-safe, the overall pool is incomplete.</p>
@@ -531,7 +452,7 @@ con.close(); <span class="code-comment">// Returns the physical connection to th
             <tbody>
                 <tr><td>Thread-safe queue</td><td>Yes</td></tr>
                 <tr><td>Fixed connection capacity</td><td>Yes, with correct usage</td></tr>
-                <tr><td>Acquisition timeout</td><td>Yes</td></tr>
+                <tr><td>Acquisition timeout</td><td>No</td></tr>
                 <tr><td>Connection health check</td><td>No</td></tr>
                 <tr><td>Broken connection replacement</td><td>No</td></tr>
                 <tr><td>Duplicate return prevention</td><td>No</td></tr>
@@ -587,108 +508,68 @@ pool.returnConnection(connection);</code></pre>
 <pre><code><span class="code-keyword">import</span> java.sql.Connection;
 <span class="code-keyword">import</span> java.sql.SQLException;
 <span class="code-keyword">import</span> java.sql.SQLTransientConnectionException;
-
 <span class="code-keyword">import</span> java.time.Duration;
-
 <span class="code-keyword">import</span> java.util.ArrayDeque;
 <span class="code-keyword">import</span> java.util.ArrayList;
 <span class="code-keyword">import</span> java.util.Deque;
 <span class="code-keyword">import</span> java.util.List;
 <span class="code-keyword">import</span> java.util.Objects;
-
 <span class="code-keyword">import</span> java.util.concurrent.atomic.AtomicBoolean;
 <span class="code-keyword">import</span> java.util.concurrent.locks.Condition;
 <span class="code-keyword">import</span> java.util.concurrent.locks.ReentrantLock;
 
 <span class="code-keyword">public final class</span> <span class="code-class">ConnectionPool</span> <span class="code-keyword">implements</span> <span class="code-class">AutoCloseable</span> {
-
     <span class="code-annotation">@FunctionalInterface</span>
     <span class="code-keyword">public interface</span> <span class="code-class">ConnectionFactory</span> {
-
         <span class="code-class">Connection</span> create() <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>;
     }
 
-    <span class="code-keyword">private static final class</span> <span class="code-class">Slot</span> {
-
+    <span class="code-keyword">private static</span> <span class="code-keyword">final class</span> <span class="code-class">Slot</span> {
         <span class="code-class">Connection</span> connection;
-
         <span class="code-keyword">boolean</span> defaultReadOnly;
         <span class="code-keyword">int</span> defaultIsolation;
     }
 
     <span class="code-keyword">private final</span> <span class="code-class">ConnectionFactory</span> factory;
-
     <span class="code-keyword">private final</span> <span class="code-class">Deque</span>&lt;<span class="code-class">Slot</span>&gt; available = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;&gt;();
-
     <span class="code-keyword">private final</span> <span class="code-class">ReentrantLock</span> lock = <span class="code-keyword">new</span> <span class="code-class">ReentrantLock</span>(<span class="code-keyword">true</span>);
-
-    <span class="code-keyword">private final</span> <span class="code-class">Condition</span> connectionAvailable =
-            lock.newCondition();
-
+    <span class="code-keyword">private final</span> <span class="code-class">Condition</span> connectionAvailable = lock.newCondition();
     <span class="code-keyword">private final int</span> capacity;
 
     <span class="code-comment">// Accessed only while holding the lock.</span>
     <span class="code-keyword">private boolean</span> closed;
 
-    <span class="code-keyword">public</span> ConnectionPool(
-            <span class="code-keyword">int</span> capacity,
-            <span class="code-class">ConnectionFactory</span> factory
-    ) {
-
-        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span>) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(
-                    <span class="code-string">&quot;Capacity must be positive&quot;</span>
-            );
-        }
-
+    <span class="code-keyword">public</span> <span class="code-class">ConnectionPool</span>(<span class="code-keyword">int</span> capacity, <span class="code-class">ConnectionFactory</span> factory) {
+        <span class="code-keyword">if</span> (capacity &lt;= <span class="code-number">0</span>)
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Capacity must be positive"</span>);
         <span class="code-keyword">this</span>.capacity = capacity;
         <span class="code-keyword">this</span>.factory = <span class="code-class">Objects</span>.requireNonNull(factory);
-
         <span class="code-comment">// Create slots, not physical connections.</span>
-        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; capacity; i++) {
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; capacity; i++)
             available.addLast(<span class="code-keyword">new</span> <span class="code-class">Slot</span>());
-        }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 1. Borrow a connection</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
-    <span class="code-keyword">public</span> <span class="code-class">Lease</span> borrow(<span class="code-class">Duration</span> timeout)
-            <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>, <span class="code-class">InterruptedException</span> {
-
+    <span class="code-keyword">public</span> <span class="code-class">Lease</span> borrow(<span class="code-class">Duration</span> timeout) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>, <span class="code-class">InterruptedException</span> {
         <span class="code-class">Slot</span> slot = acquireSlot(timeout);
-
         <span class="code-keyword">boolean</span> success = <span class="code-keyword">false</span>;
-
         <span class="code-keyword">try</span> {
-
-            <span class="code-keyword">if</span> (slot.connection == <span class="code-keyword">null</span> ||
-                    !isHealthy(slot.connection)) {
-
+            <span class="code-keyword">if</span> (slot.connection == <span class="code-keyword">null</span> || !isHealthy(slot.connection)) {
                 discard(slot);
                 initialize(slot);
             }
-
             <span class="code-comment">// The pool may have closed during connection creation.</span>
             lock.lock();
-
             <span class="code-keyword">try</span> {
-                <span class="code-keyword">if</span> (closed) {
-                    <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">&quot;Pool is closed&quot;</span>);
-                }
+                <span class="code-keyword">if</span> (closed)
+                    <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Pool is closed"</span>);
             } <span class="code-keyword">finally</span> {
                 lock.unlock();
             }
-
             <span class="code-class">Lease</span> lease = <span class="code-keyword">new</span> <span class="code-class">Lease</span>(slot);
-
             success = <span class="code-keyword">true</span>;
-
             <span class="code-keyword">return</span> lease;
-
         } <span class="code-keyword">finally</span> {
-
             <span class="code-comment">// Do not lose the slot if connection creation fails.</span>
             <span class="code-keyword">if</span> (!success) {
                 discard(slot);
@@ -697,164 +578,88 @@ pool.returnConnection(connection);</code></pre>
         }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 2. Wait for and acquire a slot</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
-    <span class="code-keyword">private</span> <span class="code-class">Slot</span> acquireSlot(<span class="code-class">Duration</span> timeout)
-            <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>, <span class="code-class">InterruptedException</span> {
-
-        <span class="code-keyword">if</span> (timeout.isNegative()) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(
-                    <span class="code-string">&quot;Negative timeout&quot;</span>
-            );
-        }
-
+    <span class="code-keyword">private</span> <span class="code-class">Slot</span> acquireSlot(<span class="code-class">Duration</span> timeout) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span>, <span class="code-class">InterruptedException</span> {
+        <span class="code-keyword">if</span> (timeout.isNegative())
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Negative timeout"</span>);
         <span class="code-keyword">long</span> remainingNanos = timeout.toNanos();
-
         lock.lockInterruptibly();
-
         <span class="code-keyword">try</span> {
-
             <span class="code-keyword">while</span> (available.isEmpty()) {
-
-                <span class="code-keyword">if</span> (closed) {
-                    <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">&quot;Pool is closed&quot;</span>);
-                }
-
-                <span class="code-keyword">if</span> (remainingNanos &lt;= <span class="code-number">0</span>) {
-                    <span class="code-keyword">throw new</span> <span class="code-class">SQLTransientConnectionException</span>(
-                            <span class="code-string">&quot;Connection acquisition timed out&quot;</span>
-                    );
-                }
-
-                remainingNanos =
-                        connectionAvailable.awaitNanos(
-                                remainingNanos
-                        );
+                <span class="code-keyword">if</span> (closed)
+                    <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Pool is closed"</span>);
+                <span class="code-keyword">if</span> (remainingNanos &lt;= <span class="code-number">0</span>)
+                    <span class="code-keyword">throw new</span> <span class="code-class">SQLTransientConnectionException</span>(<span class="code-string">"Connection acquisition timed out"</span>);
+                remainingNanos = connectionAvailable.awaitNanos(remainingNanos);
             }
-
-            <span class="code-keyword">if</span> (closed) {
-                <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">&quot;Pool is closed&quot;</span>);
-            }
-
+            <span class="code-keyword">if</span> (closed)
+                <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Pool is closed"</span>);
             <span class="code-keyword">return</span> available.removeFirst();
-
         } <span class="code-keyword">finally</span> {
             lock.unlock();
         }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 3. Establish a physical connection</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">private void</span> initialize(<span class="code-class">Slot</span> slot) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
         slot.connection = factory.create();
-
         <span class="code-comment">// Our pool uses auto-commit=true as its baseline.</span>
         <span class="code-keyword">if</span> (!slot.connection.getAutoCommit()) {
             slot.connection.rollback();
             slot.connection.setAutoCommit(<span class="code-keyword">true</span>);
         }
-
-        slot.defaultReadOnly =
-                slot.connection.isReadOnly();
-
-        slot.defaultIsolation =
-                slot.connection.getTransactionIsolation();
+        slot.defaultReadOnly = slot.connection.isReadOnly();
+        slot.defaultIsolation = slot.connection.getTransactionIsolation();
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 4. Validate a physical connection</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">private boolean</span> isHealthy(<span class="code-class">Connection</span> connection) {
-
         <span class="code-keyword">try</span> {
-            <span class="code-keyword">return</span> !connection.isClosed()
-                    &amp;&amp; connection.isValid(<span class="code-number">2</span>);
-
+            <span class="code-keyword">return</span> !connection.isClosed() &amp;&amp; connection.isValid(<span class="code-number">2</span>);
         } <span class="code-keyword">catch</span> (<span class="code-class">SQLException</span> e) {
             <span class="code-keyword">return false</span>;
         }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 5. Restore connection state</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">private void</span> reset(<span class="code-class">Slot</span> slot) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
         <span class="code-class">Connection</span> connection = slot.connection;
-
-        <span class="code-keyword">if</span> (connection.isClosed()) {
-            <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">&quot;Connection is closed&quot;</span>);
-        }
-
+        <span class="code-keyword">if</span> (connection.isClosed())
+            <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Connection is closed"</span>);
         <span class="code-comment">// Rollback before restoring auto-commit.</span>
         <span class="code-keyword">if</span> (!connection.getAutoCommit()) {
             connection.rollback();
             connection.setAutoCommit(<span class="code-keyword">true</span>);
         }
-
-        <span class="code-keyword">if</span> (connection.isReadOnly() != slot.defaultReadOnly) {
-
+        <span class="code-keyword">if</span> (connection.isReadOnly() != slot.defaultReadOnly)
             connection.setReadOnly(slot.defaultReadOnly);
-        }
-
-        <span class="code-keyword">if</span> (connection.getTransactionIsolation()
-                != slot.defaultIsolation) {
-
-            connection.setTransactionIsolation(
-                    slot.defaultIsolation
-            );
-        }
-
+        <span class="code-keyword">if</span> (connection.getTransactionIsolation() != slot.defaultIsolation)
+            connection.setTransactionIsolation(slot.defaultIsolation);
         connection.clearWarnings();
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 6. Return a slot</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">private void</span> releaseSlot(<span class="code-class">Slot</span> slot) {
-
         lock.lock();
-
         <span class="code-keyword">try</span> {
-
             <span class="code-keyword">if</span> (!closed) {
-
                 available.addLast(slot);
-
                 <span class="code-comment">// Wake up a waiting borrower.</span>
                 connectionAvailable.signal();
-
                 <span class="code-keyword">return</span>;
             }
-
         } <span class="code-keyword">finally</span> {
             lock.unlock();
         }
-
         <span class="code-comment">// Pool already shut down.</span>
         discard(slot);
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 7. Destroy a physical connection</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">private void</span> discard(<span class="code-class">Slot</span> slot) {
-
         <span class="code-class">Connection</span> connection = slot.connection;
-
         slot.connection = <span class="code-keyword">null</span>;
-
         <span class="code-keyword">if</span> (connection != <span class="code-keyword">null</span>) {
-
             <span class="code-keyword">try</span> {
                 connection.close();
             } <span class="code-keyword">catch</span> (<span class="code-class">SQLException</span> e) {
@@ -864,64 +669,39 @@ pool.returnConnection(connection);</code></pre>
         }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 8. Logical ownership through a Lease</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">public final class</span> <span class="code-class">Lease</span> <span class="code-keyword">implements</span> <span class="code-class">AutoCloseable</span> {
-
         <span class="code-keyword">private final</span> <span class="code-class">Slot</span> slot;
+        <span class="code-keyword">private final</span> <span class="code-class">AtomicBoolean</span> returned = <span class="code-keyword">new</span> <span class="code-class">AtomicBoolean</span>(<span class="code-keyword">false</span>);
 
-        <span class="code-keyword">private final</span> <span class="code-class">AtomicBoolean</span> returned =
-                <span class="code-keyword">new</span> <span class="code-class">AtomicBoolean</span>(<span class="code-keyword">false</span>);
-
-        <span class="code-keyword">private</span> Lease(<span class="code-class">Slot</span> slot) {
-            <span class="code-keyword">this</span>.slot = slot;
-        }
+        <span class="code-keyword">private</span> <span class="code-class">Lease</span>(<span class="code-class">Slot</span> slot) { <span class="code-keyword">this</span>.slot = slot; }
 
         <span class="code-keyword">public</span> <span class="code-class">Connection</span> connection() <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
-            <span class="code-keyword">if</span> (returned.get()) {
-                <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">&quot;Lease already closed&quot;</span>);
-            }
-
+            <span class="code-keyword">if</span> (returned.get())
+                <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Lease already closed"</span>);
             <span class="code-keyword">return</span> slot.connection;
         }
 
         <span class="code-annotation">@Override</span>
         <span class="code-keyword">public void</span> close() <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
             <span class="code-comment">// Only the first close() returns the connection.</span>
-            <span class="code-keyword">if</span> (!returned.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>)) {
+            <span class="code-keyword">if</span> (!returned.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>))
                 <span class="code-keyword">return</span>;
-            }
-
             <span class="code-keyword">boolean</span> reusable = <span class="code-keyword">false</span>;
-
             <span class="code-keyword">try</span> {
-
                 reset(slot);
                 reusable = <span class="code-keyword">true</span>;
-
             } <span class="code-keyword">finally</span> {
-
-                <span class="code-keyword">if</span> (!reusable) {
+                <span class="code-keyword">if</span> (!reusable)
                     discard(slot);
-                }
-
                 releaseSlot(slot);
             }
         }
     }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 9. Pool statistics</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-keyword">public int</span> availableSlots() {
-
         lock.lock();
-
         <span class="code-keyword">try</span> {
             <span class="code-keyword">return</span> available.size();
         } <span class="code-keyword">finally</span> {
@@ -929,40 +709,24 @@ pool.returnConnection(connection);</code></pre>
         }
     }
 
-    <span class="code-keyword">public int</span> capacity() {
-        <span class="code-keyword">return</span> capacity;
-    }
+    <span class="code-keyword">public int</span> capacity() { <span class="code-keyword">return</span> capacity; }
 
-    <span class="code-comment">// ------------------------------------------------</span>
     <span class="code-comment">// 10. Pool shutdown</span>
-    <span class="code-comment">// ------------------------------------------------</span>
-
     <span class="code-annotation">@Override</span>
     <span class="code-keyword">public void</span> close() {
-
         <span class="code-class">List</span>&lt;<span class="code-class">Slot</span>&gt; idleSlots;
-
         lock.lock();
-
         <span class="code-keyword">try</span> {
-
-            <span class="code-keyword">if</span> (closed) {
+            <span class="code-keyword">if</span> (closed)
                 <span class="code-keyword">return</span>;
-            }
-
             closed = <span class="code-keyword">true</span>;
-
             idleSlots = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;(available);
-
             available.clear();
-
             <span class="code-comment">// Wake up every waiting borrower.</span>
             connectionAvailable.signalAll();
-
         } <span class="code-keyword">finally</span> {
             lock.unlock();
         }
-
         <span class="code-comment">// Close physical connections outside the lock.</span>
         idleSlots.forEach(<span class="code-keyword">this</span>::discard);
     }
@@ -977,7 +741,6 @@ pool.returnConnection(connection);</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">Deque</span>&lt;<span class="code-class">Slot</span>&gt; available = <span class="code-keyword">new</span> <span class="code-class">ArrayDeque</span>&lt;&gt;();
-
 available.add(<span class="code-keyword">new</span> <span class="code-class">Slot</span>());
 available.add(<span class="code-keyword">new</span> <span class="code-class">Slot</span>());
 available.add(<span class="code-keyword">new</span> <span class="code-class">Slot</span>());</code></pre>
@@ -995,11 +758,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">while</span> (available.isEmpty()) {
-
-    remainingNanos =
-            connectionAvailable.awaitNanos(remainingNanos);
-}</code></pre>
+<pre><code><span class="code-keyword">while</span> (available.isEmpty())
+    remainingNanos = connectionAvailable.awaitNanos(remainingNanos);</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -1020,10 +780,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">if</span> (available.isEmpty()) {
+<pre><code><span class="code-keyword">if</span> (available.isEmpty())
     connectionAvailable.await();
-}
-
 <span class="code-keyword">return</span> available.removeFirst();</code></pre>
         </div>
     </div>
@@ -1032,10 +790,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">while</span> (available.isEmpty()) {
+<pre><code><span class="code-keyword">while</span> (available.isEmpty())
     connectionAvailable.await();
-}
-
 <span class="code-keyword">return</span> available.removeFirst();</code></pre>
         </div>
     </div>
@@ -1049,13 +805,9 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code>lock.lock();
-
 <span class="code-keyword">try</span> {
-
     <span class="code-comment">// Potentially slow network operation.</span>
-    <span class="code-class">Connection</span> connection =
-            <span class="code-class">DriverManager</span>.getConnection(url, user, password);
-
+    <span class="code-class">Connection</span> connection = <span class="code-class">DriverManager</span>.getConnection(url, user, password);
 } <span class="code-keyword">finally</span> {
     lock.unlock();
 }</code></pre>
@@ -1069,9 +821,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">if</span> (!returned.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>)) {
-    <span class="code-keyword">return</span>;
-}</code></pre>
+<pre><code><span class="code-keyword">if</span> (!returned.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>))
+    <span class="code-keyword">return</span>;</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -1090,107 +841,49 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
 <pre><code><span class="code-keyword">import</span> java.sql.DriverManager;
 <span class="code-keyword">import</span> java.sql.PreparedStatement;
 <span class="code-keyword">import</span> java.sql.ResultSet;
-
 <span class="code-keyword">import</span> java.time.Duration;
-
 <span class="code-keyword">import</span> java.util.concurrent.ExecutorService;
 <span class="code-keyword">import</span> java.util.concurrent.Executors;
 <span class="code-keyword">import</span> java.util.concurrent.TimeUnit;
 
 <span class="code-keyword">public class</span> <span class="code-class">ConnectionPoolDemo</span> {
-
-    <span class="code-keyword">public static void</span> main(<span class="code-class">String</span>[] args)
-            <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
-
-        <span class="code-class">String</span> url =
-                <span class="code-string">&quot;jdbc:sqlserver://localhost:1433;&quot;</span>
-                + <span class="code-string">&quot;databaseName=appdb;&quot;</span>
-                + <span class="code-string">&quot;encrypt=true;&quot;</span>;
-
-        <span class="code-class">String</span> username = <span class="code-class">System</span>.getenv(<span class="code-string">&quot;DB_USERNAME&quot;</span>);
-        <span class="code-class">String</span> password = <span class="code-class">System</span>.getenv(<span class="code-string">&quot;DB_PASSWORD&quot;</span>);
-
+    <span class="code-keyword">public static void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">InterruptedException</span> {
+        <span class="code-class">String</span> url = <span class="code-string">"jdbc:sqlserver://localhost:1433;"</span> + <span class="code-string">"databaseName=appdb;"</span> + <span class="code-string">"encrypt=true;"</span>;
+        <span class="code-class">String</span> username = <span class="code-class">System</span>.getenv(<span class="code-string">"DB_USERNAME"</span>);
+        <span class="code-class">String</span> password = <span class="code-class">System</span>.getenv(<span class="code-string">"DB_PASSWORD"</span>);
         <span class="code-keyword">try</span> (<span class="code-class">ConnectionPool</span> pool = <span class="code-keyword">new</span> <span class="code-class">ConnectionPool</span>(
                 <span class="code-number">3</span>,
-                () -&gt; <span class="code-class">DriverManager</span>.getConnection(
-                        url,
-                        username,
-                        password
-                )
+                () -&gt; <span class="code-class">DriverManager</span>.getConnection(url, username, password)
         )) {
-
-            <span class="code-class">ExecutorService</span> executor =
-                    <span class="code-class">Executors</span>.newFixedThreadPool(<span class="code-number">8</span>);
-
+            <span class="code-class">ExecutorService</span> executor = <span class="code-class">Executors</span>.newFixedThreadPool(<span class="code-number">8</span>);
             <span class="code-keyword">try</span> {
-
                 <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt;= <span class="code-number">8</span>; i++) {
-
                     <span class="code-keyword">final int</span> taskId = i;
-
                     executor.submit(() -&gt; {
-
                         <span class="code-keyword">long</span> start = <span class="code-class">System</span>.nanoTime();
-
-                        <span class="code-class">System</span>.out.println(
-                                <span class="code-string">&quot;Task &quot;</span> + taskId + <span class="code-string">&quot; requesting&quot;</span>
-                        );
-
-                        <span class="code-keyword">try</span> (<span class="code-class">ConnectionPool</span>.Lease lease =
-                                     pool.borrow(
-                                             <span class="code-class">Duration</span>.ofSeconds(<span class="code-number">10</span>)
-                                     )) {
-
-                            <span class="code-keyword">long</span> waited =
-                                    <span class="code-class">TimeUnit</span>.NANOSECONDS.toMillis(
-                                            <span class="code-class">System</span>.nanoTime() - start
-                                    );
-
-                            <span class="code-class">System</span>.out.printf(
-                                    <span class="code-string">&quot;Task %d acquired after %d ms%n&quot;</span>,
-                                    taskId,
-                                    waited
-                            );
-
-                            <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement =
-                                         lease.connection()
-                                              .prepareStatement(
-                                                      <span class="code-string">&quot;SELECT 1&quot;</span>
-                                              );
-
-                                 <span class="code-class">ResultSet</span> rs =
-                                         statement.executeQuery()) {
-
-                                <span class="code-keyword">if</span> (rs.next()) {
-                                    <span class="code-class">System</span>.out.println(
-                                            rs.getInt(<span class="code-number">1</span>)
-                                    );
-                                }
+                        <span class="code-class">System</span>.out.println(<span class="code-string">"Task "</span> + taskId + <span class="code-string">" requesting"</span>);
+                        <span class="code-keyword">try</span> (<span class="code-class">ConnectionPool</span>.<span class="code-class">Lease</span> lease = pool.borrow(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">10</span>))) {
+                            <span class="code-keyword">long</span> waited = <span class="code-class">TimeUnit</span>.NANOSECONDS.toMillis(<span class="code-class">System</span>.nanoTime() - start);
+                            <span class="code-class">System</span>.out.printf(<span class="code-string">"Task %d acquired after %d ms%n"</span>, taskId, waited);
+                            <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement = lease.connection()
+                                              .prepareStatement(<span class="code-string">"SELECT 1"</span>);
+                                 <span class="code-class">ResultSet</span> rs = statement.executeQuery()) {
+                                <span class="code-keyword">if</span> (rs.next())
+                                    <span class="code-class">System</span>.out.println(rs.getInt(<span class="code-number">1</span>));
                             }
-
                             <span class="code-comment">// Simulate holding the connection.</span>
                             <span class="code-class">Thread</span>.sleep(<span class="code-number">700</span>);
-
                         } <span class="code-keyword">catch</span> (<span class="code-class">InterruptedException</span> e) {
-
                             <span class="code-class">Thread</span>.currentThread().interrupt();
-
                         } <span class="code-keyword">catch</span> (<span class="code-class">Exception</span> e) {
                             e.printStackTrace();
                         }
                     });
                 }
-
             } <span class="code-keyword">finally</span> {
-
                 executor.shutdown();
-
-                <span class="code-keyword">if</span> (!executor.awaitTermination(
-                        <span class="code-number">60</span>,
-                        <span class="code-class">TimeUnit</span>.SECONDS
-                )) {
+                <span class="code-keyword">if</span> (!executor.awaitTermination(<span class="code-number">60</span>, <span class="code-class">TimeUnit</span>.SECONDS))
                     executor.shutdownNow();
-                }
             }
         }
     }
@@ -1225,8 +918,7 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">try</span> (<span class="code-class">ConnectionPool</span>.Lease lease = pool.borrow(timeout)) {
-
+<pre><code><span class="code-keyword">try</span> (<span class="code-class">ConnectionPool</span>.<span class="code-class">Lease</span> lease = pool.borrow(timeout)) {
     <span class="code-class">Connection</span> connection = lease.connection();
 }</code></pre>
         </div>
@@ -1237,7 +929,6 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = dataSource.getConnection()) {
-
     <span class="code-comment">// Execute queries</span>
 }</code></pre>
         </div>
@@ -1257,57 +948,31 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">import</span> java.lang.reflect.InvocationTargetException;
 <span class="code-keyword">import</span> java.lang.reflect.Proxy;
-
 <span class="code-keyword">import</span> java.sql.Connection;
 <span class="code-keyword">import</span> java.sql.SQLException;
-
 <span class="code-keyword">import</span> java.util.concurrent.atomic.AtomicBoolean;
 
 <span class="code-keyword">public class</span> <span class="code-class">PooledConnectionProxy</span> {
-
-    <span class="code-keyword">public static</span> <span class="code-class">Connection</span> wrap(
-            <span class="code-class">ConnectionPool</span>.Lease lease
-    ) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
+    <span class="code-keyword">public static</span> <span class="code-class">Connection</span> wrap(<span class="code-class">ConnectionPool</span>.<span class="code-class">Lease</span> lease) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
         <span class="code-class">Connection</span> physical = lease.connection();
-
         <span class="code-class">AtomicBoolean</span> closed = <span class="code-keyword">new</span> <span class="code-class">AtomicBoolean</span>(<span class="code-keyword">false</span>);
-
         <span class="code-keyword">return</span> (<span class="code-class">Connection</span>) <span class="code-class">Proxy</span>.newProxyInstance(
-
-                <span class="code-class">Connection</span>.class.getClassLoader(),
-
-                <span class="code-keyword">new</span> <span class="code-class">Class</span>&lt;?&gt;[]{<span class="code-class">Connection</span>.class},
-
+                <span class="code-class">Connection</span>.<span class="code-keyword">class</span>.getClassLoader(),
+                <span class="code-keyword">new</span> <span class="code-class">Class</span>&lt;?&gt;[]{<span class="code-class">Connection</span>.<span class="code-keyword">class</span>},
                 (proxy, method, args) -&gt; {
-
                     <span class="code-class">String</span> methodName = method.getName();
-
-                    <span class="code-keyword">if</span> (methodName.equals(<span class="code-string">&quot;close&quot;</span>)) {
-
-                        <span class="code-keyword">if</span> (closed.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>)) {
+                    <span class="code-keyword">if</span> (methodName.equals(<span class="code-string">"close"</span>)) {
+                        <span class="code-keyword">if</span> (closed.compareAndSet(<span class="code-keyword">false</span>, <span class="code-keyword">true</span>))
                             lease.close();
-                        }
-
                         <span class="code-keyword">return null</span>;
                     }
-
-                    <span class="code-keyword">if</span> (methodName.equals(<span class="code-string">&quot;isClosed&quot;</span>)) {
+                    <span class="code-keyword">if</span> (methodName.equals(<span class="code-string">"isClosed"</span>))
                         <span class="code-keyword">return</span> closed.get() || physical.isClosed();
-                    }
-
-                    <span class="code-keyword">if</span> (closed.get()) {
-                        <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(
-                                <span class="code-string">&quot;Logical connection is closed&quot;</span>
-                        );
-                    }
-
+                    <span class="code-keyword">if</span> (closed.get())
+                        <span class="code-keyword">throw new</span> <span class="code-class">SQLException</span>(<span class="code-string">"Logical connection is closed"</span>);
                     <span class="code-keyword">try</span> {
-
                         <span class="code-keyword">return</span> method.invoke(physical, args);
-
                     } <span class="code-keyword">catch</span> (<span class="code-class">InvocationTargetException</span> e) {
-
                         <span class="code-keyword">throw</span> e.getCause();
                     }
                 }
@@ -1321,14 +986,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection =
-             <span class="code-class">PooledConnectionProxy</span>.wrap(
-                     pool.borrow(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">5</span>))
-             )) {
-
-    <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement =
-                 connection.prepareStatement(<span class="code-string">&quot;SELECT 1&quot;</span>)) {
-
+<pre><code><span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = <span class="code-class">PooledConnectionProxy</span>.wrap(pool.borrow(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">5</span>)))) {
+    <span class="code-keyword">try</span> (<span class="code-class">PreparedStatement</span> statement = connection.prepareStatement(<span class="code-string">"SELECT 1"</span>)) {
         statement.executeQuery();
     }
 }</code></pre>
@@ -1364,13 +1023,8 @@ available.add(<span class="code-keyword">new</span> <span class="code-class">Slo
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code>connection.setAutoCommit(<span class="code-keyword">false</span>);
-
-connection.setTransactionIsolation(
-        <span class="code-class">Connection</span>.TRANSACTION_SERIALIZABLE
-);
-
+connection.setTransactionIsolation(<span class="code-class">Connection</span>.TRANSACTION_SERIALIZABLE);
 <span class="code-comment">// Execute database operations.</span>
-
 connection.commit();</code></pre>
         </div>
     </div>
@@ -1381,12 +1035,8 @@ connection.commit();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">Connection</span> connection = dataSource.getConnection();
-
 <span class="code-class">PreparedStatement</span> statement =
-        connection.prepareStatement(
-                <span class="code-string">&quot;UPDATE accounts SET balance = balance + 100&quot;</span>
-        );
-
+        connection.prepareStatement(<span class="code-string">"UPDATE accounts SET balance = balance + 100"</span>);
 statement.executeUpdate();</code></pre>
         </div>
     </div>
@@ -1396,7 +1046,6 @@ statement.executeUpdate();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code>autoCommit = <span class="code-keyword">false</span>
-
 transactionIsolation = SERIALIZABLE</code></pre>
         </div>
     </div>
@@ -1444,9 +1093,7 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">if</span> (!connection.getAutoCommit()) {
-
     connection.rollback();
-
     connection.setAutoCommit(<span class="code-keyword">true</span>);
 }</code></pre>
         </div>
@@ -1463,17 +1110,14 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">&lt;dependencies&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>com.zaxxer<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>HikariCP<span class="code-keyword">&lt;/artifactId&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>com.microsoft.sqlserver<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>mssql-jdbc<span class="code-keyword">&lt;/artifactId&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
 <span class="code-keyword">&lt;/dependencies&gt;</span></code></pre>
         </div>
     </div>
@@ -1486,42 +1130,22 @@ connection.rollback();</code></pre>
 <span class="code-keyword">import</span> com.zaxxer.hikari.HikariDataSource;
 
 <span class="code-keyword">public class</span> <span class="code-class">DataSourceFactory</span> {
-
     <span class="code-keyword">public static</span> <span class="code-class">HikariDataSource</span> createDataSource() {
-
         <span class="code-class">HikariConfig</span> config = <span class="code-keyword">new</span> <span class="code-class">HikariConfig</span>();
-
         config.setJdbcUrl(
-                <span class="code-string">&quot;jdbc:sqlserver://localhost:1433;&quot;</span>
-                + <span class="code-string">&quot;databaseName=appdb;&quot;</span>
-                + <span class="code-string">&quot;encrypt=true;&quot;</span>
+                <span class="code-string">"jdbc:sqlserver://localhost:1433;"</span> + <span class="code-string">"databaseName=appdb;"</span> + <span class="code-string">"encrypt=true;"</span>
         );
-
-        config.setUsername(
-                <span class="code-class">System</span>.getenv(<span class="code-string">&quot;DB_USERNAME&quot;</span>)
-        );
-
-        config.setPassword(
-                <span class="code-class">System</span>.getenv(<span class="code-string">&quot;DB_PASSWORD&quot;</span>)
-        );
-
-        config.setPoolName(<span class="code-string">&quot;ApplicationPool&quot;</span>);
-
+        config.setUsername(<span class="code-class">System</span>.getenv(<span class="code-string">"DB_USERNAME"</span>));
+        config.setPassword(<span class="code-class">System</span>.getenv(<span class="code-string">"DB_PASSWORD"</span>));
+        config.setPoolName(<span class="code-string">"ApplicationPool"</span>);
         config.setMaximumPoolSize(<span class="code-number">10</span>);
         config.setMinimumIdle(<span class="code-number">3</span>);
-
         config.setConnectionTimeout(<span class="code-number">5_000</span>);
-
         config.setIdleTimeout(<span class="code-number">300_000</span>);
-
         config.setMaxLifetime(<span class="code-number">1_500_000</span>);
-
         config.setValidationTimeout(<span class="code-number">2_000</span>);
-
         config.setKeepaliveTime(<span class="code-number">120_000</span>);
-
         config.setAutoCommit(<span class="code-keyword">true</span>);
-
         <span class="code-keyword">return new</span> <span class="code-class">HikariDataSource</span>(config);
     }
 }</code></pre>
@@ -1533,38 +1157,21 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">import</span> com.zaxxer.hikari.HikariDataSource;
-
 <span class="code-keyword">import</span> java.sql.Connection;
 <span class="code-keyword">import</span> java.sql.PreparedStatement;
 <span class="code-keyword">import</span> java.sql.ResultSet;
 <span class="code-keyword">import</span> java.sql.SQLException;
 
 <span class="code-keyword">public class</span> <span class="code-class">Application</span> {
-
-    <span class="code-keyword">public static void</span> main(<span class="code-class">String</span>[] args)
-            <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
-        <span class="code-keyword">try</span> (<span class="code-class">HikariDataSource</span> dataSource =
-                     <span class="code-class">DataSourceFactory</span>.createDataSource()) {
-
+    <span class="code-keyword">public static void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
+        <span class="code-keyword">try</span> (<span class="code-class">HikariDataSource</span> dataSource = <span class="code-class">DataSourceFactory</span>.createDataSource()) {
             <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">100</span>; i++) {
-
-                <span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection =
-                             dataSource.getConnection();
-
+                <span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = dataSource.getConnection();
                      <span class="code-class">PreparedStatement</span> statement =
-                             connection.prepareStatement(
-                                     <span class="code-string">&quot;SELECT id, name FROM users&quot;</span>
-                             );
-
+                             connection.prepareStatement(<span class="code-string">"SELECT id, name FROM users"</span>);
                      <span class="code-class">ResultSet</span> rs = statement.executeQuery()) {
-
-                    <span class="code-keyword">while</span> (rs.next()) {
-
-                        <span class="code-class">System</span>.out.println(
-                                rs.getString(<span class="code-string">&quot;name&quot;</span>)
-                        );
-                    }
+                    <span class="code-keyword">while</span> (rs.next())
+                        <span class="code-class">System</span>.out.println(rs.getString(<span class="code-string">"name"</span>));
                 }
             }
         }
@@ -1585,12 +1192,8 @@ connection.rollback();</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">if</span> (entry.compareAndSet(
-        STATE_NOT_IN_USE,
-        STATE_IN_USE
-)) {
-    <span class="code-keyword">return</span> entry;
-}</code></pre>
+<pre><code><span class="code-keyword">if</span> (entry.compareAndSet(STATE_NOT_IN_USE, STATE_IN_USE))
+    <span class="code-keyword">return</span> entry;</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -1644,28 +1247,23 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">&lt;dependencies&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>org.springframework.boot<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>spring-boot-starter-web<span class="code-keyword">&lt;/artifactId&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>org.springframework.boot<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>spring-boot-starter-jdbc<span class="code-keyword">&lt;/artifactId&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>com.microsoft.sqlserver<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>mssql-jdbc<span class="code-keyword">&lt;/artifactId&gt;</span>
         <span class="code-keyword">&lt;scope&gt;</span>runtime<span class="code-keyword">&lt;/scope&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
     <span class="code-keyword">&lt;dependency&gt;</span>
         <span class="code-keyword">&lt;groupId&gt;</span>org.springframework.boot<span class="code-keyword">&lt;/groupId&gt;</span>
         <span class="code-keyword">&lt;artifactId&gt;</span>spring-boot-starter-actuator<span class="code-keyword">&lt;/artifactId&gt;</span>
     <span class="code-keyword">&lt;/dependency&gt;</span>
-
 <span class="code-keyword">&lt;/dependencies&gt;</span></code></pre>
         </div>
     </div>
@@ -1676,42 +1274,24 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">spring.application.name</span>=<span class="code-string">connection-pool-demo</span>
-
 <span class="code-comment"># SQL Server configuration</span>
-
 <span class="code-class">spring.datasource.url</span>=<span class="code-string">jdbc:sqlserver://localhost:1433;databaseName=appdb;encrypt=true;</span>
-
 <span class="code-class">spring.datasource.username</span>=<span class="code-string">${DB_USERNAME}</span>
 <span class="code-class">spring.datasource.password</span>=<span class="code-string">${DB_PASSWORD}</span>
-
 <span class="code-class">spring.datasource.driver-class-name</span>=<span class="code-string">com.microsoft.sqlserver.jdbc.SQLServerDriver</span>
-
 <span class="code-comment"># Connection pool configuration</span>
-
 <span class="code-class">spring.datasource.hikari.pool-name</span>=<span class="code-string">ApplicationPool</span>
-
 <span class="code-class">spring.datasource.hikari.maximum-pool-size</span>=<span class="code-string">10</span>
-
 <span class="code-class">spring.datasource.hikari.minimum-idle</span>=<span class="code-string">3</span>
-
 <span class="code-class">spring.datasource.hikari.connection-timeout</span>=<span class="code-string">5000</span>
-
 <span class="code-class">spring.datasource.hikari.idle-timeout</span>=<span class="code-string">300000</span>
-
 <span class="code-class">spring.datasource.hikari.max-lifetime</span>=<span class="code-string">1500000</span>
-
 <span class="code-class">spring.datasource.hikari.validation-timeout</span>=<span class="code-string">2000</span>
-
 <span class="code-class">spring.datasource.hikari.keepalive-time</span>=<span class="code-string">120000</span>
-
 <span class="code-class">spring.datasource.hikari.auto-commit</span>=<span class="code-string">true</span>
-
 <span class="code-comment"># Connection leak warning</span>
-
 <span class="code-class">spring.datasource.hikari.leak-detection-threshold</span>=<span class="code-string">10000</span>
-
 <span class="code-comment"># Monitoring</span>
-
 <span class="code-class">management.endpoints.web.exposure.include</span>=<span class="code-string">health,metrics</span></code></pre>
         </div>
     </div>
@@ -1730,7 +1310,6 @@ connection.rollback();</code></pre>
     name VARCHAR(<span class="code-number">100</span>) <span class="code-keyword">NOT NULL</span>,
     email VARCHAR(<span class="code-number">200</span>) <span class="code-keyword">NOT NULL</span>
 );
-
 <span class="code-keyword">INSERT INTO</span> users (id, name, email)
 <span class="code-keyword">VALUES</span> (<span class="code-number">101</span>, <span class="code-string">&#39;Alice&#39;</span>, <span class="code-string">&#39;alice@example.com&#39;</span>);</code></pre>
         </div>
@@ -1740,11 +1319,7 @@ connection.rollback();</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public record</span> <span class="code-class">User</span>(
-        <span class="code-keyword">int</span> id,
-        <span class="code-class">String</span> name,
-        <span class="code-class">String</span> email
-) {}</code></pre>
+<pre><code><span class="code-keyword">public record</span> <span class="code-class">User</span>(<span class="code-keyword">int</span> id, <span class="code-class">String</span> name, <span class="code-class">String</span> email) {}</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -1754,45 +1329,38 @@ connection.rollback();</code></pre>
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">import</span> org.springframework.jdbc.core.JdbcTemplate;
 <span class="code-keyword">import</span> org.springframework.stereotype.Repository;
-
 <span class="code-keyword">import</span> java.util.List;
 
 <span class="code-annotation">@Repository</span>
 <span class="code-keyword">public class</span> <span class="code-class">UserRepository</span> {
-
     <span class="code-keyword">private final</span> <span class="code-class">JdbcTemplate</span> jdbcTemplate;
 
-    <span class="code-keyword">public</span> UserRepository(<span class="code-class">JdbcTemplate</span> jdbcTemplate) {
-        <span class="code-keyword">this</span>.jdbcTemplate = jdbcTemplate;
-    }
+    <span class="code-keyword">public</span> <span class="code-class">UserRepository</span>(<span class="code-class">JdbcTemplate</span> jdbcTemplate) { <span class="code-keyword">this</span>.jdbcTemplate = jdbcTemplate; }
 
     <span class="code-keyword">public</span> <span class="code-class">User</span> findById(<span class="code-keyword">int</span> id) {
-
-        <span class="code-class">String</span> sql = <span class="code-string">&quot;&quot;&quot;</span>
-<span class="code-string">                SELECT id, name, email</span>
-<span class="code-string">                FROM users</span>
-<span class="code-string">                WHERE id = ?</span>
-<span class="code-string">                &quot;&quot;&quot;</span>;
-
+        <span class="code-class">String</span> sql = <span class="code-string">"""
+                SELECT id, name, email
+                FROM users
+                WHERE id = ?
+                """</span>;
         <span class="code-keyword">return</span> jdbcTemplate.queryForObject(
                 sql,
                 (rs, rowNum) -&gt; <span class="code-keyword">new</span> <span class="code-class">User</span>(
-                        rs.getInt(<span class="code-string">&quot;id&quot;</span>),
-                        rs.getString(<span class="code-string">&quot;name&quot;</span>),
-                        rs.getString(<span class="code-string">&quot;email&quot;</span>)
+                        rs.getInt(<span class="code-string">"id"</span>),
+                        rs.getString(<span class="code-string">"name"</span>),
+                        rs.getString(<span class="code-string">"email"</span>)
                 ),
                 id
         );
     }
 
     <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">User</span>&gt; findAll() {
-
         <span class="code-keyword">return</span> jdbcTemplate.query(
-                <span class="code-string">&quot;SELECT id, name, email FROM users&quot;</span>,
+                <span class="code-string">"SELECT id, name, email FROM users"</span>,
                 (rs, rowNum) -&gt; <span class="code-keyword">new</span> <span class="code-class">User</span>(
-                        rs.getInt(<span class="code-string">&quot;id&quot;</span>),
-                        rs.getString(<span class="code-string">&quot;name&quot;</span>),
-                        rs.getString(<span class="code-string">&quot;email&quot;</span>)
+                        rs.getInt(<span class="code-string">"id"</span>),
+                        rs.getString(<span class="code-string">"name"</span>),
+                        rs.getString(<span class="code-string">"email"</span>)
                 )
         );
     }
@@ -1805,28 +1373,20 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">import</span> org.springframework.web.bind.annotation.*;
-
 <span class="code-keyword">import</span> java.util.List;
 
 <span class="code-annotation">@RestController</span>
-<span class="code-annotation">@RequestMapping</span>(<span class="code-string">&quot;/users&quot;</span>)
+<span class="code-annotation">@RequestMapping</span>(<span class="code-string">"/users"</span>)
 <span class="code-keyword">public class</span> <span class="code-class">UserController</span> {
-
     <span class="code-keyword">private final</span> <span class="code-class">UserRepository</span> repository;
 
-    <span class="code-keyword">public</span> UserController(<span class="code-class">UserRepository</span> repository) {
-        <span class="code-keyword">this</span>.repository = repository;
-    }
+    <span class="code-keyword">public</span> <span class="code-class">UserController</span>(<span class="code-class">UserRepository</span> repository) { <span class="code-keyword">this</span>.repository = repository; }
 
-    <span class="code-annotation">@GetMapping</span>(<span class="code-string">&quot;/{id}&quot;</span>)
-    <span class="code-keyword">public</span> <span class="code-class">User</span> findById(<span class="code-annotation">@PathVariable</span> <span class="code-keyword">int</span> id) {
-        <span class="code-keyword">return</span> repository.findById(id);
-    }
+    <span class="code-annotation">@GetMapping</span>(<span class="code-string">"/{id}"</span>)
+    <span class="code-keyword">public</span> <span class="code-class">User</span> findById(<span class="code-annotation">@PathVariable</span> <span class="code-keyword">int</span> id) { <span class="code-keyword">return</span> repository.findById(id); }
 
     <span class="code-annotation">@GetMapping</span>
-    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">User</span>&gt; findAll() {
-        <span class="code-keyword">return</span> repository.findAll();
-    }
+    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">User</span>&gt; findAll() { <span class="code-keyword">return</span> repository.findAll(); }
 }</code></pre>
         </div>
     </div>
@@ -1879,64 +1439,42 @@ connection.rollback();</code></pre>
 <pre><code><span class="code-keyword">import</span> org.springframework.jdbc.core.JdbcTemplate;
 <span class="code-keyword">import</span> org.springframework.stereotype.Service;
 <span class="code-keyword">import</span> org.springframework.transaction.annotation.Transactional;
-
 <span class="code-keyword">import</span> java.math.BigDecimal;
 
 <span class="code-annotation">@Service</span>
 <span class="code-keyword">public class</span> <span class="code-class">AccountService</span> {
-
     <span class="code-keyword">private final</span> <span class="code-class">JdbcTemplate</span> jdbcTemplate;
 
-    <span class="code-keyword">public</span> AccountService(<span class="code-class">JdbcTemplate</span> jdbcTemplate) {
-        <span class="code-keyword">this</span>.jdbcTemplate = jdbcTemplate;
-    }
+    <span class="code-keyword">public</span> <span class="code-class">AccountService</span>(<span class="code-class">JdbcTemplate</span> jdbcTemplate) { <span class="code-keyword">this</span>.jdbcTemplate = jdbcTemplate; }
 
     <span class="code-annotation">@Transactional</span>
-    <span class="code-keyword">public void</span> transfer(
-            <span class="code-keyword">long</span> from,
-            <span class="code-keyword">long to</span>,
-            <span class="code-class">BigDecimal</span> amount
-    ) {
-
-        <span class="code-keyword">if</span> (from == <span class="code-keyword">to</span> || amount.signum() &lt;= <span class="code-number">0</span>) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(
-                    <span class="code-string">&quot;Invalid transfer&quot;</span>
-            );
-        }
-
+    <span class="code-keyword">public void</span> transfer(<span class="code-keyword">long</span> from, <span class="code-keyword">long</span> to, <span class="code-class">BigDecimal</span> amount) {
+        <span class="code-keyword">if</span> (from == to || amount.signum() &lt;= <span class="code-number">0</span>)
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalArgumentException</span>(<span class="code-string">"Invalid transfer"</span>);
         <span class="code-keyword">int</span> debited = jdbcTemplate.update(
-                <span class="code-string">&quot;&quot;&quot;</span>
-<span class="code-string">                UPDATE accounts</span>
-<span class="code-string">                SET balance = balance - ?</span>
-<span class="code-string">                WHERE id = ?</span>
-<span class="code-string">                  AND balance &gt;= ?</span>
-<span class="code-string">                &quot;&quot;&quot;</span>,
+                <span class="code-string">"""
+                UPDATE accounts
+                SET balance = balance - ?
+                WHERE id = ?
+                  AND balance &gt;= ?
+                """</span>,
                 amount,
                 from,
                 amount
         );
-
-        <span class="code-keyword">if</span> (debited != <span class="code-number">1</span>) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(
-                    <span class="code-string">&quot;Insufficient funds or account not found&quot;</span>
-            );
-        }
-
+        <span class="code-keyword">if</span> (debited != <span class="code-number">1</span>)
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">"Insufficient funds or account not found"</span>);
         <span class="code-keyword">int</span> credited = jdbcTemplate.update(
-                <span class="code-string">&quot;&quot;&quot;</span>
-<span class="code-string">                UPDATE accounts</span>
-<span class="code-string">                SET balance = balance + ?</span>
-<span class="code-string">                WHERE id = ?</span>
-<span class="code-string">                &quot;&quot;&quot;</span>,
+                <span class="code-string">"""
+                UPDATE accounts
+                SET balance = balance + ?
+                WHERE id = ?
+                """</span>,
                 amount,
-                <span class="code-keyword">to</span>
+                to
         );
-
-        <span class="code-keyword">if</span> (credited != <span class="code-number">1</span>) {
-            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(
-                    <span class="code-string">&quot;Destination account not found&quot;</span>
-            );
-        }
+        <span class="code-keyword">if</span> (credited != <span class="code-number">1</span>)
+            <span class="code-keyword">throw new</span> <span class="code-class">IllegalStateException</span>(<span class="code-string">"Destination account not found"</span>);
     }
 }</code></pre>
         </div>
@@ -1955,13 +1493,10 @@ connection.rollback();</code></pre>
         <div class="code-wrapper">
 <pre><code><span class="code-annotation">@Transactional</span>
 <span class="code-keyword">public void</span> processOrder() {
-
     <span class="code-comment">// Database operation</span>
     orderRepository.save(order);
-
     <span class="code-comment">// Slow remote HTTP request</span>
     paymentServiceClient.call();
-
     <span class="code-comment">// Another database operation</span>
     orderRepository.updateStatus(order);
 }</code></pre>
@@ -2055,17 +1590,9 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public void</span> executeQuery() <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
-    <span class="code-class">Connection</span> connection =
-            dataSource.getConnection();
-
-    <span class="code-class">PreparedStatement</span> statement =
-            connection.prepareStatement(
-                    <span class="code-string">&quot;SELECT * FROM users&quot;</span>
-            );
-
+    <span class="code-class">Connection</span> connection = dataSource.getConnection();
+    <span class="code-class">PreparedStatement</span> statement = connection.prepareStatement(<span class="code-string">"SELECT * FROM users"</span>);
     statement.executeQuery();
-
     <span class="code-comment">// No connection.close()</span>
 }</code></pre>
         </div>
@@ -2080,14 +1607,8 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = dataSource.getConnection();
-
-     <span class="code-class">PreparedStatement</span> statement =
-             connection.prepareStatement(
-                     <span class="code-string">&quot;SELECT * FROM users&quot;</span>
-             );
-
+     <span class="code-class">PreparedStatement</span> statement = connection.prepareStatement(<span class="code-string">"SELECT * FROM users"</span>);
      <span class="code-class">ResultSet</span> resultSet = statement.executeQuery()) {
-
     <span class="code-keyword">while</span> (resultSet.next()) {
         <span class="code-comment">// Process results</span>
     }
@@ -2116,13 +1637,9 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public void</span> execute() <span class="code-keyword">throws</span> <span class="code-class">SQLException</span> {
-
     <span class="code-keyword">try</span> (<span class="code-class">Connection</span> c1 = dataSource.getConnection()) {
-
         <span class="code-comment">// Some database operation using c1.</span>
-
         <span class="code-keyword">try</span> (<span class="code-class">Connection</span> c2 = dataSource.getConnection()) {
-
             <span class="code-comment">// Another operation using c2.</span>
         }
     }
@@ -2172,12 +1689,9 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = dataSource.getConnection()) {
-
     <span class="code-class">List</span>&lt;<span class="code-class">User</span>&gt; users = loadUsers(connection);
-
     <span class="code-comment">// Expensive CPU operation</span>
     processLargeDataset(users);
-
     <span class="code-comment">// Slow external request</span>
     sendToRemoteService(users);
 }</code></pre>
@@ -2189,16 +1703,12 @@ connection.rollback();</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-class">List</span>&lt;<span class="code-class">User</span>&gt; users;
-
 <span class="code-keyword">try</span> (<span class="code-class">Connection</span> connection = dataSource.getConnection()) {
-
     users = loadUsers(connection);
 }
 
 <span class="code-comment">// Connection has already been returned.</span>
-
 processLargeDataset(users);
-
 sendToRemoteService(users);</code></pre>
         </div>
     </div>
@@ -2210,10 +1720,7 @@ sendToRemoteService(users);</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">public void</span> handleRequest() {
-
-    <span class="code-class">HikariDataSource</span> dataSource =
-            <span class="code-keyword">new</span> <span class="code-class">HikariDataSource</span>(config);
-
+    <span class="code-class">HikariDataSource</span> dataSource = <span class="code-keyword">new</span> <span class="code-class">HikariDataSource</span>(config);
     <span class="code-comment">// Use dataSource</span>
 }</code></pre>
         </div>
@@ -2226,12 +1733,9 @@ sendToRemoteService(users);</code></pre>
         <div class="code-wrapper">
 <pre><code><span class="code-annotation">@Service</span>
 <span class="code-keyword">public class</span> <span class="code-class">UserService</span> {
-
     <span class="code-keyword">private final</span> <span class="code-class">DataSource</span> dataSource;
 
-    <span class="code-keyword">public</span> UserService(<span class="code-class">DataSource</span> dataSource) {
-        <span class="code-keyword">this</span>.dataSource = dataSource;
-    }
+    <span class="code-keyword">public</span> <span class="code-class">UserService</span>(<span class="code-class">DataSource</span> dataSource) { <span class="code-keyword">this</span>.dataSource = dataSource; }
 }</code></pre>
         </div>
     </div>
@@ -2249,31 +1753,14 @@ sendToRemoteService(users);</code></pre>
 <span class="code-keyword">import</span> com.zaxxer.hikari.HikariPoolMXBean;
 
 <span class="code-keyword">public class</span> <span class="code-class">PoolMonitor</span> {
-
     <span class="code-keyword">public static void</span> printStats(<span class="code-class">HikariDataSource</span> ds) {
-
-        <span class="code-class">HikariPoolMXBean</span> metrics =
-                ds.getHikariPoolMXBean();
-
-        <span class="code-keyword">if</span> (metrics == <span class="code-keyword">null</span>) {
+        <span class="code-class">HikariPoolMXBean</span> metrics = ds.getHikariPoolMXBean();
+        <span class="code-keyword">if</span> (metrics == <span class="code-keyword">null</span>)
             <span class="code-keyword">return</span>;
-        }
-
-        <span class="code-class">System</span>.out.println(
-                <span class="code-string">&quot;Active: &quot;</span> + metrics.getActiveConnections()
-        );
-
-        <span class="code-class">System</span>.out.println(
-                <span class="code-string">&quot;Idle: &quot;</span> + metrics.getIdleConnections()
-        );
-
-        <span class="code-class">System</span>.out.println(
-                <span class="code-string">&quot;Total: &quot;</span> + metrics.getTotalConnections()
-        );
-
-        <span class="code-class">System</span>.out.println(
-                <span class="code-string">&quot;Waiting: &quot;</span> + metrics.getThreadsAwaitingConnection()
-        );
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Active: "</span> + metrics.getActiveConnections());
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Idle: "</span> + metrics.getIdleConnections());
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Total: "</span> + metrics.getTotalConnections());
+        <span class="code-class">System</span>.out.println(<span class="code-string">"Waiting: "</span> + metrics.getThreadsAwaitingConnection());
     }
 }</code></pre>
         </div>
@@ -2377,29 +1864,17 @@ Async executor threads  : 20</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code><span class="code-keyword">import</span> java.net.URI;
-
 <span class="code-keyword">import</span> java.net.http.HttpClient;
 <span class="code-keyword">import</span> java.net.http.HttpRequest;
 <span class="code-keyword">import</span> java.net.http.HttpResponse;
 
 <span class="code-keyword">public class</span> <span class="code-class">ApiClient</span> {
-
-    <span class="code-keyword">private final</span> <span class="code-class">HttpClient</span> client =
-            <span class="code-class">HttpClient</span>.newHttpClient();
+    <span class="code-keyword">private final</span> <span class="code-class">HttpClient</span> client = <span class="code-class">HttpClient</span>.newHttpClient();
 
     <span class="code-keyword">public</span> <span class="code-class">String</span> getUser(<span class="code-keyword">int</span> id) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
-
         <span class="code-class">HttpRequest</span> request = <span class="code-class">HttpRequest</span>.newBuilder()
-                .uri(URI.create(
-                        <span class="code-string">&quot;https://api.example.com/users/&quot;</span> + id
-                ))
-                .GET()
-                .build();
-
-        <span class="code-keyword">return</span> client.send(
-                request,
-                <span class="code-class">HttpResponse</span>.BodyHandlers.ofString()
-        ).body();
+                .uri(URI.create(<span class="code-string">"https://api.example.com/users/"</span> + id)).GET().build();
+        <span class="code-keyword">return</span> client.send(request, <span class="code-class">HttpResponse</span>.<span class="code-class">BodyHandlers</span>.ofString()).body();
     }
 }</code></pre>
         </div>

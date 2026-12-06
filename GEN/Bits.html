@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bits</title>
+<link rel="stylesheet" href="../src/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+.code-wrapper pre, .code-wrapper code { font-family: "Code Saver", "Courier New", monospace; }
+.code-wrapper pre { font-size: 17px; }
+.scenario-layout > .code-section { margin: 0; }
+.scenario-layout-stretch > .code-section > .code-wrapper { flex: 1; }
+@media (max-width: 800px) {
+    .code-wrapper pre { font-size: 13px; }
+}
+</style>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    if (!window.katex) return; // offline: keep the plain-text fallback
+    document.querySelectorAll("[data-tex]").forEach(function (el) {
+        katex.render(el.dataset.tex, el, {displayMode: el.dataset.display === "1", throwOnError: false});
+    });
+});
+</script>
+</head>
+<body>
+<div class="note">
+
+    <div class="title">Bits</div>
+
+    <div class="intro">
+        <p>Bit manipulation works on the binary form of an integer directly, one bit at a time or all 32 bits at once.</p>
+        <p>Bit positions are counted from 0 at the least significant (rightmost) bit. Examples use Java <code>int</code>, which is 32 bits.</p>
+    </div>
+
+    <div class="subheading">Binary representation</div>
+
+    <div class="intro">
+        <p>Java stores integers in <strong>two's complement</strong>. The highest bit is the sign bit, and a negative number is formed by inverting every bit and adding one:</p>
+        <div class="math" data-tex="-x = {\sim}x + 1" data-display="1">-x = ~x + 1</div>
+        <p>For example, <code>5</code> is <code>0000…0101</code> and <code>-5</code> is <code>1111…1011</code>. There is one zero, and addition works the same for signed and unsigned values.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <tr><th>Type</th><th>Bits</th><th>Range</th></tr>
+            <tr><td><code>byte</code></td><td>8</td><td><span class="math" data-tex="-2^{7} \text{ to } 2^{7} - 1">-2^7 to 2^7 - 1</span></td></tr>
+            <tr><td><code>short</code></td><td>16</td><td><span class="math" data-tex="-2^{15} \text{ to } 2^{15} - 1">-2^15 to 2^15 - 1</span></td></tr>
+            <tr><td><code>int</code></td><td>32</td><td><span class="math" data-tex="-2^{31} \text{ to } 2^{31} - 1">-2^31 to 2^31 - 1</span></td></tr>
+            <tr><td><code>long</code></td><td>64</td><td><span class="math" data-tex="-2^{63} \text{ to } 2^{63} - 1">-2^63 to 2^63 - 1</span></td></tr>
+        </table></div>
+        <p>The range has one more negative value than positive, so <code>-Integer.MIN_VALUE</code> is still <code>Integer.MIN_VALUE</code>, and <code>Math.abs(Integer.MIN_VALUE)</code> is negative.</p>
+    </div>
+
+    <div class="subheading">Bitwise operators</div>
+
+    <div class="intro">
+        <p>Examples use <code>a = 12</code> (<code>1100</code>) and <code>b = 10</code> (<code>1010</code>).</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+            <tr><td><code>&amp;</code></td><td>AND: 1 where both bits are 1</td><td><code>a &amp; b</code></td><td><code>8</code> (<code>1000</code>)</td></tr>
+            <tr><td><code>|</code></td><td>OR: 1 where either bit is 1</td><td><code>a | b</code></td><td><code>14</code> (<code>1110</code>)</td></tr>
+            <tr><td><code>^</code></td><td>XOR: 1 where the bits differ</td><td><code>a ^ b</code></td><td><code>6</code> (<code>0110</code>)</td></tr>
+            <tr><td><code>~</code></td><td>NOT: inverts every bit</td><td><code>~a</code></td><td><code>-13</code></td></tr>
+            <tr><td><code>&lt;&lt;</code></td><td>Left shift, fills with 0</td><td><code>a &lt;&lt; 2</code></td><td><code>48</code></td></tr>
+            <tr><td><code>&gt;&gt;</code></td><td>Arithmetic right shift, copies the sign bit</td><td><code>-16 &gt;&gt; 2</code></td><td><code>-4</code></td></tr>
+            <tr><td><code>&gt;&gt;&gt;</code></td><td>Logical right shift, fills with 0</td><td><code>-16 &gt;&gt;&gt; 28</code></td><td><code>15</code></td></tr>
+        </table></div>
+        <p><strong>XOR identities:</strong> <code>x ^ 0 = x</code>, <code>x ^ x = 0</code>, and XOR is commutative and associative, so a value XORed in twice cancels out.</p>
+        <p><strong>Shift pitfalls:</strong></p>
+        <ul>
+            <li>An <code>int</code> shift uses only the low 5 bits of the distance, so <code>1 &lt;&lt; 32</code> is <code>1</code>. A <code>long</code> shift uses the low 6 bits.</li>
+            <li><code>1 &lt;&lt; 40</code> is an <code>int</code> shift and gives <code>256</code>. Write <code>1L &lt;&lt; 40</code> for a <code>long</code>.</li>
+            <li><code>x &gt;&gt; 1</code> rounds down, so <code>-7 &gt;&gt; 1</code> is <code>-4</code>, while <code>-7 / 2</code> is <code>-3</code>.</li>
+            <li>Shifts bind more loosely than <code>+</code>, and <code>&amp;</code> more loosely than <code>==</code>. Write <code>(x &amp; 1) == 0</code>, not <code>x &amp; 1 == 0</code>.</li>
+        </ul>
+    </div>
+
+    <div class="subheading">Common tricks</div>
+
+    <div class="intro">
+        <p>Examples use <code>x = 180</code> (<code>1011 0100</code>).</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <tr><th>Task</th><th>Expression</th><th>Example</th></tr>
+            <tr><td>Test bit <code>i</code></td><td><code>(x &gt;&gt; i) &amp; 1</code></td><td><code>(x &gt;&gt; 2) &amp; 1</code> = <code>1</code></td></tr>
+            <tr><td>Set bit <code>i</code></td><td><code>x | (1 &lt;&lt; i)</code></td><td><code>x | 1</code> = <code>181</code></td></tr>
+            <tr><td>Clear bit <code>i</code></td><td><code>x &amp; ~(1 &lt;&lt; i)</code></td><td><code>x &amp; ~(1 &lt;&lt; 2)</code> = <code>176</code></td></tr>
+            <tr><td>Toggle bit <code>i</code></td><td><code>x ^ (1 &lt;&lt; i)</code></td><td><code>x ^ (1 &lt;&lt; 7)</code> = <code>52</code></td></tr>
+            <tr><td>Lowest set bit</td><td><code>x &amp; -x</code></td><td><code>4</code> (<code>100</code>)</td></tr>
+            <tr><td>Clear the lowest set bit</td><td><code>x &amp; (x - 1)</code></td><td><code>176</code> (<code>1011 0000</code>)</td></tr>
+            <tr><td>Is a power of two</td><td><code>x &gt; 0 &amp;&amp; (x &amp; (x - 1)) == 0</code></td><td><code>false</code></td></tr>
+            <tr><td>Is even</td><td><code>(x &amp; 1) == 0</code></td><td><code>true</code></td></tr>
+            <tr><td>Low <code>k</code> bits all set</td><td><code>(1 &lt;&lt; k) - 1</code></td><td><code>k = 4</code> gives <code>15</code> (<code>1111</code>)</td></tr>
+            <tr><td>Multiply or divide by <span class="math" data-tex="2^k">2^k</span></td><td><code>x &lt;&lt; k</code>, <code>x &gt;&gt; k</code></td><td><code>x &gt;&gt; 2</code> = <code>45</code></td></tr>
+            <tr><td>Opposite signs</td><td><code>(a ^ b) &lt; 0</code></td><td><code>(5 ^ -3) &lt; 0</code> is <code>true</code></td></tr>
+            <tr><td>Swap without a temporary</td><td><code>a ^= b; b ^= a; a ^= b;</code></td><td>fails if <code>a</code> and <code>b</code> are the same variable</td></tr>
+        </table></div>
+    </div>
+
+    <div class="subheading">Basic operations</div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Reading and changing one bit</strong></p>
+        <p>Each method builds a mask with a single 1 at <code>pos</code>, <code>1 &lt;&lt; pos</code>, or its inverse <code>~(1 &lt;&lt; pos)</code> with a single 0 there. <br>AND with the inverse clears the bit, OR sets it and XOR flips it.
+		<br><code>Update</code> clears the bit first and then ORs in <code>val</code>, which must be <code>0</code> or <code>1</code>.</p>
+    </div>
+    <div class="scenario-layout scenario-layout-equal scenario-layout-tight scenario-layout-stretch">
+        <div class="section code-section">
+            <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> getBit(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span> pos) {
+    <span class="code-keyword">int</span> mask = (<span class="code-number">1</span> &lt;&lt; pos);
+    <span class="code-keyword">return</span> (n &amp; mask) == <span class="code-number">0</span> ? <span class="code-number">0</span> : <span class="code-number">1</span>;
+}
+
+<span class="code-keyword">public int</span> setBit(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span> pos) {
+    <span class="code-keyword">int</span> mask = (<span class="code-number">1</span> &lt;&lt; pos);
+    <span class="code-keyword">return</span> n | mask;
+}
+
+<span class="code-keyword">public int</span> clearBit(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span> pos) {
+    <span class="code-keyword">int</span> mask = ~(<span class="code-number">1</span> &lt;&lt; pos);
+    <span class="code-keyword">return</span> n &amp; mask;
+}</code></pre>
+            </div>
+        </div>
+        <div class="section code-section">
+            <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> flipBit(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span> pos) {
+    <span class="code-keyword">int</span> mask = (<span class="code-number">1</span> &lt;&lt; pos);
+    <span class="code-keyword">return</span> n ^ mask;
+}
+
+<span class="code-keyword">public int</span> update(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span> pos, <span class="code-keyword">int</span> val) {
+    <span class="code-keyword">int</span> mask = ~(<span class="code-number">1</span> &lt;&lt; pos);
+    n = n &amp; mask;
+    <span class="code-keyword">return</span> n | (val &lt;&lt; pos);
+}</code></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Parity and powers of two</strong></p>
+        <p>The lowest bit decides parity: <code>0</code> for even, <code>1</code> for odd. This also works for negative numbers, unlike <code>n % 2 == 1</code>, which<br> is <code>false</code> for <code>-3</code> because <code>-3 % 2</code> is <code>-1</code>. A power of two has exactly one 1 bit, so <code>n &amp; (n - 1)</code> clears it to zero.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public boolean</span> even(<span class="code-keyword">int</span> n) { <span class="code-keyword">return</span> (n &amp; <span class="code-number">1</span>) == <span class="code-number">0</span>; }
+<span class="code-keyword">public boolean</span> odd(<span class="code-keyword">int</span> n) { <span class="code-keyword">return</span> (n &amp; <span class="code-number">1</span>) == <span class="code-number">1</span>; }
+<span class="code-keyword">public boolean</span> powerTwo(<span class="code-keyword">int</span> n) { <span class="code-keyword">return</span> n &gt; <span class="code-number">0</span> &amp;&amp; (n &amp; (n - <span class="code-number">1</span>)) == <span class="code-number">0</span>; }</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading">Library methods</div>
+
+    <div class="intro">
+        <p><code>Integer</code> and <code>Long</code> provide these as static methods, and the JIT compiles most of them to a single CPU instruction. Examples use <code>x = 180</code>.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <tr><th>Method</th><th>Returns</th><th>Example</th></tr>
+            <tr><td><code>bitCount(x)</code></td><td>Number of 1 bits</td><td><code>4</code></td></tr>
+            <tr><td><code>highestOneBit(x)</code></td><td>Value of the highest set bit</td><td><code>128</code></td></tr>
+            <tr><td><code>lowestOneBit(x)</code></td><td>Value of the lowest set bit, same as <code>x and -x</code></td><td><code>4</code></td></tr>
+            <tr><td><code>numberOfLeadingZeros(x)</code></td><td>Zero bits above the highest set bit</td><td><code>24</code></td></tr>
+            <tr><td><code>numberOfTrailingZeros(x)</code></td><td>Zero bits below the lowest set bit</td><td><code>2</code></td></tr>
+            <tr><td><code>reverse(x)</code>, <code>rotateLeft(x, k)</code></td><td>Bits reversed, or rotated by <code>k</code></td><td></td></tr>
+            <tr><td><code>toBinaryString(x)</code></td><td>Binary text without leading zeros</td><td><code>"10110100"</code></td></tr>
+            <tr><td><code>parseInt(s, 2)</code></td><td>Parses binary text</td><td><code>parseInt("10110100", 2)</code> = <code>180</code></td></tr>
+        </table></div>
+        <p>The bit length of a positive <code>x</code> is <code>32 - Integer.numberOfLeadingZeros(x)</code>, and <span class="math" data-tex="\lfloor \log_2 x \rfloor">⌊log2 x⌋</span> is one less.<br>For sets larger than 64 elements, <code>java.util.BitSet</code> stores the bits in a <code>long[]</code>.</p>
+    </div>
+
+    <div class="subheading"><span>Print bits</span><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Print the binary form of a non-negative integer <code>n</code>, most significant bit first.</p>
+        <p><strong>Input:</strong> <code>n = 180</code></p>
+        <p><strong>Output:</strong> <code>10110100</code></p>
+        <p><code>n % 2</code> is the lowest bit, but it has to be printed last. The method recurses on <code>n / 2</code> first, so all higher bits are printed before it. For <code>n = 0</code> it prints <code>0</code>.</p>
+        <p>Time <span class="math" data-tex="O(\log n)">O(\log n)</span>, extra space <span class="math" data-tex="O(\log n)">O(\log n)</span> for the recursion.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public void</span> printBits(<span class="code-keyword">int</span> n) {
+    <span class="code-keyword">if</span> (n &lt; <span class="code-number">2</span>) {
+        <span class="code-class">System</span>.out.print(n);
+        <span class="code-keyword">return</span>;
+    }
+    <span class="code-keyword">int</span> bit = n % <span class="code-number">2</span>;
+    printBits(n / <span class="code-number">2</span>);
+    <span class="code-class">System</span>.out.print(bit);
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Number of 1 bits</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/number-of-1-bits/">Leet 191</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Count the 1 bits of <code>n</code>, also called its Hamming weight.</p>
+        <p><strong>Input:</strong> <code>n = 11</code> (<code>1011</code>)</p>
+        <p><strong>Output:</strong> <code>3</code></p>
+        <p><code>n &amp;= n - 1</code> clears the lowest set bit, so the loop runs once per 1 bit instead of 32 times. It works for negative <code>n</code> too.</p>
+        <p>Time <span class="math" data-tex="O(k)">O(k)</span> for <span class="math" data-tex="k">k</span> set bits, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> hammingWeight(<span class="code-keyword">int</span> n) {
+    <span class="code-keyword">int</span> count = <span class="code-number">0</span>;
+    <span class="code-keyword">while</span> (n != <span class="code-number">0</span>) {
+        n &amp;= n - <span class="code-number">1</span>;
+        count++;
+    }
+    <span class="code-keyword">return</span> count;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Power of two</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/power-of-two/">Leet 231</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Return whether <code>n</code> is a power of two.</p>
+        <p><strong>Input:</strong> <code>n = 16</code></p>
+        <p><strong>Output:</strong> <code>true</code></p>
+        <p>A power of two has exactly one 1 bit, so clearing the lowest set bit leaves zero. The <code>n &gt; 0</code> check rejects <code>0</code> and <code>Integer.MIN_VALUE</code>, which also has a single 1 bit.</p>
+        <p>Time <span class="math" data-tex="O(1)">O(1)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public boolean</span> isPowerOfTwo(<span class="code-keyword">int</span> n) { <span class="code-keyword">return</span> n &gt; <span class="code-number">0</span> &amp;&amp; (n &amp; (n - <span class="code-number">1</span>)) == <span class="code-number">0</span>; }</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Single number</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/single-number/">Leet 136</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Every element appears twice except one. Find that one.</p>
+        <p><strong>Input:</strong> <code>nums = [4, 1, 2, 1, 2]</code></p>
+        <p><strong>Output:</strong> <code>4</code></p>
+        <p>XOR all elements: each pair cancels to <code>0</code>, and <code>0 ^ x = x</code> leaves the single element.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> singleNumber(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">int</span> x = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num : nums)
+        x ^= num;
+    <span class="code-keyword">return</span> x;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Missing number</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/missing-number/">Leet 268</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>The array holds <code>n</code> distinct numbers from the range <code>[0, n]</code>. Find the one that is missing.</p>
+        <p><strong>Input:</strong> <code>nums = [3, 0, 1]</code></p>
+        <p><strong>Output:</strong> <code>2</code></p>
+        <p>XOR every index <code>0 … n</code> with every value. Each present number meets its own index and cancels, leaving only the missing one. Unlike the sum formula, this cannot overflow.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> missingNumber(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">int</span> x = nums.length;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+        x ^= i ^ nums[i];
+    <span class="code-keyword">return</span> x;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Counting bits</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/counting-bits/">Leet 338</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Return an array whose element <code>i</code> is the number of 1 bits in <code>i</code>, for every <code>i</code> from <code>0</code> to <code>n</code>.</p>
+        <p><strong>Input:</strong> <code>n = 5</code></p>
+        <p><strong>Output:</strong> <code>[0, 1, 1, 2, 1, 2]</code></p>
+        <p><code>i &gt;&gt; 1</code> is <code>i</code> without its lowest bit, and that smaller count is already known. Add the dropped bit, <code>i &amp; 1</code>.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span> besides the output.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span>[] countBits(<span class="code-keyword">int</span> n) {
+    <span class="code-keyword">int</span>[] bits = <span class="code-keyword">new int</span>[n + <span class="code-number">1</span>];
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt;= n; i++)
+        bits[i] = bits[i &gt;&gt; <span class="code-number">1</span>] + (i &amp; <span class="code-number">1</span>);
+    <span class="code-keyword">return</span> bits;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Reverse bits</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/reverse-bits/">Leet 190</a><span class="pill-tag pill-easy">Easy</span></div>
+
+    <div class="intro">
+        <p>Reverse the 32 bits of <code>n</code>.</p>
+        <p><strong>Input:</strong> <code>n = 43261596</code> (<code>0000 0010 1001 0100 0001 1110 1001 1100</code>)</p>
+        <p><strong>Output:</strong> <code>964176192</code> (<code>0011 1001 0111 1000 0010 1001 0100 0000</code>)</p>
+        <p>Take the lowest bit of <code>n</code> and push it into the result from the right, 32 times. <code>&gt;&gt;&gt;</code> keeps the sign bit from being copied in.</p>
+        <p>Time <span class="math" data-tex="O(1)">O(1)</span> (32 steps), extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> reverseBits(<span class="code-keyword">int</span> n) {
+    <span class="code-keyword">int</span> result = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">32</span>; i++) {
+        result = (result &lt;&lt; <span class="code-number">1</span>) | (n &amp; <span class="code-number">1</span>);
+        n &gt;&gt;&gt;= <span class="code-number">1</span>;
+    }
+    <span class="code-keyword">return</span> result;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Sum of two integers</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/sum-of-two-integers/">Leet 371</a><span class="pill-tag pill-medium">Medium</span></div>
+
+    <div class="intro">
+        <p>Add <code>a</code> and <code>b</code> without using <code>+</code> or <code>-</code>.</p>
+        <p><strong>Input:</strong> <code>a = 2</code>, <code>b = 3</code></p>
+        <p><strong>Output:</strong> <code>5</code></p>
+        <p><code>a ^ b</code> adds each bit position without carries, and <code>(a &amp; b) &lt;&lt; 1</code> is the carry into the next position. Repeat until no carry is left. Two's complement makes this work for negative numbers too.</p>
+        <p>Time <span class="math" data-tex="O(1)">O(1)</span> (at most 32 rounds), extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span> getSum(<span class="code-keyword">int</span> a, <span class="code-keyword">int</span> b) {
+    <span class="code-keyword">while</span> (b != <span class="code-number">0</span>) {
+        <span class="code-keyword">int</span> carry = (a &amp; b) &lt;&lt; <span class="code-number">1</span>;
+        a ^= b;
+        b = carry;
+    }
+    <span class="code-keyword">return</span> a;
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Single number III</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/single-number-iii/">Leet 260</a><span class="pill-tag pill-medium">Medium</span></div>
+
+    <div class="intro">
+        <p>Every element appears twice except two. Find those two, in any order.</p>
+        <p><strong>Input:</strong> <code>nums = [1, 2, 1, 3, 2, 5]</code></p>
+        <p><strong>Output:</strong> <code>[3, 5]</code></p>
+        <p>XOR of everything is <code>a ^ b</code>, which is non-zero because <code>a ≠ b</code>. Its lowest set bit is a position where <code>a</code> and <code>b</code> differ. Splitting the array by that bit puts <code>a</code> and <code>b</code> in different groups, and every pair stays together, so XORing one group gives <code>a</code>.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public int</span>[] singleNumber(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">int</span> xor = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num : nums)
+        xor ^= num;
+    <span class="code-keyword">int</span> low = xor &amp; -xor;
+    <span class="code-keyword">int</span> a = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num : nums)
+        <span class="code-keyword">if</span> ((num &amp; low) != <span class="code-number">0</span>)
+            a ^= num;
+    <span class="code-keyword">return new int</span>[] {a, xor ^ a};
+}</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading"><span>Subsets</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/subsets/">Leet 78</a><span class="pill-tag pill-medium">Medium</span></div>
+
+    <div class="intro">
+        <p>Return all subsets of an array of distinct integers.</p>
+        <p><strong>Input:</strong> <code>nums = [1, 2, 3]</code></p>
+        <p><strong>Output:</strong> <code>[[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]</code></p>
+        <p>Each number <code>mask</code> from <code>0</code> to <span class="math" data-tex="2^n - 1">2^n - 1</span> is one subset: bit <code>i</code> says whether <code>nums[i]</code> is in it. This needs <span class="math" data-tex="n \le 30">n ≤ 30</span> to fit in an <code>int</code>.</p>
+        <p>Time <span class="math" data-tex="O(n \cdot 2^n)">O(n · 2^n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> besides the output.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; subsets(<span class="code-keyword">int</span>[] nums) {
+    <span class="code-keyword">var</span> result = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt;();
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> mask = <span class="code-number">0</span>; mask &lt; (<span class="code-number">1</span> &lt;&lt; nums.length); mask++) {
+        <span class="code-keyword">var</span> subset = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
+            <span class="code-keyword">if</span> ((mask &amp; (<span class="code-number">1</span> &lt;&lt; i)) != <span class="code-number">0</span>)
+                subset.add(nums[i]);
+        result.add(subset);
+    }
+    <span class="code-keyword">return</span> result;
+}</code></pre>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

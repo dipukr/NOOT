@@ -33,223 +33,6 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>All array-index ranges use inclusive bounds unless otherwise stated.</p>
     </div>
 
-    <div class="subheading"><span>Two Sum</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/two-sum/">Leet 1</a><span class="pill-tag pill-easy">Easy</span></div>
-
-    <div class="intro">
-        <p>Given an array of integers <code>nums</code> and an integer <code>target</code>, find two different elements whose sum equals <code>target</code>. <br>The same element cannot be used twice, and each method returns <code>null</code> when no such pair exists.</p>
-        <p><strong>Input:</strong> <code>nums = [2, 7, 11, 15]</code>, <code>target = 9</code></p>
-        <p><strong>Output:</strong> <code>[0, 1]</code> from brute force and hash map, <code>[2, 7]</code> from two pointers and binary search</p>
-        <p>Because <code>nums[0] + nums[1] = 2 + 7 = 9</code>.</p>
-        <p><strong>Constraints:</strong></p>
-        <ul>
-            <li><span class="math" data-tex="2 \le \text{nums.length} \le 10^4">2 ≤ nums.length ≤ 10^4</span></li>
-            <li><span class="math" data-tex="-10^9 \le \text{nums}[i] \le 10^9">-10^9 ≤ nums[i] ≤ 10^9</span></li>
-            <li><span class="math" data-tex="-10^9 \le \text{target} \le 10^9">-10^9 ≤ target ≤ 10^9</span></li>
-            <li>The same element cannot be used twice, but two equal values at different indices can form the pair.</li>
-        </ul>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Brute force</strong></p>
-        <p>Checks every pair <code>(i, j)</code> with <code>i &lt; j</code> and returns their indices.</p>
-        <p>Time <span class="math" data-tex="O(n^2)">O(n^2)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
-        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = i + <span class="code-number">1</span>; j &lt; nums.length; j++)
-            <span class="code-keyword">if</span> (nums[i] + nums[j] == target)
-                <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(i, j);
-    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
-}</code></pre>
-        </div>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Hash map</strong></p>
-        <p>Makes one pass. For each element it stores the complement <code>target - nums[i]</code> with the index <code>i</code>, and stops when a later element matches a stored complement. Returns the indices.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
-    <span class="code-keyword">var</span> complements = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt;();
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
-        <span class="code-keyword">if</span> (complements.containsKey(nums[i]))
-            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(complements.get(nums[i]), i);
-        complements.put(target - nums[i], i);
-    }
-    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
-}</code></pre>
-        </div>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Two pointers</strong></p>
-        <p>Sorts the array, then moves <code>lhs</code> right when the sum is too small and <code>rhs</code> left when it is too large.
-        <br>Sorting loses the original indices, so it returns the two values, and it also sorts the caller's array.</p>
-        <p>Time <span class="math" data-tex="O(n \log n)">O(n log n)</span> for the sort, then <span class="math" data-tex="O(n)">O(n)</span> for the scan.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
-    <span class="code-class">Arrays</span>.sort(nums);
-    <span class="code-keyword">int</span> lhs = <span class="code-number">0</span>;
-    <span class="code-keyword">int</span> rhs = nums.length - <span class="code-number">1</span>;
-    <span class="code-keyword">while</span> (lhs &lt; rhs) {
-        <span class="code-keyword">int</span> sum = nums[lhs] + nums[rhs];
-        <span class="code-keyword">if</span> (sum == target)
-            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(nums[lhs], nums[rhs]);
-        <span class="code-keyword">if</span> (sum &lt; target) lhs += <span class="code-number">1</span>;
-        <span class="code-keyword">if</span> (sum &gt; target) rhs -= <span class="code-number">1</span>;
-    }
-    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
-}</code></pre>
-        </div>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Binary search</strong></p>
-        <p>Sorts the array, then for each element binary-searches for <code>target - nums[i]</code> among the elements to its right. Like two pointers, it returns the two values and sorts the caller's array.</p>
-        <p>Time <span class="math" data-tex="O(n \log n)">O(n log n)</span>.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">Pair</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">Integer</span>&gt; twoSum(<span class="code-keyword">int</span>[] nums, <span class="code-keyword">int</span> target) {
-    <span class="code-class">Arrays</span>.sort(nums);
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
-        <span class="code-keyword">int</span> other = target - nums[i];
-        <span class="code-keyword">int</span> found = <span class="code-class">Arrays</span>.binarySearch(nums, i + <span class="code-number">1</span>, nums.length, other);
-        <span class="code-keyword">if</span> (found &gt;= <span class="code-number">0</span>)
-            <span class="code-keyword">return</span> <span class="code-class">Pair</span>.of(nums[i], other);
-    }
-    <span class="code-keyword">return</span> <span class="code-keyword">null</span>;
-}</code></pre>
-        </div>
-    </div>
-
-
-    <div class="subheading"><span>Find all missing numbers</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/find-all-numbers-disappeared-in-an-array/">Leet 448</a><span class="pill-tag pill-easy">Easy</span></div>
-
-    <div class="intro">
-        <p>Given an array <code>nums</code> of <code>n</code> integers where every value lies in the range <code>1</code> to <code>n</code>, return all numbers in that range that do not appear in the array. Some values may appear more than once, which is why others are missing.</p>
-        <p><strong>Input:</strong> <code>nums = [4, 3, 2, 7, 8, 2, 3, 1]</code></p>
-        <p><strong>Output:</strong> <code>[5, 6]</code></p>
-        <p>The array has 8 elements, so the range is 1 to 8. The values 2 and 3 appear twice, and 5 and 6 never appear.</p>
-        <p><strong>Constraints:</strong></p>
-        <ul>
-            <li><span class="math" data-tex="n = \text{nums.length}">n = \text{nums.length}</span></li>
-            <li><span class="math" data-tex="1 \le n \le 10^5">1 \le n \le 10^5</span></li>
-            <li><span class="math" data-tex="1 \le \text{nums}[i] \le n">1 \le \text{nums}[i] \le n</span></li>
-        </ul>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Seen array</strong></p>
-        <p>Marks each value in a boolean array of size <code>n + 1</code>, then collects every index from <code>1</code> to <code>n</code> that was never marked.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbers(<span class="code-keyword">int</span>[] nums) {
-    <span class="code-keyword">var</span> missingNums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
-    <span class="code-keyword">var</span> exists = <span class="code-keyword">new</span> <span class="code-keyword">boolean</span>[nums.length + <span class="code-number">1</span>];
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
-        exists[nums[i]] = <span class="code-keyword">true</span>;
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">1</span>; i &lt; exists.length; i++)
-        <span class="code-keyword">if</span> (!exists[i])
-            missingNums.add(i);
-    <span class="code-keyword">return</span> missingNums;
-}</code></pre>
-        </div>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Negative marking</strong></p>
-        <p>Uses the array itself as the seen table. For each value <code>v</code>, it makes <code>nums[v - 1]</code> negative; <code>Math.abs</code> reads the original value even after its slot has been flipped. Afterwards, every index <code>i</code> that is still positive means <code>i + 1</code> never appeared.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span> besides the result list. It changes the caller's array, leaving the marked slots negative.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; findMissingNumbers(<span class="code-keyword">int</span>[] nums) {
-    <span class="code-keyword">var</span> missingNums = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
-        <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]);
-        <span class="code-keyword">int</span> markPos = num - <span class="code-number">1</span>;
-        <span class="code-keyword">if</span> (nums[markPos] &gt; <span class="code-number">0</span>)
-            nums[markPos] = -nums[markPos];
-    }
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
-        <span class="code-keyword">if</span> (nums[i] &gt; <span class="code-number">0</span>)
-            missingNums.add(i + <span class="code-number">1</span>);
-    <span class="code-keyword">return</span> missingNums;
-}</code></pre>
-        </div>
-    </div>
-
-
-    <div class="subheading"><span>Smallest missing number</span><span class="pill-tag pill-easy">Easy</span></div>
-
-    <div class="intro">
-        <p>Given an array <code>nums</code> of <code>n</code> integers where every value lies in the range <code>0</code> to <code>n - 1</code>, return the smallest non-negative number that does not appear in the array. Values may repeat. If every number from <code>0</code> to <code>n - 1</code> is present, the answer is <code>n</code>.</p>
-        <p><strong>Input:</strong> <code>nums = [3, 0, 1, 0, 4]</code></p>
-        <p><strong>Output:</strong> <code>2</code></p>
-        <p>The range is 0 to 4. The values 0, 1, 3 and 4 appear, so 2 is the smallest number that is missing.</p>
-        <p><strong>Constraints:</strong></p>
-        <ul>
-            <li><span class="math" data-tex="n = \text{nums.length}">n = \text{nums.length}</span></li>
-            <li><span class="math" data-tex="1 \le n \le 10^5">1 \le n \le 10^5</span></li>
-            <li><span class="math" data-tex="0 \le \text{nums}[i] \le n - 1">0 \le \text{nums}[i] \le n - 1</span></li>
-        </ul>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Seen array</strong></p>
-        <p>Marks each value in a boolean array of size <code>n</code>, then returns the smallest index that was never marked, or <code>n</code> if every index was marked.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span>.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumber(<span class="code-keyword">int</span>[] nums) {
-    <span class="code-keyword">var</span> exists = <span class="code-keyword">new</span> <span class="code-keyword">boolean</span>[nums.length];
-    <span class="code-class">Arrays</span>.fill(exists, <span class="code-keyword">false</span>);
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
-        exists[nums[i]] = <span class="code-keyword">true</span>;
-    <span class="code-keyword">int</span> smallest = nums.length;
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; exists.length; i++)
-        <span class="code-keyword">if</span> (exists[i] == <span class="code-keyword">false</span>)
-            smallest = <span class="code-class">Math</span>.min(smallest, i);
-    <span class="code-keyword">return</span> smallest;
-}</code></pre>
-        </div>
-    </div>
-
-    <div class="intro">
-        <p class="minor-heading"><strong>Negative marking</strong></p>
-        <p>Uses the array itself as the "seen" table. For each value <code>v</code>, it makes <code>nums[v]</code> negative. A slot holding <code>0</code> cannot be negated, so it is set to <code>-n</code> instead; reading values with <code>Math.abs(...) % n</code> turns <code>-n</code> back into <code>0</code>. Afterwards, the first slot that is still <code>0</code> or positive is the smallest missing number.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>. It changes the caller's array.</p>
-    </div>
-    <div class="section code-section">
-        <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> findSmallestMissingNumber(<span class="code-keyword">int</span>[] nums) {
-    <span class="code-keyword">int</span> smallest = nums.length;
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++) {
-        <span class="code-keyword">int</span> num = <span class="code-class">Math</span>.abs(nums[i]) % nums.length;
-        <span class="code-keyword">if</span> (nums[num] &gt; <span class="code-number">0</span>)
-            nums[num] = -nums[num];
-        <span class="code-keyword">else</span> <span class="code-keyword">if</span> (nums[num] == <span class="code-number">0</span>)
-            nums[num] = -nums.length;
-    }
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; nums.length; i++)
-        <span class="code-keyword">if</span> (nums[i] &gt;= <span class="code-number">0</span>)
-            smallest = <span class="code-class">Math</span>.min(smallest, i);
-    <span class="code-keyword">return</span> smallest;
-}</code></pre>
-        </div>
-    </div>
-
-
     <div class="subheading"><span>String compression</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/string-compression-iii/">Leet 3163</a><span class="pill-tag pill-medium">Medium</span></div>
 
     <div class="intro">
@@ -290,7 +73,6 @@ document.addEventListener("DOMContentLoaded", function () {
 }</code></pre>
         </div>
     </div>
-
 
     <div class="subheading"><span>Maximum subarray sum</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/maximum-subarray/">Leet 53</a><span class="pill-tag pill-medium">Medium</span></div>
 
@@ -395,129 +177,162 @@ document.addEventListener("DOMContentLoaded", function () {
         </div>
     </div>
 
-
-    <div class="subheading"><span>All subarrays</span><span class="pill-tag pill-easy">Easy</span></div>
+    <div class="subheading"><span>Smallest subarray with a given sum</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/minimum-size-subarray-sum/">Leet 209</a><span class="pill-tag pill-medium">Medium</span></div>
 
     <div class="intro">
-        <p>Given an integer array <code>data</code>, return every contiguous non-empty subarray. A subarray is fixed by its first index <code>start</code> and last index <code>end</code>, with <code>start &lt;= end</code>.</p>
-        <p><strong>Input:</strong> <code>data = [1, 2, 3]</code></p>
-        <p><strong>Output:</strong> <code>[1], [1, 2], [1, 2, 3], [2], [2, 3], [3]</code></p>
-        <p>An array of length <span class="math" data-tex="n">n</span> has <span class="math" data-tex="\frac{n(n + 1)}{2}">\frac{n(n + 1)}{2}</span> subarrays: 6 for <span class="math" data-tex="n = 3">n = 3</span>.</p>
+        <p>Given an array of positive integers <code>data</code> and a positive integer <code>S</code>, return the length of the shortest contiguous subarray whose sum is at least <code>S</code>, or <code>0</code> if there is none.</p>
+        <p><strong>Input:</strong> <code>data = [2, 3, 1, 2, 4, 3]</code>, <code>S = 7</code></p>
+        <p><strong>Output:</strong> <code>2</code></p>
+        <p>Because the subarray <code>[4, 3]</code> has sum <code>7</code>, and no single element reaches <code>7</code>.</p>
         <p><strong>Constraints:</strong></p>
         <ul>
-            <li><span class="math" data-tex="1 \le \text{data.length} \le 100">1 \le \text{data.length} \le 100</span></li>
-            <li><span class="math" data-tex="-10^4 \le \text{data}[i] \le 10^4">-10^4 \le \text{data}[i] \le 10^4</span></li>
+            <li><span class="math" data-tex="1 \le S \le 10^9">1 ≤ S ≤ 10^9</span></li>
+            <li><span class="math" data-tex="1 \le \text{data.length} \le 10^5">1 ≤ data.length ≤ 10^5</span></li>
+            <li><span class="math" data-tex="1 \le \text{data}[i] \le 10^4">1 ≤ data[i] ≤ 10^4</span></li>
         </ul>
     </div>
 
     <div class="intro">
-        <p>The outer loop picks <code>start</code>, the middle loop extends <code>end</code> from <code>start</code> to the last index, and the inner loop copies <code>data[start..end]</code> into a new array. Subarrays come out grouped by their first element, shortest first.</p>
-        <p>Time <span class="math" data-tex="O(n^3)">O(n^3)</span>: there are <span class="math" data-tex="O(n^2)">O(n^2)</span> subarrays and each copy takes up to <span class="math" data-tex="O(n)">O(n)</span> steps. Space <span class="math" data-tex="O(n^3)">O(n^3)</span> for the result, since the subarrays hold <span class="math" data-tex="\frac{n(n + 1)(n + 2)}{6}">\frac{n(n + 1)(n + 2)}{6}</span> elements in total.</p>
+        <p class="minor-heading"><strong>Sliding window</strong></p>
+        <p>The window <code>[lhs, rhs]</code> grows by one element on the right each step. While its sum is at least <code>S</code>, it records the length and shrinks from the left, looking for a shorter window that still qualifies. Each index enters and leaves the window at most once.</p>
+        <p>This depends on every element being positive: adding an element only increases the sum, and removing one only decreases it. With zeros or negative numbers, shrinking could skip a valid window.</p>
+        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-keyword">int</span>[]&gt; subArrays(<span class="code-keyword">int</span>[] data) {
-    <span class="code-keyword">var</span> subArrays = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-keyword">int</span>[]&gt;();
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> start = <span class="code-number">0</span>; start &lt; data.length; start++) {
-        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> end = start; end &lt; data.length; end++) {
-            <span class="code-keyword">int</span>[] subArray = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[end - start + <span class="code-number">1</span>];
-            <span class="code-keyword">for</span> (<span class="code-keyword">int</span> k = start; k &lt;= end; k++)
-                subArray[k - start] = data[k];
-            subArrays.add(subArray);
+<pre><code><span class="code-keyword">public int</span> smallestSubarrayWithSumS(<span class="code-keyword">int</span>[] data, <span class="code-keyword">int</span> S) {
+    <span class="code-keyword">int</span> ans = <span class="code-class">Integer</span>.MAX_VALUE;
+    <span class="code-keyword">int</span> lhs = <span class="code-number">0</span>, sum = <span class="code-number">0</span>;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> rhs = <span class="code-number">0</span>; rhs &lt; data.length; rhs++) {
+        sum += data[rhs];
+        <span class="code-keyword">while</span> (sum &gt;= S) {
+            ans = <span class="code-class">Math</span>.min(ans, rhs - lhs + <span class="code-number">1</span>);
+            sum -= data[lhs];
+            lhs++;
         }
     }
-    <span class="code-keyword">return</span> subArrays;
+    <span class="code-keyword">return</span> ans == <span class="code-class">Integer</span>.MAX_VALUE ? <span class="code-number">0</span> : ans;
 }</code></pre>
         </div>
     </div>
 
-
-    <div class="subheading"><span>Fibonacci number</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/fibonacci-number/">Leet 509</a><span class="pill-tag pill-easy">Easy</span></div>
+    <div class="subheading"><span>Coin change</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/coin-change/">Leet 322</a><span class="pill-tag pill-medium">Medium</span></div>
 
     <div class="intro">
-        <p>The Fibonacci numbers start with <span class="math" data-tex="F(0) = 0">F(0) = 0</span> and <span class="math" data-tex="F(1) = 1">F(1) = 1</span>, and each later number is the sum of the two before it: <span class="math" data-tex="F(n) = F(n - 1) + F(n - 2)">F(n) = F(n - 1) + F(n - 2)</span>. Given <code>n</code>, return <span class="math" data-tex="F(n)">F(n)</span>.</p>
-        <p><strong>Input:</strong> <code>n = 10</code></p>
-        <p><strong>Output:</strong> <code>55</code></p>
-        <p>The sequence runs 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, so <span class="math" data-tex="F(10) = 55">F(10) = 55</span>.</p>
+        <p>Given coin values <code>coins</code> and an amount <code>target</code>, return the fewest coins that add up to <code>target</code>. Each coin value can be used any number of times. The methods return <code>Integer.MAX_VALUE</code> when <code>target</code> cannot be made. LeetCode expects <code>-1</code> instead.</p>
+        <p><strong>Input:</strong> <code>coins = [1, 2, 5]</code>, <code>target = 11</code></p>
+        <p><strong>Output:</strong> <code>3</code></p>
+        <p>Because <code>11 = 5 + 5 + 1</code>.</p>
         <p><strong>Constraints:</strong></p>
         <ul>
-            <li><span class="math" data-tex="0 \le n \le 30">0 \le n \le 30</span></li>
+            <li><span class="math" data-tex="1 \le \text{coins.length} \le 12">1 ≤ coins.length ≤ 12</span></li>
+            <li><span class="math" data-tex="1 \le \text{coins}[i] \le 2^{31} - 1">1 ≤ coins[i] ≤ 2^31 - 1</span></li>
+            <li><span class="math" data-tex="0 \le \text{target} \le 10^4">0 ≤ target ≤ 10^4</span></li>
         </ul>
     </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Recursion</strong></p>
-        <p>Follows the definition directly. Every call makes two more calls, so the same values are computed again and again: <span class="math" data-tex="F(n - 2)">F(n - 2)</span> is computed once inside <span class="math" data-tex="F(n - 1)">F(n - 1)</span> and again on its own.</p>
-        <p>Time <span class="math" data-tex="O(2^n)">O(2^n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> for the call stack.</p>
+        <p>The last coin used is one of <code>coins</code>, so the answer for <code>target</code> is one more than the best answer for <code>target - coin</code>, over every coin that fits. An amount of <code>0</code> needs no coins.</p>
+        <p>A sub-amount that cannot be made returns <code>Integer.MAX_VALUE</code>, and adding one to it would wrap around to <code>Integer.MIN_VALUE</code>, which would then win every <code>Math.min</code>. The <code>continue</code> skips those sub-results before the <code>+ 1</code>.</p>
+        <p>Time <span class="math" data-tex="O(k^{t})">O(k^t)</span> for <span class="math" data-tex="k">k</span> coins and <span class="math" data-tex="t = \text{target}">t = target</span>, because the same amounts are solved again and again. Extra space <span class="math" data-tex="O(t)">O(t)</span> for the call stack.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> fibonacci(<span class="code-keyword">int</span> n) {
-    <span class="code-keyword">if</span> (n == <span class="code-number">0</span>) <span class="code-keyword">return</span> <span class="code-number">0</span>;
-    <span class="code-keyword">if</span> (n == <span class="code-number">1</span>) <span class="code-keyword">return</span> <span class="code-number">1</span>;
-    <span class="code-keyword">return</span> fibonacci(n - <span class="code-number">1</span>) + fibonacci(n - <span class="code-number">2</span>);
+<pre><code><span class="code-keyword">public int</span> minCoins(<span class="code-keyword">int</span>[] coins, <span class="code-keyword">int</span> target) {
+    <span class="code-keyword">if</span> (target == <span class="code-number">0</span>) <span class="code-keyword">return</span> <span class="code-number">0</span>;
+    <span class="code-keyword">int</span> minVal = <span class="code-class">Integer</span>.MAX_VALUE;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> coin: coins) {
+        <span class="code-keyword">if</span> (target - coin &lt; <span class="code-number">0</span>) <span class="code-keyword">continue</span>;
+        <span class="code-keyword">int</span> subMinVal = minCoins(coins, target - coin);
+        <span class="code-keyword">if</span> (subMinVal == <span class="code-class">Integer</span>.MAX_VALUE) <span class="code-keyword">continue</span>;
+        minVal = <span class="code-class">Math</span>.min(minVal, subMinVal + <span class="code-number">1</span>);
+    }
+    <span class="code-keyword">return</span> minVal;
 }</code></pre>
         </div>
     </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Memoization (top-down)</strong></p>
-        <p>The same recursion, but each result is stored in <code>cache</code> the first time it is computed and reused after that, so every value from 2 to <span class="math" data-tex="n">n</span> is computed once. The caller passes an array of size <span class="math" data-tex="n + 1">n + 1</span> filled with <span class="math" data-tex="-1">-1</span>, which marks values that are not computed yet.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> for the cache and the call stack.</p>
+        <p>The same recursion, but each amount's answer is stored in <code>cache</code> the first time it is computed. The caller passes an array of size <code>target + 1</code> filled with <code>-1</code>, which marks amounts not computed yet. Amounts that cannot be made are cached too, as <code>Integer.MAX_VALUE</code>.</p>
+        <p>Time <span class="math" data-tex="O(k \cdot t)">O(k · t)</span>, extra space <span class="math" data-tex="O(t)">O(t)</span> for the cache and the call stack.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> fibonacci(<span class="code-keyword">int</span> n, <span class="code-keyword">int</span>[] cache) {
-    <span class="code-keyword">if</span> (n &lt;= <span class="code-number">1</span>) <span class="code-keyword">return</span> n;
-    <span class="code-keyword">if</span> (cache[n] != -<span class="code-number">1</span>) <span class="code-keyword">return</span> cache[n];
-    cache[n] = fibonacci(n - <span class="code-number">1</span>, cache) + fibonacci(n - <span class="code-number">2</span>, cache);
-    <span class="code-keyword">return</span> cache[n];
+<pre><code><span class="code-keyword">public int</span> minCoins(<span class="code-keyword">int</span>[] coins, <span class="code-keyword">int</span> target, <span class="code-keyword">int</span>[] cache) {
+    <span class="code-keyword">if</span> (target == <span class="code-number">0</span>) <span class="code-keyword">return</span> <span class="code-number">0</span>;
+    <span class="code-keyword">if</span> (cache[target] != -<span class="code-number">1</span>) <span class="code-keyword">return</span> cache[target];
+    <span class="code-keyword">int</span> minVal = <span class="code-class">Integer</span>.MAX_VALUE;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> coin: coins) {
+        <span class="code-keyword">if</span> (target - coin &lt; <span class="code-number">0</span>) <span class="code-keyword">continue</span>;
+        <span class="code-keyword">int</span> subMinVal = minCoins(coins, target - coin, cache);
+        <span class="code-keyword">if</span> (subMinVal == <span class="code-class">Integer</span>.MAX_VALUE) <span class="code-keyword">continue</span>;
+        minVal = <span class="code-class">Math</span>.min(minVal, subMinVal + <span class="code-number">1</span>);
+    }
+    <span class="code-keyword">return</span> cache[target] = minVal;
 }</code></pre>
         </div>
     </div>
 
     <div class="intro">
         <p class="minor-heading"><strong>Dynamic programming (bottom-up)</strong></p>
-        <p>Fills a table from the smallest values upward, so <span class="math" data-tex="F(i - 1)">F(i - 1)</span> and <span class="math" data-tex="F(i - 2)">F(i - 2)</span> are always ready when <span class="math" data-tex="F(i)">F(i)</span> is computed. There is no recursion.</p>
-        <p>Time <span class="math" data-tex="O(n)">O(n)</span>, extra space <span class="math" data-tex="O(n)">O(n)</span> for the table.</p>
+        <p><code>table[j]</code> is the fewest coins for amount <code>j</code>. It starts at <code>Integer.MAX_VALUE</code> everywhere except <code>table[0] = 0</code>, and amounts are filled from small to large, so <code>table[j - coin]</code> is final before <code>table[j]</code> reads it. There is no recursion.</p>
+        <p>Time <span class="math" data-tex="O(k \cdot t)">O(k · t)</span>, extra space <span class="math" data-tex="O(t)">O(t)</span> for the table.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> fibonacci(<span class="code-keyword">int</span> n) {
-    <span class="code-keyword">if</span> (n &lt;= <span class="code-number">1</span>) <span class="code-keyword">return</span> n;
-    <span class="code-keyword">int</span>[] table = <span class="code-keyword">new</span> <span class="code-keyword">int</span>[n + <span class="code-number">1</span>];
+<pre><code><span class="code-keyword">public int</span> minCoinsTB(<span class="code-keyword">int</span>[] coins, <span class="code-keyword">int</span> target) {
+    <span class="code-keyword">int</span>[] table = <span class="code-keyword">new int</span>[target + <span class="code-number">1</span>];
+    <span class="code-class">Arrays</span>.fill(table, <span class="code-class">Integer</span>.MAX_VALUE);
     table[<span class="code-number">0</span>] = <span class="code-number">0</span>;
-    table[<span class="code-number">1</span>] = <span class="code-number">1</span>;
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">2</span>; i &lt;= n; i++)
-        table[i] = table[i - <span class="code-number">1</span>] + table[i - <span class="code-number">2</span>];
-    <span class="code-keyword">return</span> table[n];
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> j = <span class="code-number">1</span>; j &lt;= target; j++)
+        <span class="code-keyword">for</span> (<span class="code-keyword">int</span> coin: coins)
+            <span class="code-keyword">if</span> (j - coin &gt;= <span class="code-number">0</span> &amp;&amp; table[j - coin] != <span class="code-class">Integer</span>.MAX_VALUE)
+                table[j] = <span class="code-class">Math</span>.min(table[j], table[j - coin] + <span class="code-number">1</span>);
+    <span class="code-keyword">return</span> table[target];
 }</code></pre>
         </div>
     </div>
 
+    <div class="subheading"><span>Combinations</span><a class="pill-tag pill-ref" href="https://leetcode.com/problems/combinations/">Leet 77</a><span class="pill-tag pill-medium">Medium</span></div>
+
     <div class="intro">
-        <p class="minor-heading"><strong>Fast doubling (most optimal)</strong></p>
-        <p>Jumps from <span class="math" data-tex="k">k</span> to <span class="math" data-tex="2k">2k</span> instead of stepping one index at a time, using two identities:</p>
-        <div class="math" data-tex="F(2k) = F(k)\,\big(2F(k + 1) - F(k)\big), \qquad F(2k + 1) = F(k)^2 + F(k + 1)^2" data-display="1">F(2k) = F(k)\,\big(2F(k + 1) - F(k)\big), \qquad F(2k + 1) = F(k)^2 + F(k + 1)^2</div>
-        <p>It keeps the pair <span class="math" data-tex="a = F(k)">a = F(k)</span>, <span class="math" data-tex="b = F(k + 1)">b = F(k + 1)</span> and reads the bits of <span class="math" data-tex="n">n</span> from the highest down. Each bit doubles <span class="math" data-tex="k">k</span>, and a 1 bit also adds one, so after the last bit <span class="math" data-tex="k = n">k = n</span> and <code>a</code> holds <span class="math" data-tex="F(n)">F(n)</span>. For <span class="math" data-tex="n = 10">n = 10</span> (binary 1010), <span class="math" data-tex="k">k</span> goes 1, 2, 5, 10. The products are computed in <code>long</code> so they cannot overflow before the result is cast back to <code>int</code>.</p>
-        <p>Time <span class="math" data-tex="O(\log n)">O(\log n)</span>, extra space <span class="math" data-tex="O(1)">O(1)</span>.</p>
+        <p>Given two integers <code>N</code> and <code>K</code>, return every way to choose <code>K</code> different numbers from <code>1</code> to <code>N</code>. Order inside a combination does not matter, so <code>[1, 2]</code> and <code>[2, 1]</code> are the same and only <code>[1, 2]</code> is listed.</p>
+        <p><strong>Input:</strong> <code>N = 4</code>, <code>K = 2</code></p>
+        <p><strong>Output:</strong> <code>[[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]</code></p>
+        <p>There are <span class="math" data-tex="\binom{4}{2} = 6">C(4, 2) = 6</span> combinations.</p>
+        <p><strong>Constraints:</strong></p>
+        <ul>
+            <li><span class="math" data-tex="1 \le N \le 20">1 ≤ N ≤ 20</span></li>
+            <li><span class="math" data-tex="1 \le K \le N">1 ≤ K ≤ N</span></li>
+        </ul>
+    </div>
+
+    <div class="intro">
+        <p class="minor-heading"><strong>Backtracking</strong></p>
+        <p><code>currComb</code> holds the combination being built. Each call tries every number from <code>start</code> to <code>N</code> as the next element, recurses with <code>num + 1</code> so only larger numbers can follow, then removes it again to try the next one. Keeping each combination in increasing order is what stops <code>[2, 1]</code> from appearing after <code>[1, 2]</code>. When <code>currComb</code> has <code>K</code> numbers, a copy is saved, because <code>currComb</code> itself keeps changing.</p>
+        <p>Time <span class="math" data-tex="O\big(K \cdot \binom{N}{K}\big)">O(K · C(N, K))</span>, extra space <span class="math" data-tex="O(K)">O(K)</span> besides the output.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public</span> <span class="code-keyword">int</span> fibonacci(<span class="code-keyword">int</span> n) {
-    <span class="code-keyword">long</span> a = <span class="code-number">0</span>, b = <span class="code-number">1</span>; <span class="code-comment">F(k) and F(k + 1), starting at k = 0</span>
-    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> bit = <span class="code-class">Integer</span>.highestOneBit(n); bit &gt; <span class="code-number">0</span>; bit &gt;&gt;= <span class="code-number">1</span>) { <span class="code-comment">high bit first</span>
-        <span class="code-keyword">long</span> c = a * (<span class="code-number">2</span> * b - a); <span class="code-comment">F(2k)</span>
-        <span class="code-keyword">long</span> d = a * a + b * b; <span class="code-comment">F(2k + 1)</span>
-        <span class="code-keyword">if</span> ((n &amp; bit) == <span class="code-number">0</span>) { <span class="code-comment">bit is 0: k becomes 2k</span>
-            a = c;
-            b = d;
-        } <span class="code-keyword">else</span> { <span class="code-comment">bit is 1: k becomes 2k + 1</span>
-            a = d;
-            b = c + d;
-        }
+<pre><code><span class="code-keyword">public void</span> combinations(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">int</span>&gt;&gt; combinations, <span class="code-class">List</span>&lt;<span class="code-class">int</span>&gt; curr, <span class="code-keyword">int</span> N, <span class="code-keyword">int</span> K, <span class="code-keyword">int</span> start) {
+    <span class="code-keyword">if</span> (curr.size() == K) {
+        combinations.add(<span class="code-class">List</span>.copyOf(curr));
+        <span class="code-keyword">return</span>;
     }
-    <span class="code-keyword">return</span> (<span class="code-keyword">int</span>) a;
+    <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num = start; num &lt;= N; num += <span class="code-number">1</span>) {
+        curr.add(num);
+        combinations(combinations, curr, N, K, num + <span class="code-number">1</span>);
+        curr.remove(curr.size() - <span class="code-number">1</span>);
+    }
+}
+
+<span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; combinations(<span class="code-keyword">int</span> N, <span class="code-keyword">int</span> K) {
+    <span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; combinations = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;&gt;();
+    <span class="code-keyword">var</span> currComb = <span class="code-keyword">new</span> <span class="code-class">ArrayList</span>&lt;<span class="code-class">Integer</span>&gt;();
+    combinations(combinations, currComb, N, K, <span class="code-number">1</span>);
+    <span class="code-keyword">return</span> combinations;
 }</code></pre>
         </div>
     </div>
