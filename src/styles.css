@@ -1198,7 +1198,7 @@ p:not([class]) strong {
 :where(.note a) { color: inherit; text-decoration: none; cursor: pointer; }
 :where(.note a:hover) { color: #2563eb; }
 
-/* layout blocks for the algorithm pages (Window.html and others), carried over from the ChatGPT "Sliding Window" chat:
+/* layout blocks for the algorithm pages in ALGO/ (Window.html and others), carried over from the ChatGPT "Sliding Window" chat:
    array strips, step grids, slide cards, the progress tracker */
 .flex-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .flex-col p, .intro .flex-col p { margin: 0; }

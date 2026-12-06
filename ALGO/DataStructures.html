@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Data Structures</title>
-<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="../src/styles.css">
 </head>
 <body>
 <div class="note">
@@ -23,7 +23,7 @@
 		<br>They can be classified by their relationships, behavior, memory layout and intended operations.</p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-taxonomy.svg" alt="Taxonomy: data structures split into primitive values (int, char, boolean, float) and composite or non-primitive structures. Composite structures are linear or sequential (arrays and dynamic arrays, linked lists, stacks, queues and deques), non-linear (trees, heaps and tries; graphs) or specialized (hash tables, maps and sets; range query structures; probabilistic structures; disk, spatial and text indexes)" style="width:100%;max-width:900px">
+        <img src="../static/ds-taxonomy.svg" alt="Taxonomy: data structures split into primitive values (int, char, boolean, float) and composite or non-primitive structures. Composite structures are linear or sequential (arrays and dynamic arrays, linked lists, stacks, queues and deques), non-linear (trees, heaps and tries; graphs) or specialized (hash tables, maps and sets; range query structures; probabilistic structures; disk, spatial and text indexes)" style="width:100%;max-width:900px">
     </div>
     <div class="intro">
         <p>Primitive values are included for introductory classification. Strictly speaking, they are basic data types rather than composite data structures. Also, maps, sets and tries are classified by behavior as well as implementation.</p>
@@ -61,7 +61,7 @@
         <li><span class="ledger-label">Linked / Pointer-Based</span><span>Nodes connected by references</span></li>
     </ol></div>
     <div class="svg-diagram">
-        <img src="static/ds-contiguous-linked.svg" alt="Contiguous storage: an array keeps values 10 to 60 in adjacent memory cells at addresses 0x100, 0x104 and so on. Linked storage: a linked list keeps nodes at scattered addresses, each node holding a value and a reference to the next node, ending in null" style="width:100%;max-width:760px">
+        <img src="../static/ds-contiguous-linked.svg" alt="Contiguous storage: an array keeps values 10 to 60 in adjacent memory cells at addresses 0x100, 0x104 and so on. Linked storage: a linked list keeps nodes at scattered addresses, each node holding a value and a reference to the next node, ending in null" style="width:100%;max-width:760px">
     </div>
     <div class="intro">
         <p>This distinction is important for performance. Arrays generally benefit from CPU caching and locality of reference, whereas linked structures can require additional memory allocations and pointer traversal.</p>
@@ -75,7 +75,7 @@
         <p class="minor-heading"><strong>Array</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-array.svg" alt="Array of eight integers with indices 0 to 7; element arr[3] is highlighted, reached directly at address base + 3 times element size" style="width:100%;max-width:640px">
+        <img src="../static/ds-array.svg" alt="Array of eight integers with indices 0 to 7; element arr[3] is highlighted, reached directly at address base + 3 times element size" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>Stores a fixed number of elements, accessible by index. Offers O(1) random access but O(n) insertion or deletion when elements must be shifted.</p>
@@ -83,7 +83,7 @@
         <p class="minor-heading"><strong>Dynamic Array</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-dynamic-array.svg" alt="Dynamic array growth: a full backing array of capacity 4 holding A to D; adding E allocates a new array of capacity 8, copies A to D and appends E" style="width:100%;max-width:640px">
+        <img src="../static/ds-dynamic-array.svg" alt="Dynamic array growth: a full backing array of capacity 4 holding A to D; adding E allocates a new array of capacity 8, copies A to D and appends E" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>Array-backed structure that automatically grows its capacity when needed. Fast indexing and efficient appending.</p>
@@ -91,7 +91,7 @@
         <p class="minor-heading"><strong>Linked List</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-linked-list.svg" alt="Singly linked list: head points to nodes 10, 20, 30, each holding data and a next reference, ending in null. Doubly linked list: each node also holds a prev reference, so it can be walked in both directions" style="width:100%;max-width:660px">
+        <img src="../static/ds-linked-list.svg" alt="Singly linked list: head points to nodes 10, 20, 30, each holding data and a next reference, ending in null. Doubly linked list: each node also holds a prev reference, so it can be walked in both directions" style="width:100%;max-width:660px">
     </div>
     <div class="intro">
         <p>Sequence of nodes, each containing data and reference(s) to other nodes.</p>
@@ -100,7 +100,7 @@
         <p class="minor-heading"><strong>Stack</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-stack.svg" alt="Stack: values 10, 20, 30, 40 stacked with 40 on top; push adds a new element on top and pop removes the top element, last in first out" style="width:100%;max-width:640px">
+        <img src="../static/ds-stack.svg" alt="Stack: values 10, 20, 30, 40 stacked with 40 on top; push adds a new element on top and pop removes the top element, last in first out" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>Last In, First Out. Main operations: <code>push</code>, <code>pop</code>, <code>peek</code>.</p>
@@ -109,7 +109,7 @@
         <p class="minor-heading"><strong>Queue</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-queue.svg" alt="Queue: elements 10, 20, 30, 40 in a row; dequeue or poll removes 10 from the front on the left, enqueue or offer adds 50 at the rear on the right, first in first out" style="width:100%;max-width:640px">
+        <img src="../static/ds-queue.svg" alt="Queue: elements 10, 20, 30, 40 in a row; dequeue or poll removes 10 from the front on the left, enqueue or offer adds 50 at the rear on the right, first in first out" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>First In, First Out. Main operations: <code>enqueue</code> / <code>offer</code>, <code>dequeue</code> / <code>poll</code>.</p>
@@ -118,7 +118,7 @@
         <p class="minor-heading"><strong>Deque (Double-Ended Queue)</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-deque.svg" alt="Deque: elements 10, 20, 30, 40 in a row; elements can be added or removed at the front with offerFirst and pollFirst and at the back with offerLast and pollLast" style="width:100%;max-width:640px">
+        <img src="../static/ds-deque.svg" alt="Deque: elements 10, 20, 30, 40 in a row; elements can be added or removed at the front with offerFirst and pollFirst and at the back with offerLast and pollLast" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>Supports insertion and deletion at both ends. Can implement both stack and queue behavior.</p>
@@ -134,7 +134,7 @@
         <p class="minor-heading"><strong>Example: Binary Tree</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-binary-tree.svg" alt="Binary tree: root 8 with children 4 and 12; 4 has children 2 and 6, 12 has children 10 and 14; nodes 2, 6, 10 and 14 are leaves" style="width:100%;max-width:640px">
+        <img src="../static/ds-binary-tree.svg" alt="Binary tree: root 8 with children 4 and 12; 4 has children 2 and 6, 12 has children 10 and 14; nodes 2, 6, 10 and 14 are leaves" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p class="minor-heading"><strong>Major types of trees</strong></p>
@@ -167,7 +167,7 @@
         <p class="minor-heading"><strong>Heaps and Priority Queues</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-heap.svg" alt="Min-heap: root 1, children 3 and 6, then 5, 9 and 8; every parent is less than or equal to its children. The same heap stored in an array is 1, 3, 6, 5, 9, 8 at indices 0 to 5" style="width:100%;max-width:640px">
+        <img src="../static/ds-heap.svg" alt="Min-heap: root 1, children 3 and 6, then 5, 9 and 8; every parent is less than or equal to its children. The same heap stored in an array is 1, 3, 6, 5, 9, 8 at indices 0 to 5" style="width:100%;max-width:640px">
     </div>
     <div class="intro">
         <p>A <strong>Heap</strong> is commonly a complete binary tree satisfying a priority-ordering property.</p>
@@ -194,7 +194,7 @@
 		<br>Unlike conventional trees, graphs can contain cycles, shared connections and multiple possible paths.</p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-graph.svg" alt="Undirected graph with vertices A to E and edges A-B, A-E, B-C, B-D, C-D and D-E; B, C, D form a cycle. Its adjacency list: A to B and E; B to A, C and D; C to B and D; D to B, C and E; E to A and D" style="width:100%;max-width:880px">
+        <img src="../static/ds-graph.svg" alt="Undirected graph with vertices A to E and edges A-B, A-E, B-C, B-D, C-D and D-E; B, C, D form a cycle. Its adjacency list: A to B and E; B to A, C and D; C to B and D; D to B, C and E; E to A and D" style="width:100%;max-width:880px">
     </div>
     <div class="intro">
         <p>An undirected graph: vertices A&ndash;E connected by edges.</p>
@@ -244,7 +244,7 @@
         <p class="minor-heading"><strong>Hash Table</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-hash-table.svg" alt="Hash table as an array of linked lists: a vertical array of 6 buckets, each pointing to a linked list (chain) of key: value entries that ends in null. Bucket 0 chains ant, bat and cat; bucket 1 holds dog; bucket 2 chains eel, fox and gnu, which collided on index 2; bucket 3 chains hen, owl and yak; bucket 4 is empty; bucket 5 chains pig and ram. With 12 entries in 6 buckets the load factor is 2.0, so get and put take O(1 + load factor) on average and O(n) in the worst case. Looking up owl: hash it to bucket 3, skip hen, find owl with value 7. Side panels show the hash step (owl hashes to 1179, and 1179 % 6 = 3) and the three fields of a node: key, value and a next pointer" style="width:100%;max-width:800px">
+        <img src="../static/ds-hash-table.svg" alt="Hash table as an array of linked lists: a vertical array of 6 buckets, each pointing to a linked list (chain) of key: value entries that ends in null. Bucket 0 chains ant, bat and cat; bucket 1 holds dog; bucket 2 chains eel, fox and gnu, which collided on index 2; bucket 3 chains hen, owl and yak; bucket 4 is empty; bucket 5 chains pig and ram. With 12 entries in 6 buckets the load factor is 2.0, so get and put take O(1 + load factor) on average and O(n) in the worst case. Looking up owl: hash it to bucket 3, skip hen, find owl with value 7. Side panels show the hash step (owl hashes to 1179, and 1179 % 6 = 3) and the three fields of a node: key, value and a next pointer" style="width:100%;max-width:800px">
     </div>
     <div class="intro">
         <p>Calculates an index from a key using a hash function.</p>
@@ -278,7 +278,7 @@
         <p class="minor-heading"><strong>Simplified Database Indexing Architecture</strong></p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-db-index.svg" alt="Simplified database indexing: a database query is routed by its access pattern to a suitable index, which finds the matching row IDs, and the database then fetches those rows. equality lookup such as id = 42 uses a Hash Index (hash(key) → bucket, O(1); e.g. PostgreSQL hash, Redis); range / ordered such as price BETWEEN 10 AND 20 uses a B+ Tree (sorted keys, linked leaves, O(log n); e.g. MySQL InnoDB, PostgreSQL); write-heavy such as INSERT, millions / sec uses a LSM Tree (memtable → sorted runs, merged later; e.g. RocksDB, Cassandra); full-text such as MATCH 'linked list' uses a Inverted Index (word → list of documents; e.g. Elasticsearch, Lucene); spatial query such as ST_Within(loc, area) uses a R-Tree / Spatial Index (nested bounding boxes; e.g. PostGIS (GiST))." style="width:100%;max-width:1000px">
+        <img src="../static/ds-db-index.svg" alt="Simplified database indexing: a database query is routed by its access pattern to a suitable index, which finds the matching row IDs, and the database then fetches those rows. equality lookup such as id = 42 uses a Hash Index (hash(key) → bucket, O(1); e.g. PostgreSQL hash, Redis); range / ordered such as price BETWEEN 10 AND 20 uses a B+ Tree (sorted keys, linked leaves, O(log n); e.g. MySQL InnoDB, PostgreSQL); write-heavy such as INSERT, millions / sec uses a LSM Tree (memtable → sorted runs, merged later; e.g. RocksDB, Cassandra); full-text such as MATCH 'linked list' uses a Inverted Index (word → list of documents; e.g. Elasticsearch, Lucene); spatial query such as ST_Within(loc, area) uses a R-Tree / Spatial Index (nested bounding boxes; e.g. PostGIS (GiST))." style="width:100%;max-width:1000px">
     </div>
     <div class="intro">
         <p>These structures are particularly important for understanding how database engines handle indexes, disk I/O, write amplification, range scans, and search performance. The actual index type available depends on the database.</p>
@@ -349,7 +349,7 @@
         <p>Illustrative operation counts as input size grows. Logarithms use base 2.</p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-bigo-growth.svg" alt="Line chart of illustrative operation counts for n = 1 to 64 on a doubling x axis and a logarithmic y axis. At n = 64: O(1) is 1, O(log n) is 6, O(n) is 64, O(n log n) is 384 and O(n squared) is 4096; on the log scale every curve is visibly separate, and the gaps between them widen as n grows" style="width:100%;max-width:720px">
+        <img src="../static/ds-bigo-growth.svg" alt="Line chart of illustrative operation counts for n = 1 to 64 on a doubling x axis and a logarithmic y axis. At n = 64: O(1) is 1, O(log n) is 6, O(n) is 64, O(n log n) is 384 and O(n squared) is 4096; on the log scale every curve is visibly separate, and the gaps between them widen as n grows" style="width:100%;max-width:720px">
     </div>
     <div class="intro">
         <p>Big-O describes asymptotic growth, not exact execution time. Memory layout, CPU cache locality, object allocation, garbage collection, concurrency and I/O can make an O(n) operation faster than an O(log n) operation for small inputs.</p>
@@ -440,7 +440,7 @@
         <p>Java&rsquo;s standard collections APIs provide implementations of many common ADTs and data structures.</p>
     </div>
     <div class="svg-diagram">
-        <img src="static/ds-java-collections.svg" alt="Java collections map: Iterable is extended by Collection; Collection by List, Set and Queue. List is implemented by ArrayList and LinkedList; Set by HashSet and by SortedSet or NavigableSet, implemented by TreeSet; Queue by PriorityQueue and by Deque, implemented by ArrayDeque. Map is a separate interface implemented by HashMap, which LinkedHashMap extends, and by SortedMap or NavigableMap, implemented by TreeMap" style="width:100%;max-width:1000px">
+        <img src="../static/ds-java-collections.svg" alt="Java collections map: Iterable is extended by Collection; Collection by List, Set and Queue. List is implemented by ArrayList and LinkedList; Set by HashSet and by SortedSet or NavigableSet, implemented by TreeSet; Queue by PriorityQueue and by Deque, implemented by ArrayDeque. Map is a separate interface implemented by HashMap, which LinkedHashMap extends, and by SortedMap or NavigableMap, implemented by TreeMap" style="width:100%;max-width:1000px">
     </div>
 
     <!-- 14 -->
