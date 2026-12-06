@@ -311,19 +311,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     <div class="intro">
         <p class="minor-heading"><strong>Backtracking</strong></p>
-        <p><code>currComb</code> holds the combination being built. Each call tries every number from <code>start</code> to <code>N</code> as the next element, recurses with <code>num + 1</code> so only larger numbers can follow, then removes it again to try the next one. Keeping each combination in increasing order is what stops <code>[2, 1]</code> from appearing after <code>[1, 2]</code>. When <code>currComb</code> has <code>K</code> numbers, a copy is saved, because <code>currComb</code> itself keeps changing.</p>
+        <p><code>curr</code> holds the combination being built. Each call tries every number from <code>start</code> to <code>N</code> as the next element, recurses with <code>num + 1</code> so only larger numbers can follow, then removes it again to try the next one. Keeping each combination in increasing order is what stops <code>[2, 1]</code> from appearing after <code>[1, 2]</code>. When <code>curr</code> has <code>K</code> numbers, a copy is saved, because <code>curr</code> itself keeps changing.</p>
         <p>Time <span class="math" data-tex="O\big(K \cdot \binom{N}{K}\big)">O(K · C(N, K))</span>, extra space <span class="math" data-tex="O(K)">O(K)</span> besides the output.</p>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code><span class="code-keyword">public void</span> combinations(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">int</span>&gt;&gt; combinations, <span class="code-class">List</span>&lt;<span class="code-class">int</span>&gt; curr, <span class="code-keyword">int</span> N, <span class="code-keyword">int</span> K, <span class="code-keyword">int</span> start) {
+<pre><code><span class="code-keyword">void</span> combinations(<span class="code-class">List</span>&lt;<span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt;&gt; res, <span class="code-class">List</span>&lt;<span class="code-class">Integer</span>&gt; curr, <span class="code-keyword">int</span> N, <span class="code-keyword">int</span> K, <span class="code-keyword">int</span> start) {
     <span class="code-keyword">if</span> (curr.size() == K) {
-        combinations.add(<span class="code-class">List</span>.copyOf(curr));
+        res.add(<span class="code-class">List</span>.copyOf(curr));
         <span class="code-keyword">return</span>;
     }
     <span class="code-keyword">for</span> (<span class="code-keyword">int</span> num = start; num &lt;= N; num += <span class="code-number">1</span>) {
         curr.add(num);
-        combinations(combinations, curr, N, K, num + <span class="code-number">1</span>);
+        combinations(res, curr, N, K, num + <span class="code-number">1</span>);
         curr.remove(curr.size() - <span class="code-number">1</span>);
     }
 }

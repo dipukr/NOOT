@@ -5,13 +5,365 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GeoDNS</title>
 <link rel="stylesheet" href="../src/styles.css">
+<style>
+.geo-radios { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 12px; }
+.geo-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; margin: 0 0 12px; cursor: pointer; }
+.geo-switch input { accent-color: #16a34a; width: 18px; height: 18px; margin: 0; }
+.geo-fig { margin: 0 auto 12px; max-width: 520px; }
+.geo-fig img { display: block; width: 100%; height: auto; }
+.geo-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gw-card .gw-stat .gw-v { font-size: 16px; }
+.geo-track { height: 23px; background: #eeeeee; border-radius: 6px; overflow: hidden; flex: 1; }
+.geo-track > div { height: 100%; border-radius: 6px; }
+.geo-bar { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
+.geo-bar span { width: 54px; text-align: right; font-size: 14px; }
+.geo-name { display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; }
+.geo-name span { font-weight: 400; color: #5d5d5d; }
+.geo-pick { border-top: 1px solid rgba(13, 13, 13, 0.1); padding-top: 10px; margin-top: 4px; }
+.geo-pick .geo-row { font-size: 14px; color: #5d5d5d; margin: 4px 0; }
+.geo-pick .geo-row strong { color: #0d0d0d; }
+</style>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    /* 4. Interactive GeoDNS simulation: one pre-drawn diagram per user location */
+    var sim = document.getElementById("geo-sim");
+    if (sim) {
+        var users = [
+            {ip: "192.0.2.20", dest: "Mumbai", region: "Asia", latency: "20 ms"},
+            {ip: "192.0.2.10", dest: "Virginia", region: "North America", latency: "15 ms"},
+            {ip: "192.0.2.30", dest: "Frankfurt", region: "Europe", latency: "12 ms"},
+            {ip: "192.0.2.40", dest: "Tokyo", region: "Asia Pacific", latency: "18 ms"},
+            {ip: "192.0.2.30", dest: "Frankfurt", region: "Europe", latency: "25 ms"}
+        ];
+        sim.querySelectorAll('input[name="geo-user"]').forEach(function (r) {
+            r.onchange = function () {
+                var u = users[+r.value];
+                sim.querySelector(".geo-fig img").src = "../static/geodns-sim-" + r.value + ".svg";
+                sim.querySelector('[data-o="ip"]').textContent = u.ip;
+                sim.querySelector('[data-o="dest"]').textContent = u.dest;
+                sim.querySelector('[data-o="region"]').textContent = u.region;
+                sim.querySelector('[data-o="latency"]').textContent = u.latency;
+                sim.querySelector('[data-o="dig"]').textContent = u.ip;
+            };
+        });
+    }
+
+    /* 7. GeoDNS with automatic failover: healthy and unavailable diagrams */
+    var fo = document.getElementById("geo-failover");
+    if (fo) {
+        var box = fo.querySelector("input");
+        box.onchange = function () {
+            var up = box.checked;
+            fo.querySelector(".geo-fig img").src = "../static/geodns-failover-" + (up ? "up" : "down") + ".svg";
+            fo.querySelector('[data-o="ip"]').textContent = up ? "192.0.2.20" : "192.0.2.50";
+            fo.querySelector('[data-o="where"]').textContent = up ? "Traffic directed to Mumbai" : "Traffic redirected to Singapore";
+        };
+    }
+});
+</script>
 </head>
 <body>
 <div class="note">
-    <div class="title">GeoDNS</div>
+    <div class="title">GeoDNS (Geographic DNS)</div>
 
     <div class="section-diagram">
         <img src="../static/geodns-use-cases.svg" alt="GeoDNS use cases: content delivery networks, online services and apps, e-commerce websites and online gaming platforms, each directing users to the nearest server to reduce latency" style="width:100%">
+    </div>
+
+    <div class="intro">
+        <p><strong>GeoDNS is a DNS-based traffic routing technique that returns different IP addresses for the same domain name depending on the geographical location of the requester.</strong></p>
+        <p>Unlike traditional DNS, which typically returns the same configured set of IP addresses regardless of location, GeoDNS can direct users to geographically appropriate servers or data centers.</p>
+        <p>It is commonly used in distributed systems, Content Delivery Networks (CDNs), global load balancing and multi-region deployments.</p>
+    </div>
+
+    <div class="subheading">1. Traditional DNS vs GeoDNS</div>
+    <div class="intro"><p class="minor-heading"><strong>Traditional DNS</strong></p></div>
+    <div class="svg-diagram">
+        <img src="../static/geodns-traditional.svg" alt="Users in India, the USA and Germany all query the DNS server for example.com and receive the same IP, 192.0.2.10, of the US data center" style="width:100%;max-width:520px">
+    </div>
+    <div class="intro"><p class="minor-heading"><strong>GeoDNS</strong></p></div>
+    <div class="svg-diagram">
+        <img src="../static/geodns-routing.svg" alt="Users in India, the USA and Germany query a GeoDNS server with location-based routing, which sends India to Mumbai 192.0.2.20 in Asia, the USA to Virginia 192.0.2.10 in America and Germany to Frankfurt 192.0.2.30 in Europe" style="width:100%;max-width:520px">
+    </div>
+    <div class="intro">
+        <p class="gw-small">Conceptual DNS resolution. GeoDNS returns region-specific IP addresses; application traffic subsequently goes to those addresses.</p>
+        <p>All users access <code>example.com</code>, but GeoDNS can return different IP addresses.</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>User location</th><th>Domain</th><th>Returned IP</th><th>Data center</th></tr></thead>
+            <tbody>
+                <tr><td>India</td><td>example.com</td><td>192.0.2.20</td><td>Mumbai</td></tr>
+                <tr><td>USA</td><td>example.com</td><td>192.0.2.10</td><td>Virginia</td></tr>
+                <tr><td>Germany</td><td>example.com</td><td>192.0.2.30</td><td>Frankfurt</td></tr>
+                <tr><td>France</td><td>example.com</td><td>192.0.2.30</td><td>Frankfurt</td></tr>
+            </tbody>
+        </table></div>
+        <p>The user does not need to know which data center is serving the request.</p>
+    </div>
+
+    <div class="subheading">2. How GeoDNS works internally</div>
+    <div class="intro">
+        <p>Suppose a user in India accesses <code>api.example.com</code>.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/geodns-resolution.svg" alt="Sequence between the client in India, the recursive DNS resolver and the authoritative GeoDNS: 1. resolve domain, 2. DNS query, 3. location lookup maps the IP address to India, applies the routing policy and selects the Mumbai endpoint, 4. and 5. 192.0.2.20 is returned, then the client connects to the Mumbai server" style="width:100%;max-width:520px">
+    </div>
+    <div class="intro">
+        <p class="gw-small">DNS resolution sequence on a cache miss, with root and TLD lookups omitted for simplicity.</p>
+        <ol>
+            <li>The browser requests the IP address of <code>api.example.com</code>.</li>
+            <li>The recursive DNS resolver queries the authoritative DNS server.</li>
+            <li>GeoDNS estimates the requester's geographical location using IP-based geolocation.</li>
+            <li>GeoDNS evaluates the configured routing policies and returns the appropriate IP address.</li>
+            <li>The browser establishes a connection directly with the selected endpoint.</li>
+        </ol>
+        <p><strong>GeoDNS does not forward HTTP requests. It only influences DNS resolution.</strong></p>
+    </div>
+
+    <div class="subheading">3. How does GeoDNS know the user's location?</div>
+    <div class="intro">
+        <p>There are primarily two mechanisms.</p>
+        <p class="minor-heading"><strong>A. DNS resolver IP address</strong></p>
+        <p>The authoritative DNS server normally receives the IP address of the recursive DNS resolver, not the actual client's IP address.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/geodns-resolver-ip.svg" alt="Client in India sends its query through a DNS resolver in India to the authoritative GeoDNS; only the resolver IP is visible to GeoDNS" style="width:100%;max-width:520px">
+    </div>
+    <div class="intro">
+        <p>GeoDNS uses an IP geolocation database to estimate the resolver's location.</p>
+        <p>However, if the user is in India and the resolver is located in the USA, the user could receive a suboptimal IP address.</p>
+        <p class="minor-heading"><strong>B. EDNS Client Subnet (ECS)</strong></p>
+        <p>EDNS Client Subnet is a DNS extension defined in RFC 7871 that allows recursive resolvers to include part of the client's network address in DNS queries.</p>
+        <p>For example:</p>
+    </div>
+    <div class="code-block"><pre><code>Actual client IP:       203.0.113.47
+Client subnet (ECS):    203.0.113.0/24</code></pre></div>
+    <div class="intro">
+        <p>The authoritative DNS server can use this subnet to estimate the client's location instead of relying solely on the resolver's IP address.</p>
+        <p>Not all DNS resolvers support or enable ECS.</p>
+    </div>
+
+    <div class="subheading">4. Interactive GeoDNS simulation</div>
+    <div class="intro">
+        <p>Select a user's location to see how GeoDNS evaluates a routing policy.</p>
+    </div>
+    <div class="gw-card" id="geo-sim">
+        <p class="gw-label">User location</p>
+        <div class="geo-radios">
+            <label class="gw-radio"><input type="radio" name="geo-user" value="0" checked> India</label>
+            <label class="gw-radio"><input type="radio" name="geo-user" value="1"> USA</label>
+            <label class="gw-radio"><input type="radio" name="geo-user" value="2"> Germany</label>
+            <label class="gw-radio"><input type="radio" name="geo-user" value="3"> Japan</label>
+            <label class="gw-radio"><input type="radio" name="geo-user" value="4"> France</label>
+        </div>
+        <div class="geo-fig"><img src="../static/geodns-sim-0.svg" alt="Client in India: GeoDNS for api.example.com selects Mumbai 192.0.2.20; Virginia, Frankfurt and Tokyo stay on standby"></div>
+        <div class="gw-cols2">
+            <div class="gw-stat"><p class="gw-k">Resolved IP address</p><p class="gw-v good" data-o="ip">192.0.2.20</p></div>
+            <div class="gw-stat"><p class="gw-k">Destination</p><p class="gw-v" data-o="dest">Mumbai</p></div>
+            <div class="gw-stat"><p class="gw-k">Geographical region</p><p class="gw-v" data-o="region">Asia</p></div>
+            <div class="gw-stat"><p class="gw-k">Illustrative network latency</p><p class="gw-v" data-o="latency">20 ms</p></div>
+        </div>
+        <div class="gw-log"><p>$ dig api.example.com +short</p><p data-o="dig">192.0.2.20</p></div>
+        <p class="gw-note">Simulated routing policies, IP addresses and latency values, not live DNS results.</p>
+    </div>
+
+    <div class="subheading">5. GeoDNS in microservices architecture</div>
+    <div class="intro">
+        <p>Consider a globally distributed e-commerce application developed using Spring Boot microservices.</p>
+    </div>
+    <div class="svg-diagram">
+        <img src="../static/geodns-microservices.svg" alt="Global users of api.shop.com go through GeoDNS to one of three regions, Asia, America and Europe, each with its own load balancer, API gateway, Spring Boot microservices and database" style="width:100%;max-width:520px">
+    </div>
+    <div class="intro">
+        <p class="gw-small">GeoDNS selects the deployment region during DNS resolution. Each region independently handles application traffic.</p>
+        <p>Each geographical region can have its own load balancer, API gateway, microservices, Redis cache, Kafka cluster and database.</p>
+        <p>The responsibilities are divided as follows:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Component</th><th>Responsibility</th></tr></thead>
+            <tbody>
+                <tr><td>GeoDNS</td><td>Select geographical region</td></tr>
+                <tr><td>Load Balancer</td><td>Distribute traffic among server instances</td></tr>
+                <tr><td>API Gateway</td><td>Route API requests, authentication, rate limiting</td></tr>
+                <tr><td>Microservices</td><td>Execute business logic</td></tr>
+                <tr><td>Database</td><td>Store application data</td></tr>
+            </tbody>
+        </table></div>
+        <p>Cross-region data replication and consistency must be managed separately. GeoDNS does not solve distributed database consistency problems.</p>
+    </div>
+
+    <div class="subheading">6. GeoDNS configuration example</div>
+    <div class="intro">
+        <p>Using Amazon Route 53, you can configure multiple DNS records with a <strong>Geolocation routing policy</strong>.</p>
+        <p>Conceptual configuration:</p>
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Record name</th><th>Type</th><th>Location</th><th>Value</th><th>TTL</th></tr></thead>
+            <tbody>
+                <tr><td>api.example.com</td><td>A</td><td>India</td><td>192.0.2.20</td><td>60s</td></tr>
+                <tr><td>api.example.com</td><td>A</td><td>USA</td><td>192.0.2.10</td><td>60s</td></tr>
+                <tr><td>api.example.com</td><td>A</td><td>Europe</td><td>192.0.2.30</td><td>60s</td></tr>
+                <tr><td>api.example.com</td><td>A</td><td>Japan</td><td>192.0.2.40</td><td>60s</td></tr>
+                <tr><td>api.example.com</td><td>A</td><td>Default</td><td>192.0.2.10</td><td>60s</td></tr>
+            </tbody>
+        </table></div>
+        <p>Internally, the routing logic is conceptually equivalent to:</p>
+    </div>
+    <div class="code-block"><pre><code><span class="code-keyword">public</span> <span class="code-class">String</span> resolve(<span class="code-class">String</span> clientIp) {
+
+    <span class="code-class">Location</span> location = geoIpService.lookup(clientIp);
+
+    <span class="code-keyword">if</span> (location == <span class="code-keyword">null</span>) {
+        <span class="code-keyword">return</span> <span class="code-string">"192.0.2.10"</span>;
+    }
+
+    <span class="code-keyword">return switch</span> (location.getCountry()) {
+        <span class="code-keyword">case</span> <span class="code-string">"IN"</span> -&gt; <span class="code-string">"192.0.2.20"</span>;
+        <span class="code-keyword">case</span> <span class="code-string">"US"</span> -&gt; <span class="code-string">"192.0.2.10"</span>;
+        <span class="code-keyword">case</span> <span class="code-string">"JP"</span> -&gt; <span class="code-string">"192.0.2.40"</span>;
+        <span class="code-keyword">default</span> -&gt; {
+            <span class="code-keyword">if</span> (<span class="code-string">"EU"</span>.equals(location.getContinent())) {
+                <span class="code-keyword">yield</span> <span class="code-string">"192.0.2.30"</span>;
+            }
+            <span class="code-keyword">yield</span> <span class="code-string">"192.0.2.10"</span>;
+        }
+    };
+}</code></pre></div>
+    <div class="intro">
+        <p>This Java code demonstrates the routing algorithm, not a complete DNS server implementation.</p>
+        <p>A default record is important because some IP addresses cannot be mapped to known geographical locations.</p>
+    </div>
+
+    <div class="subheading">7. GeoDNS with automatic failover</div>
+    <div class="intro">
+        <p>GeoDNS can be combined with health checks to redirect users when a regional data center becomes unavailable.</p>
+    </div>
+    <div class="gw-card" id="geo-failover">
+        <label class="geo-switch">Mumbai data center operational <input type="checkbox" checked></label>
+        <div class="geo-fig"><img src="../static/geodns-failover-up.svg" alt="Users from India go through health-aware GeoDNS to the healthy Mumbai primary; the Singapore backup is on standby"></div>
+        <div class="gw-stat"><p class="gw-k">New DNS resolution</p><p class="gw-v" data-o="ip">192.0.2.20</p><p class="gw-s" data-o="where">Traffic directed to Mumbai</p></div>
+        <p class="gw-note">Toggle the Mumbai data center's health status to simulate DNS failover with a configured fallback policy.</p>
+    </div>
+    <div class="intro">
+        <p>Failover is not necessarily instantaneous because clients and recursive DNS resolvers may have cached the previous IP address.</p>
+    </div>
+
+    <div class="subheading">8. GeoDNS vs other traffic routing techniques</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Technique</th><th>Routing decision</th></tr></thead>
+            <tbody>
+                <tr><td>Round Robin DNS</td><td>Distribute DNS answers among endpoints</td></tr>
+                <tr><td>Weighted DNS</td><td>Configured traffic proportions</td></tr>
+                <tr><td>GeoDNS</td><td>Geographical location of requester</td></tr>
+                <tr><td>Geoproximity routing</td><td>Geographical distance and configured bias</td></tr>
+                <tr><td>Latency-based DNS</td><td>Estimated network latency</td></tr>
+                <tr><td>Failover DNS</td><td>Endpoint health and availability</td></tr>
+                <tr><td>Anycast</td><td>Network routing and BGP policies</td></tr>
+                <tr><td>Layer 7 Load Balancing</td><td>HTTP path, headers, cookies, etc.</td></tr>
+            </tbody>
+        </table></div>
+        <p class="minor-heading"><strong>GeoDNS vs latency-based DNS</strong></p>
+        <p>The geographically closest server is not necessarily the fastest server.</p>
+    </div>
+    <div class="gw-card">
+        <p class="gw-title">Example: User in Delhi</p>
+        <p class="geo-name">Mumbai <span>~1,150 km</span></p>
+        <div class="geo-bar"><div class="geo-track"><div style="width:52%;background:#d97706"></div></div><span>65 ms</span></div>
+        <p class="geo-name">Singapore <span>~4,150 km</span></p>
+        <div class="geo-bar"><div class="geo-track"><div style="width:32%;background:#16a34a"></div></div><span>40 ms</span></div>
+        <p class="geo-name">Frankfurt <span>~6,120 km</span></p>
+        <div class="geo-bar"><div class="geo-track"><div style="width:100%;background:#94a3b8"></div></div><span>125 ms</span></div>
+        <div class="geo-pick">
+            <p class="geo-row">GeoDNS policy for India <strong>Mumbai</strong></p>
+            <p class="geo-row">Latency-based selection <strong>Singapore</strong></p>
+        </div>
+        <p class="gw-note">Hypothetical latency measurements and approximate geographical distances.</p>
+    </div>
+    <div class="intro">
+        <p>Network latency depends on ISP peering, routing paths, congestion and network infrastructure, not just geographical distance.</p>
+        <p class="minor-heading"><strong>GeoDNS vs Anycast</strong></p>
+    </div>
+    <div class="gw-card">
+        <p class="gw-title">GeoDNS — Same domain, different IP addresses</p>
+        <img src="../static/geodns-vs-anycast-geodns.svg" alt="example.com resolves to 192.0.2.20 in India, 192.0.2.10 in the USA and 192.0.2.30 in Europe" style="display:block;width:100%;max-width:520px;margin:0 auto">
+    </div>
+    <div class="gw-card">
+        <p class="gw-title">Anycast — Same IP address, multiple locations</p>
+        <img src="../static/geodns-vs-anycast-anycast.svg" alt="The single address 192.0.2.100 is announced from India, the USA and Europe" style="display:block;width:100%;max-width:520px;margin:0 auto">
+    </div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Property</th><th>GeoDNS</th><th>Anycast</th></tr></thead>
+            <tbody>
+                <tr><td>Decision layer</td><td>DNS / Application layer</td><td>Network layer</td></tr>
+                <tr><td>IP addresses</td><td>Typically different</td><td>Same</td></tr>
+                <tr><td>Routing mechanism</td><td>DNS policies</td><td>BGP</td></tr>
+                <tr><td>DNS cache dependency</td><td>Yes</td><td>Not for endpoint selection</td></tr>
+                <tr><td>Geographical control</td><td>Explicit policies</td><td>Network topology dependent</td></tr>
+                <tr><td>Traffic routing</td><td>During DNS resolution</td><td>During packet forwarding</td></tr>
+            </tbody>
+        </table></div>
+        <p>Both techniques can be used together.</p>
+    </div>
+
+    <div class="subheading">9. Advantages and limitations</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Advantages</th><th>Limitations</th></tr></thead>
+            <tbody>
+                <tr><td>Potentially lower network latency</td><td>Location estimation may be inaccurate</td></tr>
+                <tr><td>Global traffic distribution</td><td>DNS caching delays routing changes</td></tr>
+                <tr><td>Regional disaster recovery</td><td>Cannot control each HTTP request</td></tr>
+                <tr><td>Reduced cross-region traffic</td><td>Does not guarantee lowest latency</td></tr>
+                <tr><td>Region-specific content delivery</td><td>VPNs may affect location detection</td></tr>
+                <tr><td>Helps implement data residency policies</td><td>Does not guarantee data residency</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">10. Common GeoDNS providers</div>
+    <div class="intro">
+        <ul>
+            <li>Amazon Route 53</li>
+            <li>Cloudflare Load Balancing</li>
+            <li>Azure Traffic Manager</li>
+            <li>Google Cloud DNS</li>
+            <li>PowerDNS GeoIP backend</li>
+        </ul>
+    </div>
+
+    <div class="subheading">11. Common use cases</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table">
+            <thead><tr><th>Use case</th><th>Purpose</th></tr></thead>
+            <tbody>
+                <tr><td>Global e-commerce</td><td>Regional application deployments</td></tr>
+                <tr><td>CDN</td><td>Select appropriate content delivery endpoints</td></tr>
+                <tr><td>Video streaming</td><td>Reduce buffering and network latency</td></tr>
+                <tr><td>Online gaming</td><td>Select regional game servers</td></tr>
+                <tr><td>Banking applications</td><td>Region-specific application endpoints</td></tr>
+                <tr><td>Disaster recovery</td><td>Redirect traffic to healthy regions</td></tr>
+                <tr><td>SaaS applications</td><td>Multi-region deployments</td></tr>
+            </tbody>
+        </table></div>
+    </div>
+
+    <div class="subheading">12. Summary</div>
+    <div class="intro">
+        <p>GeoDNS is essentially a <strong>geographical DNS-based global traffic management mechanism</strong>.</p>
+        <p>It is not a separate DNS protocol. It is a routing capability implemented by authoritative DNS servers using standard DNS responses and geographical routing policies.</p>
+    </div>
+    <div class="code-block"><pre><code>DNS Query
+    ↓
+IP-based Geolocation
+    ↓
+Evaluate Routing Policy
+    ↓
+Select Regional Endpoint
+    ↓
+Return DNS Record
+    ↓
+Client Connects to Endpoint</code></pre></div>
+    <div class="intro">
+        <p>In distributed system design, GeoDNS operates before the regional load balancer or API gateway and determines <strong>which geographical deployment should serve the user</strong>, whereas a regional load balancer determines <strong>which server instance should serve the request</strong>.</p>
     </div>
 </div>
 </body>
