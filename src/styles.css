@@ -11,7 +11,6 @@ body {
     word-spacing: normal;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-smooth: always;
     text-rendering: optimizeLegibility;
 }
 
@@ -78,7 +77,8 @@ br {
 .math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif; font-size: 1.12em; white-space: nowrap; }
 .math i { font-style: italic; }
 .math sub { font-size: 0.7em; }
-/* display formulas: a box exactly like .code-block (same fill, no outline, same corners, padding and margins), formula centred */
+/* display formulas: a box exactly like .code-block (same fill, no outline, same corners, padding and margins), formula centred;
+   long formulas scroll inside the box on narrow screens instead of widening the page */
 .intro p.math-display {
     text-align: center;
     margin: 10px 0 20px;
@@ -87,6 +87,8 @@ br {
     border-radius: 3px;
     background: #f4f4f4;
     font-size: 1.1em;
+    overflow-x: auto;
+    overflow-y: hidden;
 }
 .math-display .katex-display { margin: 0; }   /* KaTeX's own 1em display margin removed: the box padding is the spacing */
 .intro .slide p.math-display { margin: 4px 0; padding: 0; border: 0; background: none; }   /* formulas inside cards stay unboxed */
@@ -141,7 +143,10 @@ br {
 
 .steps .step:last-child .step-body::before { display: none; }
 
-.tile-grid {
+/* auto-fitting card grids: as many 240px+ columns as fit */
+.tile-grid,
+.benefit-grid,
+.card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 14px;
@@ -199,13 +204,6 @@ br {
 .tile-green .tile-badge { background: linear-gradient(135deg, #16a34a, #166534); }
 .tile-cyan { --tile: #0891b2; }
 .tile-cyan .tile-badge { background: linear-gradient(135deg, #0891b2, #155e75); }
-
-.benefit-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-    margin: 6px 0 4px;
-}
 
 /* cards placed between paragraphs: more room above and below than the default 6px / 4px */
 .benefit-grid-spaced { margin: 12px 0 14px; }
@@ -393,13 +391,6 @@ br {
     color: #166534;
 }
 
-.card-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 14px;
-    margin: 6px 0 4px;
-}
-
 .card-grid:has(> .card:nth-child(4):last-child) {
     grid-template-columns: repeat(2, 1fr);
 }
@@ -525,95 +516,22 @@ br {
     color: #075985;
 }
 
-.cmp .section-title {
-    background: #ecfeff;
-    color: #155e75;
-}
+/* comparison tables: <div class="section cmp"><div class="section-title">…</div><div class="section-content"><table class="cmp-table">
+   plain look: no box, left-aligned header, thin row rules */
+.section.cmp { margin-top: 12px; margin-bottom: 20px; border: 0; border-radius: 0; overflow: visible; }
+.section.cmp .section-title { background: none; color: inherit; padding: 6px 0 2px; font-family: inherit; font-size: inherit; font-weight: 700; letter-spacing: 0; text-align: left; }
+.section.cmp .section-content { padding: 0; overflow-x: auto; }
 
-.cmp .section-content { padding: 0; }
-.section.cmp { margin-bottom: 20px; }
-.intro + .section.cmp { margin-top: 12px; }
-
-/* many-column table: tighter cells and author-set column widths */
-.cmp-table.cmp-compact { table-layout: fixed; }
-.cmp-table.cmp-compact th,
-.cmp-table.cmp-compact td { padding: 10px 12px; }
-.cmp-table.cmp-compact td:first-child,
-.cmp-table.cmp-compact th:first-child { min-width: 0; white-space: normal; }
-
-.cmp-table.cmp-teal th {
-    background: #e1f4f1;
-    color: #145a5f;
-    border-bottom-color: #9ad9d2;
-}
-.cmp-table.cmp-teal td { background: #eef8f7; }
-.cmp-table.cmp-teal td:first-child { color: #155e63; }
-
-.cmp-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-.cmp-table th {
-    text-align: center;
-    padding: 12px 20px;
-    background: #f8fafc;
-    color: #475569;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    border-bottom: 1px solid #e5e7eb;
-}
-
-.cmp-table th,
-.cmp-table td {
-    border-right: 1px solid #e6ebf0;
-}
-
-.cmp-table th:last-child,
-.cmp-table td:last-child {
-    border-right: 0;
-}
-
-.cmp-table td {
-    padding: 12px 20px;
-    border-bottom: 1px solid #e9eef3;
-    vertical-align: top;
-    color: #374151;
-    line-height: 1.55;
-}
-
+.cmp-table { width: 100%; border-collapse: collapse; font-size: inherit; }
+.cmp-table code { font-family: monospace; font-size: inherit; }
+.cmp-table th { text-align: left; font-weight: 600; padding: 9px 16px 9px 0; border-bottom: 1px solid #e3e6ea; }
+.cmp-table td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid #eceef1; }
 .cmp-table tr:last-child td { border-bottom: 0; }
+.cmp-table th:last-child,
+.cmp-table td:last-child { padding-right: 0; }
 
-.cmp-table td:first-child,
-.cmp-table th:first-child {
-    font-weight: 700;
-    color: #1f2937;
-    width: 1%;
-    white-space: nowrap;
-    min-width: 100px;
-}
-
-.cmp-table.cmp-peer td:first-child {
-    font-weight: 400;
-}
-
-.cmp-table code {
-    font-family: Consolas, "Source Code Pro", "Courier New", monospace;
-    font-size: 12.5px;
-}
-
-@media (max-width: 800px) {
-    .cmp-table, .cmp-table thead, .cmp-table tbody,
-    .cmp-table tr, .cmp-table td { display: block; width: 100%; }
-    .cmp-table thead { display: none; }
-    .cmp-table tr { border-bottom: 1px solid #e5e7eb; padding: 6px 0; }
-    .cmp-table td { border-bottom: 0; border-right: 0; padding: 4px 18px; }
-    .cmp-table td:first-child { width: 100%; min-width: 0; white-space: normal; padding-top: 8px; }
-}
+/* many-column table: author-set column widths */
+.cmp-table.cmp-compact { table-layout: fixed; }
 
 .section-diagram {
     margin: 20px calc(-1 * var(--note-pad-x, 0px));
@@ -1082,29 +1000,6 @@ p:not([class]) strong {
 .data-table-wrap { overflow-x: auto; }
 .data-table-wrap:last-child .data-table { margin-bottom: 0; }   /* no extra gap when the table ends its block; the next heading supplies the spacing */
 
-/* site-wide plain table look (same as .gpt-table); the Locks API method grids keep their own layout */
-.section.cmp:not(.api-section) { border: 0; border-radius: 0; overflow: visible; margin-top: 12px; }
-.section.cmp:not(.api-section) .section-title { background: none; color: inherit; padding: 6px 0 2px; font-family: inherit; font-size: inherit; font-weight: 700; letter-spacing: 0; text-align: left; }
-.section.cmp:not(.api-section) .section-content { padding: 0; overflow-x: auto; }
-.section.cmp:not(.api-section) .cmp-table { font-size: inherit; }
-.section.cmp:not(.api-section) .cmp-table code { font-family: monospace; font-size: inherit; }
-.section.cmp:not(.api-section) .cmp-table th { text-align: left; background: none; color: inherit; font-family: inherit; font-size: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; padding: 9px 16px 9px 0; border-right: 0; border-bottom: 1px solid #e3e6ea; }
-.section.cmp:not(.api-section) .cmp-table td { text-align: left; background: none; color: inherit; line-height: inherit; padding: 9px 16px 9px 0; border-right: 0; border-bottom: 1px solid #eceef1; }
-.section.cmp:not(.api-section) .cmp-table td:first-child,
-.section.cmp:not(.api-section) .cmp-table th:first-child { color: inherit; width: auto; min-width: 0; white-space: normal; }
-.section.cmp:not(.api-section) .cmp-table td:first-child { font-weight: 400; }
-.section.cmp:not(.api-section) .cmp-table tr:last-child td { border-bottom: 0; }
-.section.cmp:not(.api-section) .cmp-table th:last-child,
-.section.cmp:not(.api-section) .cmp-table td:last-child { padding-right: 0; }
-
-@media (max-width: 800px) {
-    .section.cmp:not(.api-section) .cmp-table { display: table; width: 100%; }
-    .section.cmp:not(.api-section) .cmp-table thead { display: table-header-group; }
-    .section.cmp:not(.api-section) .cmp-table tbody { display: table-row-group; width: auto; }
-    .section.cmp:not(.api-section) .cmp-table tr { display: table-row; width: auto; padding: 0; border: 0; }
-    .section.cmp:not(.api-section) .cmp-table td { display: table-cell; width: auto; padding: 9px 16px 9px 0; border-bottom: 1px solid #eceef1; }
-}
-
 /* bold mini-heading inside an intro block: space above separates it from the previous paragraph */
 /* mini-heading: small uppercase, letter-spaced teal label (body text is 18px) */
 .intro p.minor-heading {
@@ -1262,12 +1157,11 @@ p:not([class]) strong {
 .gw-obj p { margin: 0; }
 .gw-obj .gw-t { font-size: 14px; }
 
-/* API reference card: method list on the left, details of the selected method on the right (see api-card.js) */
-/* all panes share one grid cell, so the card keeps the height of its tallest method */
-.api-sig { margin: 0 0 14px; padding: 9px 12px; border-radius: 3px; background: #f4f4f4; overflow-x: auto; white-space: pre-wrap; color: #383a42; font-family: Consolas, "Source Code Pro", "Courier New", monospace; font-size: 14px; }
+/* API method picker (see api-card.js): a dropdown of method signatures above the entry of the chosen method.
+   Each .method-entry holds a centred signature (.api-sig), a description (.api-desc) and an example (.code-block). */
+.api-sig { margin: 0 0 14px; padding: 9px 12px; border-radius: 3px; background: #f4f4f4; overflow-x: auto; white-space: pre-wrap; text-align: center; color: #383a42; font-family: Consolas, "Source Code Pro", "Courier New", monospace; font-size: 14px; }
 .api-desc { margin: 0 0 14px; }
 
-/* One-column API reference card: one row per method signature; a row expands to show its description and example */
 .method-picker { margin: 14px 0 24px; border: 1px solid #dbe2ea; border-radius: 3px; }
 .method-picker select { width: calc(100% - 24px); margin: 12px; padding: 8px; font: inherit; -webkit-appearance: none; appearance: none; }
 @supports (appearance: base-select) {
@@ -1290,7 +1184,6 @@ p:not([class]) strong {
 .method-entry { padding: 12px 16px; border-top: 1px solid #dbe2ea; }
 .method-entry .api-sig { overflow-wrap: anywhere; }
 .method-entry .code-block { margin-bottom: 0; }
-.api-sig{ text-align: center; } /* same as the page behind paragraphs */
 
 /* ChatGPT widgets: composition stat tiles and strategy picker */
 .gw-tile .gw-big { font-size: 20px; font-weight: 600; margin: 0; }
@@ -1300,14 +1193,13 @@ p:not([class]) strong {
 .gw-radio { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 400 !important; color: #0d0d0d !important; cursor: pointer; }
 .gw-radio input { accent-color: #0d0d0d; width: 16px; height: 16px; margin: 0; }
 
-/* links that look like the surrounding text; only the hand cursor on hover shows they are clickable */
 /* links inside any note read as plain text and turn blue on hover; :where() keeps specificity at zero
    so component styles such as .grid a still win. No per-page class is needed. */
 :where(.note a) { color: inherit; text-decoration: none; cursor: pointer; }
 :where(.note a:hover) { color: #2563eb; }
 
-/* SWindow.html: layout blocks carried over from the ChatGPT "Sliding Window" chat
-   (array strips, step grids, slide cards, the progress tracker). */
+/* layout blocks for the algorithm pages (Window.html and others), carried over from the ChatGPT "Sliding Window" chat:
+   array strips, step grids, slide cards, the progress tracker */
 .flex-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .flex-col p, .intro .flex-col p { margin: 0; }
 .bordered { padding: 12px 14px; border: 1px solid #e3e6ea; border-radius: 3px; background: #ffffff; }
@@ -1344,7 +1236,7 @@ p:not([class]) strong {
 .divider { width: 100%; height: 0; margin: 4px 0; border: 0; border-top: 1px solid #eceef1; }
 .flex-col-tight { display: flex; flex-direction: column; gap: 4px; }
 .dotted-underline { text-decoration: underline dotted; text-underline-offset: 3px; }
-/* difficulty label at the top of each problem on SWindowCode.html */
+/* difficulty label at the top of each problem on the coding-problem pages */
 .pill-tag { display: inline-block; padding: 1px 12px; border: 1px solid; border-radius: 999px; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; }
 .pill-easy { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
 .pill-medium { background: #fffbeb; border-color: #fde68a; color: #b45309; }
@@ -1370,7 +1262,6 @@ a.pill-ref:hover { background: #f1f5f9; border-color: #94a3b8; }
 .progress-fill { width: 0; height: 100%; background: #0d9488; transition: width 0.2s; }
 .reset-btn { padding: 5px 12px; border: 1px solid #d1d5db; border-radius: 3px; background: #ffffff; font: inherit; font-size: 14px; cursor: pointer; }
 .reset-btn:hover { background: #f3f4f6; }
-.intro p.math-display { overflow-x: auto; overflow-y: hidden; }   /* long formulas scroll on narrow screens instead of widening the page */   /* Sliding Window pages only; phones keep the site-wide 13px */
 @media (max-width: 640px) {
     .auto-grid { grid-template-columns: 1fr !important; }
     .flex-row > .bordered { padding: 4px 1px; }
