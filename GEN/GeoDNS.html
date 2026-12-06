@@ -105,7 +105,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>Suppose a user in India accesses <code>api.example.com</code>.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/geodns-resolution.svg" alt="Sequence between the client in India, the recursive DNS resolver and the authoritative GeoDNS: 1. resolve domain, 2. DNS query, 3. location lookup maps the IP address to India, applies the routing policy and selects the Mumbai endpoint, 4. and 5. 192.0.2.20 is returned, then the client connects to the Mumbai server" style="width:100%;max-width:520px">
+        <img src="../static/geodns-resolution.svg" alt="Sequence between the client in India, the recursive DNS resolver and the authoritative GeoDNS: 1. resolve domain, 2. DNS query, 3. location lookup maps the IP address to India, applies the routing policy and selects the Mumbai endpoint, 4. and 5. 192.0.2.20 is returned, then the client connects to the Mumbai server" style="width:100%;max-width:700px">
     </div>
     <div class="intro">
         <p class="gw-small">DNS resolution sequence on a cache miss, with root and TLD lookups omitted for simplicity.</p>
@@ -126,7 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
         <p>The authoritative DNS server normally receives the IP address of the recursive DNS resolver, not the actual client's IP address.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/geodns-resolver-ip.svg" alt="Client in India sends its query through a DNS resolver in India to the authoritative GeoDNS; only the resolver IP is visible to GeoDNS" style="width:100%;max-width:520px">
+        <img src="../static/geodns-resolver-ip.svg" alt="Client in India sends its query through a DNS resolver in India to the authoritative GeoDNS; only the resolver IP is visible to GeoDNS" style="width:100%;max-width:620px">
     </div>
     <div class="intro">
         <p>GeoDNS uses an IP geolocation database to estimate the resolver's location.</p>
@@ -171,7 +171,7 @@ Client subnet (ECS):    203.0.113.0/24</code></pre></div>
         <p>Consider a globally distributed e-commerce application developed using Spring Boot microservices.</p>
     </div>
     <div class="svg-diagram">
-        <img src="../static/geodns-microservices.svg" alt="Global users of api.shop.com go through GeoDNS to one of three regions, Asia, America and Europe, each with its own load balancer, API gateway, Spring Boot microservices and database" style="width:100%;max-width:520px">
+        <img src="../static/geodns-microservices.svg" alt="Global users of api.shop.com go through GeoDNS to one of three regions, Asia, America and Europe, each with its own load balancer, API gateway, Spring Boot microservices and database" style="width:100%;max-width:620px">
     </div>
     <div class="intro">
         <p class="gw-small">GeoDNS selects the deployment region during DNS resolution. Each region independently handles application traffic.</p>
