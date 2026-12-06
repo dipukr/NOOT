@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Top-level overview of balanced binary search trees: AVL, Red-Black, Splay, Treap, AA, weight-balanced, Scapegoat, WAVL and Zip trees, rotations, complexity guarantees and Java's TreeMap and TreeSet.">
+<title>Balanced Binary Search Trees (BBST) — Overview</title>
+<link rel="stylesheet" href="../src/styles.css">
+<style>
+/* BBST page: parts carried over from the ChatGPT answer that styles.css has no rules for
+   (formulas, cards, summary tiles, the splay, rotation and search-cost demonstrations), drawn in the site's look */
+
+/* formulas are MathML, typeset by the browser itself; display formulas sit in the site's grey .math-display box */
+math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.1em; }
+.intro p.math-display math { font-size: 1.15em; }
+
+/* diagrams: the answer's drawings, inline */
+svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; color: #0d0d0d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+.svg-diagram .diagram-caption { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #6b7280; text-align: center; }
+
+/* cards with a drawing (rotation cases) */
+.card-grid.tree-cards { margin: 14px 0 18px; }
+.tree-cards .card { display: flex; flex-direction: column; padding: 14px 16px; }
+.tree-cards svg.diagram { max-width: 220px !important; margin: 8px auto 10px; }
+.card .card-note { margin-top: 4px; font-size: 13.5px; color: #6b7280; }
+
+/* stat tiles under the unbalanced/balanced drawing */
+.card-grid.tree-stats { margin: 12px 0 16px; }
+.tree-stats .card { padding: 14px 16px; background: #f9f9f9; border-color: #eceef1; }
+.tree-stats .metric { margin: 4px 0 2px; font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+/* summary tiles: a coloured accent bar beside each tree */
+.card-grid.summary-tiles { margin: 12px 0 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.summary-tiles .card { padding: 11px 14px 11px 16px; border-left: 4px solid var(--accent); }
+.summary-tiles .card-title { margin-bottom: 2px; }
+
+/* learning sequence: the site's numbered steps */
+.steps { text-align: left; }
+
+/* demonstrations */
+.note .card.interactive { margin: 14px 0 18px; padding: 16px; }
+.widget-title { margin: 2px 0 10px; font-size: 17px; font-weight: 600; line-height: 1.35; color: #0d0d0d; }
+.interactive svg.diagram { max-width: 440px !important; }
+.interactive .demo-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 0 0 6px; }
+.interactive .demo-label { font-size: 14px; font-weight: 600; color: #374151; }
+.interactive .demo-chip { padding: 3px 10px; border-radius: 3px; background: #f1f5f9; color: #34475c; font-size: 13px; font-weight: 600; }
+.interactive .demo-frame { padding: 10px 8px; border-radius: 3px; background: #f7f8fa; }
+.interactive .demo-caption { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: #6b7280; }
+.interactive .demo-inorder { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 12px 0 0; padding: 10px 14px; border-radius: 3px; background: #f4f4f4; font-size: 14px; color: #6b7280; }
+.interactive .demo-inorder math { color: #0d0d0d; }
+.interactive .segments { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; padding: 3px; border-radius: 3px; background: #f3f3f3; }
+.interactive .segments button { flex: 1; min-width: 100px; border-color: transparent; background: transparent; color: #5d5d5d; white-space: nowrap; }
+.interactive .segments button:hover:not([aria-checked="true"]) { background: rgba(13, 13, 13, 0.04); }
+.interactive .segments button[aria-checked="true"] { border-color: rgba(13, 13, 13, 0.12); background: #ffffff; color: #0d0d0d; }
+.interactive .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 0; }
+
+/* search-cost slider and its logarithmic bars */
+.interactive .row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; margin: 0 0 4px; }
+.interactive .row label { font-size: 14px; font-weight: 600; color: #374151; }
+.interactive .metric { font-size: 26px; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #0d0d0d; }
+.interactive .range { display: block; width: 100%; margin: 8px 0 2px; accent-color: #0d9488; cursor: pointer; }
+/* tick labels under slider stops 1 (10), 3 (1K), 6 (1M) and 9 (1B) of 1-9 */
+.interactive .ticks { position: relative; height: 16px; margin: 0 8px 14px; font-size: 12px; color: #6b7280; }
+.interactive .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.interactive .ticks span:nth-child(1) { left: 0; }
+.interactive .ticks span:nth-child(2) { left: 25%; }
+.interactive .ticks span:nth-child(3) { left: 62.5%; }
+.interactive .ticks span:nth-child(4) { left: 100%; }
+.cost-row { margin: 10px 0; }
+.cost-head { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 4px; font-size: 14px; color: #374151; }
+.cost-head strong { font-weight: 600; font-variant-numeric: tabular-nums; color: #0d0d0d; }
+.cost-track { height: 12px; border-radius: 3px; background: #eeeeee; overflow: hidden; }
+.cost-fill { height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+
+/* buttons: the site's .gw-btn look (white secondary, dark primary) */
+.interactive button, .code-section .copy { min-height: 34px; padding: 6px 14px; border: 1px solid rgba(13, 13, 13, 0.12); border-radius: 3px; background: #ffffff; color: #5d5d5d; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; cursor: pointer; }
+.interactive button:hover:not(:disabled), .code-section .copy:hover { background: #f3f4f6; }
+.interactive button.primary { border-color: #0d0d0d; background: #0d0d0d; color: #ffffff; }
+.interactive button.primary:hover:not(:disabled) { background: #2b2b2b; }
+.interactive button:focus-visible, .interactive input:focus-visible, .code-section .copy:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+
+/* code blocks: language label and the copy button the script adds before each <pre> (as on BST.html) */
+.code-section { position: relative; }
+.code-section > .code-label { display: block; padding: 10px 22px 0; font-family: Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; color: #8b9098; }
+.code-section > .code-label + .code-wrapper { padding-top: 10px; }
+.code-section .copy { position: absolute; top: 6px; right: 8px; min-height: 26px; padding: 2px 10px; font-size: 12px; }
+
+@media (max-width: 650px) {
+    .tree-stats .metric { font-size: 24px; }
+    .interactive .metric { font-size: 22px; }
+    .interactive .segments button { min-width: 0; padding: 6px 8px; font-size: 13px; }
+    .cost-head { font-size: 13px; }
+}
+@media print {
+    .interactive .segments, .interactive .toolbar, .interactive .range, .code-section .copy { display: none !important; }
+    .card { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cost-fill { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+    <div class="title">Balanced Binary Search Trees (BBST) — Overview</div>
+    <div class="intro">
+        <p>A <strong>Balanced Binary Search Tree (BBST)</strong> is a Binary Search Tree that uses structural constraints, restructuring, or randomized techniques to keep its height sufficiently small, ensuring efficient searching, insertion and deletion.</p>
+        <p>The primary objective is to maintain a tree height of approximately <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>, rather than allowing it to grow to <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>.</p>
+    </div>
+
+    <div class="subheading">1. Why do we need Balanced Binary Search Trees?</div>
+    <div class="intro">
+        <p>An ordinary Binary Search Tree does not guarantee a balanced structure. Its shape depends on the order of insertion.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 225" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><text x="78" y="17" font-size="11" font-weight="600" fill="currentColor" text-anchor="middle">Unbalanced BST</text><text x="250" y="17" font-size="11" font-weight="600" fill="currentColor" text-anchor="middle">Balanced BST</text><line x1="163" y1="27" x2="163" y2="196" stroke="currentColor" opacity=".15" stroke-dasharray="4 4"/><line x1="25" y1="40" x2="43" y2="65" stroke="#dc7777" stroke-width="1.6"/><line x1="43" y1="65" x2="61" y2="90" stroke="#dc7777" stroke-width="1.6"/><line x1="61" y1="90" x2="79" y2="115" stroke="#dc7777" stroke-width="1.6"/><line x1="79" y1="115" x2="97" y2="140" stroke="#dc7777" stroke-width="1.6"/><line x1="97" y1="140" x2="115" y2="165" stroke="#dc7777" stroke-width="1.6"/><line x1="115" y1="165" x2="133" y2="190" stroke="#dc7777" stroke-width="1.6"/><circle cx="25" cy="40" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="25" y="44" font-size="10" text-anchor="middle" fill="currentColor">10</text><circle cx="43" cy="65" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="43" y="69" font-size="10" text-anchor="middle" fill="currentColor">20</text><circle cx="61" cy="90" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="61" y="94" font-size="10" text-anchor="middle" fill="currentColor">30</text><circle cx="79" cy="115" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="79" y="119" font-size="10" text-anchor="middle" fill="currentColor">40</text><circle cx="97" cy="140" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="97" y="144" font-size="10" text-anchor="middle" fill="currentColor">50</text><circle cx="115" cy="165" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="115" y="169" font-size="10" text-anchor="middle" fill="currentColor">60</text><circle cx="133" cy="190" r="12" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="133" y="194" font-size="10" text-anchor="middle" fill="currentColor">70</text><line x1="250" y1="40" x2="205" y2="96" stroke="#269b74" stroke-width="1.5"/><line x1="250" y1="40" x2="295" y2="96" stroke="#269b74" stroke-width="1.5"/><line x1="205" y1="96" x2="183" y2="152" stroke="#269b74" stroke-width="1.5"/><line x1="205" y1="96" x2="227" y2="152" stroke="#269b74" stroke-width="1.5"/><line x1="295" y1="96" x2="273" y2="152" stroke="#269b74" stroke-width="1.5"/><line x1="295" y1="96" x2="317" y2="152" stroke="#269b74" stroke-width="1.5"/><circle cx="250" cy="40" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="250" y="44" text-anchor="middle" font-size="10" fill="currentColor">40</text><circle cx="205" cy="96" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="205" y="100" text-anchor="middle" font-size="10" fill="currentColor">20</text><circle cx="295" cy="96" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="295" y="100" text-anchor="middle" font-size="10" fill="currentColor">60</text><circle cx="183" cy="152" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="183" y="156" text-anchor="middle" font-size="10" fill="currentColor">10</text><circle cx="227" cy="152" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="227" y="156" text-anchor="middle" font-size="10" fill="currentColor">30</text><circle cx="273" cy="152" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="273" y="156" text-anchor="middle" font-size="10" fill="currentColor">50</text><circle cx="317" cy="152" r="13" fill="#269b74" fill-opacity=".12" stroke="#269b74"/><text x="317" y="156" text-anchor="middle" font-size="10" fill="currentColor">70</text><text x="80" y="216" text-anchor="middle" font-size="10" fill="#dc7777">Height = 6</text><text x="250" y="216" text-anchor="middle" font-size="10" fill="#269b74">Height = 2</text></svg></div>
+    <div class="card-grid tree-stats">
+        <div class="card"><div class="card-title">Unbalanced BST</div><div class="metric" style="color:rgb(220, 119, 119)">O(n)</div><p>Worst-case search</p></div><div class="card"><div class="card-title">Balanced BST</div><div class="metric" style="color:rgb(38, 155, 116)">O(log n)</div><p>Search with logarithmic height</p></div></div>
+    <div class="intro">
+        <p>Both trees contain exactly the same elements and satisfy the Binary Search Tree property. However, their performance characteristics are significantly different.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Operation</th><th>Ordinary BST (worst case)</th><th>Height-balanced BST</th></tr></thead><tbody><tr><td>Search</td><td>O(n)</td><td>O(log n)</td></tr><tr><td>Insertion</td><td>O(n)</td><td>O(log n)</td></tr><tr><td>Deletion</td><td>O(n)</td><td>O(log n)</td></tr><tr><td>Minimum / Maximum</td><td>O(n)</td><td>O(log n)</td></tr><tr><td>Inorder traversal</td><td>O(n)</td><td>O(n)</td></tr><tr><td>Space complexity</td><td>O(n)</td><td>O(n)</td></tr></tbody></table></div>
+        <p>For randomized and amortized trees, the logarithmic guarantees are different, as explained below.</p>
+    </div>
+
+    <div class="subheading">2. Classification of Balanced Binary Search Trees</div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 360 360" style="max-width:468px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="180" y1="45" x2="180" y2="59" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="87" y1="59" x2="273" y2="59" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="87" y1="59" x2="87" y2="73" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="273" y1="59" x2="273" y2="73" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="87" y1="105" x2="87" y2="328" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="273" y1="105" x2="273" y2="123" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="273" y1="155" x2="273" y2="180" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><line x1="273" y1="212" x2="273" y2="237" stroke="currentColor" stroke-opacity=".35" stroke-width="1.2"/><rect x="70" y="5" width="220" height="40" rx="7" fill="#64748b" fill-opacity=".14" stroke="#64748b"/><text x="180" y="21" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Balanced / Self-adjusting</text><text x="180" y="35" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">Binary Search Trees</text><rect x="5" y="73" width="164" height="32" rx="5" fill="#258d76" fill-opacity=".14" stroke="#258d76"/><text x="87" y="93" text-anchor="middle" font-size="10.5" fill="currentColor" font-weight="600">Deterministic balancing</text><rect x="20" y="119" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="137" text-anchor="middle" font-size="11" fill="currentColor">AVL Tree</text><rect x="20" y="159" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="177" text-anchor="middle" font-size="11" fill="currentColor">Red-Black Tree</text><rect x="20" y="199" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="217" text-anchor="middle" font-size="11" fill="currentColor">AA Tree</text><rect x="20" y="239" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="257" text-anchor="middle" font-size="11" fill="currentColor">WAVL Tree</text><rect x="20" y="279" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="297" text-anchor="middle" font-size="11" fill="currentColor">Weight-Balanced Tree</text><rect x="20" y="319" width="134" height="29" rx="5" stroke="#258d76" fill="#258d76" fill-opacity=".08"/><text x="87" y="337" text-anchor="middle" font-size="11" fill="currentColor">Scapegoat Tree</text><rect x="191" y="73" width="164" height="32" rx="5" fill="#8b70cf" fill-opacity=".13" stroke="#8b70cf"/><text x="273" y="86" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor">Randomized /</text><text x="273" y="98" text-anchor="middle" font-size="10.5" font-weight="600" fill="currentColor">Self-adjusting</text><rect x="191" y="119" width="164" height="43" rx="5" fill="#8b70cf" fill-opacity=".08" stroke="#8b70cf"/><text x="273" y="135" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Treap</text><text x="273" y="150" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".75">Randomized balancing</text><rect x="191" y="176" width="164" height="43" rx="5" fill="#8b70cf" fill-opacity=".08" stroke="#8b70cf"/><text x="273" y="192" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Zip Tree</text><text x="273" y="207" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".75">Randomized balancing</text><rect x="191" y="233" width="164" height="43" rx="5" fill="#8b70cf" fill-opacity=".08" stroke="#8b70cf"/><text x="273" y="249" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Splay Tree</text><text x="273" y="264" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".75">Amortized efficiency</text></svg></div>
+    <div class="intro">
+        <p>Different balanced tree data structures use different techniques to achieve efficient operations.</p>
+    </div>
+
+    <div class="subheading">3. Major types of Balanced Binary Search Trees</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>3.1 AVL Tree</strong></p>
+        <p>An AVL Tree is a strictly height-balanced Binary Search Tree introduced by Adelson-Velsky and Landis.</p>
+        <p>For every node, the balance factor is calculated as:</p>
+        <p class="math-display"><math display="block"><semantics><mrow><mi>B</mi><mi>F</mi><mo>=</mo><mi>h</mi><mo stretchy="false">(</mo><mtext>left</mtext><mo stretchy="false">)</mo><mo>−</mo><mi>h</mi><mo stretchy="false">(</mo><mtext>right</mtext><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">BF = h(\text{left})-h(\text{right})</annotation></semantics></math></p>
+        <p>The allowed balance factors are:</p>
+        <p class="math-display"><math display="block"><semantics><mrow><mi>B</mi><mi>F</mi><mo>∈</mo><mo stretchy="false">{</mo><mo>−</mo><mn>1</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">BF\in\{-1,0,+1\}</annotation></semantics></math></p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 178" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="25" x2="90" y2="80" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="170" y1="25" x2="250" y2="80" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="90" y1="80" x2="50" y2="140" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="90" y1="80" x2="130" y2="140" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="250" y1="80" x2="290" y2="140" stroke="currentColor" opacity=".4" stroke-width="1.5"/><circle cx="170" cy="25" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="170" y="29" text-anchor="middle" font-size="12" fill="currentColor">30</text><text x="192" y="13" font-size="10" fill="#279c79">BF=0</text><circle cx="90" cy="80" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="90" y="84" text-anchor="middle" font-size="12" fill="currentColor">20</text><text x="112" y="68" font-size="10" fill="#279c79">BF=0</text><circle cx="250" cy="80" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="250" y="84" text-anchor="middle" font-size="12" fill="currentColor">40</text><text x="272" y="68" font-size="10" fill="#279c79">BF=-1</text><circle cx="50" cy="140" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="50" y="144" text-anchor="middle" font-size="12" fill="currentColor">10</text><text x="72" y="128" font-size="10" fill="#279c79">BF=0</text><circle cx="130" cy="140" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="130" y="144" text-anchor="middle" font-size="12" fill="currentColor">25</text><text x="152" y="128" font-size="10" fill="#279c79">BF=0</text><circle cx="290" cy="140" r="17" fill="#279c79" fill-opacity=".12" stroke="#279c79" stroke-width="1.4"/><text x="290" y="144" text-anchor="middle" font-size="12" fill="currentColor">50</text><text x="312" y="128" font-size="10" fill="#279c79">BF=0</text></svg><p class="diagram-caption">Every node has a valid balance factor.</p></div>
+    <div class="intro">
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Strict height balancing.</li><li>Uses left and right rotations.</li><li>Stores height or balance factor in each node.</li><li>Excellent search performance.</li><li>May require more rebalancing during modifications.</li></ul>
+        <p><strong>Best suited for:</strong> Search-intensive applications and ordered in-memory indexes.</p>
+        <p class="minor-heading"><strong>3.2 Red-Black Tree</strong></p>
+        <p>A Red-Black Tree maintains balance by assigning a red or black color to every node and enforcing a set of coloring rules.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 180" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="25" x2="90" y2="80" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="170" y1="25" x2="250" y2="80" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="90" y1="80" x2="50" y2="138" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="90" y1="80" x2="130" y2="138" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="250" y1="80" x2="210" y2="138" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="250" y1="80" x2="290" y2="138" stroke="currentColor" opacity=".4" stroke-width="1.5"/><circle cx="170" cy="25" r="19" fill="#272b33" stroke="#8c929c" stroke-width="1.5"/><text x="170" y="29" text-anchor="middle" font-size="12" fill="white">40</text><circle cx="90" cy="80" r="19" fill="#d94b50" stroke="#e56b70" stroke-width="1.5"/><text x="90" y="84" text-anchor="middle" font-size="12" fill="white">20</text><circle cx="250" cy="80" r="19" fill="#d94b50" stroke="#e56b70" stroke-width="1.5"/><text x="250" y="84" text-anchor="middle" font-size="12" fill="white">60</text><circle cx="50" cy="138" r="19" fill="#272b33" stroke="#8c929c" stroke-width="1.5"/><text x="50" y="142" text-anchor="middle" font-size="12" fill="white">10</text><circle cx="130" cy="138" r="19" fill="#272b33" stroke="#8c929c" stroke-width="1.5"/><text x="130" y="142" text-anchor="middle" font-size="12" fill="white">30</text><circle cx="210" cy="138" r="19" fill="#272b33" stroke="#8c929c" stroke-width="1.5"/><text x="210" y="142" text-anchor="middle" font-size="12" fill="white">50</text><circle cx="290" cy="138" r="19" fill="#272b33" stroke="#8c929c" stroke-width="1.5"/><text x="290" y="142" text-anchor="middle" font-size="12" fill="white">70</text></svg><p class="diagram-caption">Red-Black Tree (black NIL leaves omitted)</p></div>
+    <div class="intro">
+        <p>Its primary properties are:</p>
+        <ul><li>Every node is either red or black.</li><li>The root and NIL leaves are black.</li><li>A red node cannot have a red child.</li><li>Every path from a node to its descendant NIL leaves contains the same number of black nodes.</li></ul>
+        <p>The maximum tree height is bounded by:</p>
+        <p class="math-display"><math display="block"><semantics><mrow><mi>h</mi><mo>≤</mo><mn>2</mn><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">h\leq 2\log_2(n+1)</annotation></semantics></math></p>
+        <p>It uses both <strong>rotations and recoloring</strong> to maintain balance.</p>
+        <p><strong>Best suited for:</strong> General-purpose ordered collections with frequent insertions and deletions.</p>
+        <p><strong>Real-world implementations:</strong></p>
+        <ul><li>Java <code>TreeMap</code></li><li>Java <code>TreeSet</code> (through <code>TreeMap</code>)</li><li>Linux kernel red-black tree infrastructure</li><li>Many C++ <code>std::map</code> and <code>std::set</code> implementations</li></ul>
+        <p class="minor-heading"><strong>3.3 Splay Tree</strong></p>
+        <p>A Splay Tree is a self-adjusting Binary Search Tree that moves a recently accessed node to the root through an operation called <strong>splaying</strong>.</p>
+        <p>Unlike AVL and Red-Black Trees, it does not enforce a strict height constraint.</p>
+    </div>
+    <div class="card interactive" id="splay-demo"><div class="demo-head"><span class="demo-label" data-before="Before splaying" data-after="After splaying">Before splaying</span><span class="demo-chip">Access key: 20</span></div><div class="demo-frame"><div class="demo-before"><svg fill="currentColor" class="diagram" viewBox="0 0 340 174" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="28" x2="85" y2="85" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="170" y1="28" x2="255" y2="85" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="85" y1="85" x2="40" y2="143" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="85" y1="85" x2="130" y2="143" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><circle cx="170" cy="28" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="170" y="32" font-size="12" fill="currentColor" text-anchor="middle">40</text><circle cx="85" cy="85" r="18" fill="#d99a32" fill-opacity=".17" stroke="#d99a32" stroke-width="1.5"/><text x="85" y="89" font-size="12" fill="currentColor" text-anchor="middle">20</text><circle cx="255" cy="85" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="255" y="89" font-size="12" fill="currentColor" text-anchor="middle">50</text><circle cx="40" cy="143" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="40" y="147" font-size="12" fill="currentColor" text-anchor="middle">10</text><circle cx="130" cy="143" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="130" y="147" font-size="12" fill="currentColor" text-anchor="middle">30</text></svg></div><div class="demo-after" hidden><svg fill="currentColor" class="diagram" viewBox="0 0 340 174" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="28" x2="85" y2="85" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="170" y1="28" x2="255" y2="85" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="255" y1="85" x2="210" y2="143" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><line x1="255" y1="85" x2="300" y2="143" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><circle cx="170" cy="28" r="18" fill="#d99a32" fill-opacity=".17" stroke="#d99a32" stroke-width="1.5"/><text x="170" y="32" font-size="12" fill="currentColor" text-anchor="middle">20</text><circle cx="85" cy="85" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="85" y="89" font-size="12" fill="currentColor" text-anchor="middle">10</text><circle cx="255" cy="85" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="255" y="89" font-size="12" fill="currentColor" text-anchor="middle">40</text><circle cx="210" cy="143" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="210" y="147" font-size="12" fill="currentColor" text-anchor="middle">30</text><circle cx="300" cy="143" r="18" fill="#8291a5" fill-opacity=".17" stroke="#8291a5" stroke-width="1.5"/><text x="300" y="147" font-size="12" fill="currentColor" text-anchor="middle">50</text></svg></div></div><div class="toolbar"><button type="button" class="primary" data-before="Search 20 and splay" data-after="Reset tree">Search 20 and splay</button></div><p class="demo-caption" aria-live="polite" data-before="Searching for a node triggers restructuring of the tree." data-after="Node 20 becomes the root through a right rotation.">Searching for a node triggers restructuring of the tree.</p></div>
+    <div class="intro">
+        <p>It uses three fundamental rotation patterns:</p>
+        <ul><li>Zig</li><li>Zig-Zig</li><li>Zig-Zag</li></ul>
+        <p>Individual operations can take <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>, but the amortized time complexity is <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>.</p>
+        <p><strong>Best suited for:</strong> Applications with frequently repeated accesses and strong locality of reference.</p>
+        <p class="minor-heading"><strong>3.4 Treap (Tree + Heap)</strong></p>
+        <p>A Treap combines the properties of a Binary Search Tree and a Heap.</p>
+        <p>Every node contains two values:</p>
+        <ul><li><strong>Key:</strong> Maintains the Binary Search Tree property.</li><li><strong>Priority:</strong> Maintains the Heap property.</li></ul>
+        <p>Priorities are generally assigned randomly.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 198" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="30" x2="85" y2="90" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="170" y1="30" x2="255" y2="90" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="85" y1="90" x2="40" y2="152" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="85" y1="90" x2="130" y2="152" stroke="currentColor" opacity=".4" stroke-width="1.5"/><line x1="255" y1="90" x2="300" y2="152" stroke="currentColor" opacity=".4" stroke-width="1.5"/><rect x="144" y="8" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="170" y="25" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">40</text><line x1="150" y1="31" x2="190" y2="31" stroke="#8b70cf" opacity=".5"/><text x="170" y="44" font-size="10" fill="#a08add" text-anchor="middle">P: 95</text><rect x="59" y="68" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="85" y="85" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">20</text><line x1="65" y1="91" x2="105" y2="91" stroke="#8b70cf" opacity=".5"/><text x="85" y="104" font-size="10" fill="#a08add" text-anchor="middle">P: 80</text><rect x="229" y="68" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="255" y="85" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">60</text><line x1="235" y1="91" x2="275" y2="91" stroke="#8b70cf" opacity=".5"/><text x="255" y="104" font-size="10" fill="#a08add" text-anchor="middle">P: 70</text><rect x="14" y="130" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="40" y="147" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">10</text><line x1="20" y1="153" x2="60" y2="153" stroke="#8b70cf" opacity=".5"/><text x="40" y="166" font-size="10" fill="#a08add" text-anchor="middle">P: 35</text><rect x="104" y="130" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="130" y="147" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">30</text><line x1="110" y1="153" x2="150" y2="153" stroke="#8b70cf" opacity=".5"/><text x="130" y="166" font-size="10" fill="#a08add" text-anchor="middle">P: 50</text><rect x="274" y="130" width="52" height="44" rx="6" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".1"/><text x="300" y="147" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">70</text><line x1="280" y1="153" x2="320" y2="153" stroke="#8b70cf" opacity=".5"/><text x="300" y="166" font-size="10" fill="#a08add" text-anchor="middle">P: 40</text></svg><p class="diagram-caption">BST by key, Max-Heap by priority</p></div>
+    <div class="intro">
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Randomized balancing.</li><li>Relatively simple implementation.</li><li>Expected height of <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math>.</li><li>Worst-case height of <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(n)</annotation></semantics></math>.</li><li>Efficient split and merge operations.</li></ul>
+        <p><strong>Best suited for:</strong> Competitive programming, randomized ordered collections, sequence manipulation and range operations using augmented treaps.</p>
+        <p class="minor-heading"><strong>3.5 AA Tree</strong></p>
+        <p>An AA Tree is a simplified variation of the Red-Black Tree.</p>
+        <p>Instead of storing node colors, it maintains a numerical <strong>level</strong> for every node.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 190" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="100" y1="32" x2="45" y2="100" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><line x1="100" y1="32" x2="230" y2="32" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><line x1="230" y1="32" x2="175" y2="100" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><line x1="230" y1="32" x2="290" y2="100" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><line x1="45" y1="100" x2="80" y2="100" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><circle cx="100" cy="32" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="100" y="36" text-anchor="middle" font-size="11" fill="currentColor">30</text><circle cx="230" cy="32" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="230" y="36" text-anchor="middle" font-size="11" fill="currentColor">50</text><circle cx="45" cy="100" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="45" y="104" text-anchor="middle" font-size="11" fill="currentColor">10</text><circle cx="80" cy="100" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="80" y="104" text-anchor="middle" font-size="11" fill="currentColor">20</text><circle cx="175" cy="100" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="175" y="104" text-anchor="middle" font-size="11" fill="currentColor">40</text><circle cx="290" cy="100" r="15" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><text x="290" y="104" text-anchor="middle" font-size="11" fill="currentColor">60</text><text x="8" y="16" font-size="10" fill="currentColor" opacity=".6">Level 2</text><text x="8" y="76" font-size="10" fill="currentColor" opacity=".6">Level 1</text><text x="170" y="154" text-anchor="middle" font-size="11" fill="currentColor">Horizontal links are allowed only to the right.</text></svg></div>
+    <div class="intro">
+        <p>It uses two balancing operations:</p>
+        <ul><li><strong>Skew:</strong> Eliminates invalid left horizontal links.</li><li><strong>Split:</strong> Eliminates consecutive right horizontal links.</li></ul>
+        <p><strong>Best suited for:</strong> Situations where simpler balancing logic is preferred over traditional Red-Black Tree implementation.</p>
+        <p class="minor-heading"><strong>3.6 Weight-Balanced Tree (WBT)</strong></p>
+        <p>A Weight-Balanced Tree maintains balance based on the <strong>number of nodes in its subtrees</strong>, rather than their heights.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 180" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="35" x2="92" y2="92" stroke="currentColor" opacity=".5"/><line x1="170" y1="35" x2="250" y2="92" stroke="currentColor" opacity=".5"/><path d="M92 85 L30 150 L154 150 Z" fill="#279c79" fill-opacity=".13" stroke="#279c79"/><path d="M250 85 L192 150 L308 150 Z" fill="#438dcc" fill-opacity=".13" stroke="#438dcc"/><circle cx="170" cy="27" r="20" stroke="#8291a5" fill="#8291a5" fill-opacity=".15"/><text x="170" y="31" text-anchor="middle" font-size="12" fill="currentColor">100</text><text x="92" y="135" font-size="12" text-anchor="middle" fill="currentColor">45 nodes</text><text x="250" y="135" font-size="12" text-anchor="middle" fill="currentColor">54 nodes</text><text x="170" y="173" text-anchor="middle" font-size="11" fill="currentColor">Total subtree size = 100</text></svg></div>
+    <div class="intro">
+        <p>A typical balance constraint limits the proportion of nodes that can belong to either subtree.</p>
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Maintains subtree weights or sizes.</li><li>Uses rotations for balancing.</li><li>Naturally supports order-statistic operations when subtree sizes are stored.</li></ul>
+        <p><strong>Best suited for:</strong> Rank queries, finding the kth smallest element and ordered statistical operations.</p>
+        <p class="minor-heading"><strong>3.7 Scapegoat Tree</strong></p>
+        <p>A Scapegoat Tree maintains balance by <strong>rebuilding an entire subtree</strong> whenever it detects excessive imbalance.</p>
+        <p>It does not normally perform incremental rotations.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 340 190" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><text x="75" y="15" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Imbalanced subtree</text><text x="255" y="15" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Rebuilt subtree</text><line x1="38" y1="42" x2="60" y2="75" stroke="#d97777" stroke-width="1.5"/><line x1="60" y1="75" x2="82" y2="108" stroke="#d97777" stroke-width="1.5"/><line x1="82" y1="108" x2="104" y2="141" stroke="#d97777" stroke-width="1.5"/><line x1="104" y1="141" x2="126" y2="174" stroke="#d97777" stroke-width="1.5"/><circle cx="38" cy="42" r="12" stroke="#d97777" fill="#d97777" fill-opacity=".12"/><text x="38" y="46" text-anchor="middle" font-size="10" fill="currentColor">10</text><circle cx="60" cy="75" r="12" stroke="#d97777" fill="#d97777" fill-opacity=".12"/><text x="60" y="79" text-anchor="middle" font-size="10" fill="currentColor">20</text><circle cx="82" cy="108" r="12" stroke="#d97777" fill="#d97777" fill-opacity=".12"/><text x="82" y="112" text-anchor="middle" font-size="10" fill="currentColor">30</text><circle cx="104" cy="141" r="12" stroke="#d97777" fill="#d97777" fill-opacity=".12"/><text x="104" y="145" text-anchor="middle" font-size="10" fill="currentColor">40</text><circle cx="126" cy="174" r="12" stroke="#d97777" fill="#d97777" fill-opacity=".12"/><text x="126" y="178" text-anchor="middle" font-size="10" fill="currentColor">50</text><path d="M142 95 L181 95 M173 88 L181 95 L173 102" stroke="currentColor" opacity=".65" fill="none" stroke-width="1.5"/><text x="161" y="83" text-anchor="middle" font-size="9" fill="currentColor">Rebuild</text><line x1="255" y1="42" x2="215" y2="95" stroke="#279c79" stroke-width="1.5"/><line x1="255" y1="42" x2="295" y2="95" stroke="#279c79" stroke-width="1.5"/><line x1="215" y1="95" x2="193" y2="148" stroke="#279c79" stroke-width="1.5"/><line x1="295" y1="95" x2="317" y2="148" stroke="#279c79" stroke-width="1.5"/><circle cx="255" cy="42" r="13" stroke="#279c79" fill="#279c79" fill-opacity=".12"/><text x="255" y="46" text-anchor="middle" font-size="10" fill="currentColor">30</text><circle cx="215" cy="95" r="13" stroke="#279c79" fill="#279c79" fill-opacity=".12"/><text x="215" y="99" text-anchor="middle" font-size="10" fill="currentColor">20</text><circle cx="295" cy="95" r="13" stroke="#279c79" fill="#279c79" fill-opacity=".12"/><text x="295" y="99" text-anchor="middle" font-size="10" fill="currentColor">40</text><circle cx="193" cy="148" r="13" stroke="#279c79" fill="#279c79" fill-opacity=".12"/><text x="193" y="152" text-anchor="middle" font-size="10" fill="currentColor">10</text><circle cx="317" cy="148" r="13" stroke="#279c79" fill="#279c79" fill-opacity=".12"/><text x="317" y="152" text-anchor="middle" font-size="10" fill="currentColor">50</text></svg><p class="diagram-caption">Subtree rebuilding instead of incremental rotations</p></div>
+    <div class="intro">
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Does not require height, color or balance metadata in every node.</li><li>Guarantees logarithmic search time.</li><li>Amortized <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> insertion and deletion.</li><li>Individual rebuilding operations can be expensive.</li></ul>
+        <p><strong>Best suited for:</strong> Applications where occasional expensive restructuring is acceptable and per-node metadata should be minimized.</p>
+        <p class="minor-heading"><strong>3.8 WAVL Tree (Weak AVL Tree)</strong></p>
+        <p>A WAVL Tree is a rank-balanced Binary Search Tree that combines some of the desirable characteristics of AVL and Red-Black Trees.</p>
+        <p>It maintains a <strong>rank</strong> for each node and constrains rank differences between parents and children.</p>
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Rank-based balancing.</li><li>Less restrictive than AVL height balancing.</li><li>At most two rotations per insertion or deletion.</li><li>Worst-case <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> search, insertion and deletion.</li></ul>
+        <p><strong>Best suited for:</strong> Ordered data structures where bounded rotation costs are important.</p>
+        <p class="minor-heading"><strong>3.9 Zip Tree</strong></p>
+        <p>A Zip Tree is a randomized Binary Search Tree conceptually similar to a Treap.</p>
+        <p>It assigns random ranks to nodes and performs balancing through operations called <strong>zipping</strong> and <strong>unzipping</strong>.</p>
+        <p><strong>Characteristics</strong></p>
+        <ul><li>Randomized rank-based balancing.</li><li>Expected logarithmic height.</li><li>Uses compact rank metadata.</li><li>Expected <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mo>⁡</mo><mi>n</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(\log n)</annotation></semantics></math> operations.</li></ul>
+        <p><strong>Best suited for:</strong> Randomized ordered dictionaries and applications where balancing metadata size matters.</p>
+    </div>
+
+    <div class="subheading">4. Fundamental balancing mechanisms</div>
+    <div class="intro">
+        <p>Balanced Binary Search Trees use one or more of the following mechanisms.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Mechanism</th><th>Description</th><th>Trees</th></tr></thead><tbody><tr><td>Rotation</td><td>Locally restructure nodes</td><td>AVL, Red-Black, Treap</td></tr><tr><td>Recoloring</td><td>Change node colors</td><td>Red-Black</td></tr><tr><td>Level adjustment</td><td>Change node levels</td><td>AA</td></tr><tr><td>Rank adjustment</td><td>Change node ranks</td><td>WAVL</td></tr><tr><td>Splaying</td><td>Move accessed node to root</td><td>Splay</td></tr><tr><td>Subtree rebuilding</td><td>Reconstruct imbalanced subtree</td><td>Scapegoat</td></tr><tr><td>Weight balancing</td><td>Balance subtree sizes</td><td>WBT</td></tr><tr><td>Randomized balancing</td><td>Assign random priorities or ranks</td><td>Treap, Zip</td></tr><tr><td>Zipping / Unzipping</td><td>Restructure paths</td><td>Zip Tree</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">5. Tree rotations</div>
+    <div class="intro">
+        <p>Tree rotations are the fundamental restructuring operations used by many Balanced Binary Search Trees.</p>
+        <p>Rotations change the structure of a tree without violating its Binary Search Tree ordering property.</p>
+    </div>
+    <div class="card interactive" id="rotation-demo"><div class="widget-title">Interactive tree rotation</div><div class="segments" role="radiogroup" aria-label="Rotation"><button type="button" role="radio" aria-checked="true" data-dir="right">Right rotation</button><button type="button" role="radio" aria-checked="false" data-dir="left">Left rotation</button></div><div class="demo-head"><span class="demo-label" aria-live="polite">Before rotation</span></div><div class="demo-frame"><div class="demo-tree-a"><svg fill="currentColor" class="diagram" viewBox="0 0 340 205" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="28" x2="90" y2="88" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="170" y1="28" x2="260" y2="88" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="90" y1="88" x2="42" y2="155" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="90" y1="88" x2="133" y2="155" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><circle cx="170" cy="28" r="20" fill="#269b74" fill-opacity=".18" stroke="#269b74" stroke-width="1.5"/><text x="170" y="33" text-anchor="middle" font-size="15" fill="currentColor">y</text><circle cx="90" cy="88" r="20" fill="#438dcc" fill-opacity=".18" stroke="#438dcc" stroke-width="1.5"/><text x="90" y="93" text-anchor="middle" font-size="15" fill="currentColor">x</text><path d="M260 72 L236 113 L284 113 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="260" y="103" text-anchor="middle" font-size="13" fill="currentColor">C</text><path d="M42 139 L18 180 L66 180 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="42" y="170" text-anchor="middle" font-size="13" fill="currentColor">A</text><path d="M133 139 L109 180 L157 180 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="133" y="170" text-anchor="middle" font-size="13" fill="currentColor">B</text></svg></div><div class="demo-tree-b" hidden><svg fill="currentColor" class="diagram" viewBox="0 0 340 205" style="max-width:442px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="170" y1="28" x2="80" y2="88" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="170" y1="28" x2="250" y2="88" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="250" y1="88" x2="207" y2="155" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><line x1="250" y1="88" x2="298" y2="155" stroke="currentColor" stroke-opacity=".45" stroke-width="1.7"/><circle cx="170" cy="28" r="20" fill="#438dcc" fill-opacity=".18" stroke="#438dcc" stroke-width="1.5"/><text x="170" y="33" text-anchor="middle" font-size="15" fill="currentColor">x</text><path d="M80 72 L56 113 L104 113 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="80" y="103" text-anchor="middle" font-size="13" fill="currentColor">A</text><circle cx="250" cy="88" r="20" fill="#269b74" fill-opacity=".18" stroke="#269b74" stroke-width="1.5"/><text x="250" y="93" text-anchor="middle" font-size="15" fill="currentColor">y</text><path d="M207 139 L183 180 L231 180 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="207" y="170" text-anchor="middle" font-size="13" fill="currentColor">B</text><path d="M298 139 L274 180 L322 180 Z" stroke="#8291a5" fill="#8291a5" fill-opacity=".1"/><text x="298" y="170" text-anchor="middle" font-size="13" fill="currentColor">C</text></svg></div></div><div class="toolbar"><button type="button" class="primary" data-act="rotate">Perform right rotation</button></div><div class="demo-inorder"><span>Inorder traversal (unchanged)</span><math display="block"><semantics><mrow><mi>A</mi><mtext>  </mtext><mo>→</mo><mtext>  </mtext><mi>x</mi><mtext>  </mtext><mo>→</mo><mtext>  </mtext><mi>B</mi><mtext>  </mtext><mo>→</mo><mtext>  </mtext><mi>y</mi><mtext>  </mtext><mo>→</mo><mtext>  </mtext><mi>C</mi></mrow><annotation encoding="application/x-tex">A\;\rightarrow\;x\;\rightarrow\;B\;\rightarrow\;y\;\rightarrow\;C</annotation></semantics></math></div></div>
+    <div class="intro">
+        <p>There are four common rotation patterns in height-balanced trees.</p>
+    </div>
+    <div class="card-grid tree-cards">
+        <div class="card"><div class="card-title">LL Case</div><svg fill="currentColor" class="diagram" viewBox="0 0 140 132" style="max-width:182px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="110" y1="20" x2="70" y2="63" stroke="currentColor" opacity=".5" stroke-width="1.5"/><line x1="70" y1="63" x2="30" y2="106" stroke="currentColor" opacity=".5" stroke-width="1.5"/><circle cx="110" cy="20" r="15" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="110" y="24" font-size="12" fill="currentColor" text-anchor="middle">30</text><circle cx="70" cy="63" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="70" y="67" font-size="12" fill="currentColor" text-anchor="middle">20</text><circle cx="30" cy="106" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="30" y="110" font-size="12" fill="currentColor" text-anchor="middle">10</text></svg><p class="card-note">Single right rotation</p></div><div class="card"><div class="card-title">RR Case</div><svg fill="currentColor" class="diagram" viewBox="0 0 140 132" style="max-width:182px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="20" x2="70" y2="63" stroke="currentColor" opacity=".5" stroke-width="1.5"/><line x1="70" y1="63" x2="110" y2="106" stroke="currentColor" opacity=".5" stroke-width="1.5"/><circle cx="30" cy="20" r="15" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="30" y="24" font-size="12" fill="currentColor" text-anchor="middle">10</text><circle cx="70" cy="63" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="70" y="67" font-size="12" fill="currentColor" text-anchor="middle">20</text><circle cx="110" cy="106" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="110" y="110" font-size="12" fill="currentColor" text-anchor="middle">30</text></svg><p class="card-note">Single left rotation</p></div><div class="card"><div class="card-title">LR Case</div><svg fill="currentColor" class="diagram" viewBox="0 0 140 132" style="max-width:182px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="110" y1="20" x2="35" y2="63" stroke="currentColor" opacity=".5" stroke-width="1.5"/><line x1="35" y1="63" x2="75" y2="106" stroke="currentColor" opacity=".5" stroke-width="1.5"/><circle cx="110" cy="20" r="15" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="110" y="24" font-size="12" fill="currentColor" text-anchor="middle">30</text><circle cx="35" cy="63" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="35" y="67" font-size="12" fill="currentColor" text-anchor="middle">10</text><circle cx="75" cy="106" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="75" y="110" font-size="12" fill="currentColor" text-anchor="middle">20</text></svg><p class="card-note">Left, then right rotation</p></div><div class="card"><div class="card-title">RL Case</div><svg fill="currentColor" class="diagram" viewBox="0 0 140 132" style="max-width:182px" role="img" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="20" x2="105" y2="63" stroke="currentColor" opacity=".5" stroke-width="1.5"/><line x1="105" y1="63" x2="65" y2="106" stroke="currentColor" opacity=".5" stroke-width="1.5"/><circle cx="30" cy="20" r="15" fill="#dc7777" fill-opacity=".13" stroke="#dc7777"/><text x="30" y="24" font-size="12" fill="currentColor" text-anchor="middle">10</text><circle cx="105" cy="63" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="105" y="67" font-size="12" fill="currentColor" text-anchor="middle">30</text><circle cx="65" cy="106" r="15" fill="#8291a5" fill-opacity=".13" stroke="#8291a5"/><text x="65" y="110" font-size="12" fill="currentColor" text-anchor="middle">20</text></svg><p class="card-note">Right, then left rotation</p></div></div>
+    <div class="intro">
+        <p>A single rotation takes <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> time because it modifies a constant number of node references.</p>
+    </div>
+
+    <div class="subheading">6. Time complexity comparison</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tree</th><th>Search</th><th>Insert</th><th>Delete</th><th>Guarantee</th></tr></thead><tbody><tr><td>Ordinary BST</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>Worst case</td></tr><tr><td>AVL</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Worst case</td></tr><tr><td>Red-Black</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Worst case</td></tr><tr><td>AA</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Worst case</td></tr><tr><td>WAVL</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Worst case</td></tr><tr><td>Weight-Balanced</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Worst case*</td></tr><tr><td>Scapegoat</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Amortized updates</td></tr><tr><td>Splay</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Amortized</td></tr><tr><td>Treap</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Expected</td></tr><tr><td>Zip Tree</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Expected</td></tr></tbody></table></div>
+        <p>* For standard rotation-based weight-balanced implementations with appropriate balance parameters.</p>
+        <p class="minor-heading"><strong>Types of performance guarantees</strong></p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Guarantee</th><th>Meaning</th></tr></thead><tbody><tr><td>Worst case</td><td>Every individual operation satisfies the bound.</td></tr><tr><td>Amortized</td><td>Average cost per operation over a sequence of operations.</td></tr><tr><td>Expected</td><td>Expected operation cost over the algorithm's random choices.</td></tr></tbody></table></div>
+        <p>Amortized and expected complexity do not mean the same thing. A Splay Tree achieves amortized efficiency without requiring randomization, whereas a Treap relies on randomized priorities.</p>
+    </div>
+
+    <div class="subheading">7. Understanding the performance advantage</div>
+    <div class="intro">
+        <p>For a perfectly balanced binary tree containing <math><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math> nodes:</p>
+        <p class="math-display"><math display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mo stretchy="false">⌊</mo><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mi>n</mi><mo stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">h=\lfloor\log_2 n\rfloor</annotation></semantics></math></p>
+        <p>For a completely skewed Binary Search Tree:</p>
+        <p class="math-display"><math display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">h=n-1</annotation></semantics></math></p>
+        <p>The difference becomes significant as the number of nodes increases.</p>
+    </div>
+    <div class="card interactive" id="search-cost-demo"><div class="widget-title">Interactive search cost comparison</div><div class="row"><label for="search-cost-n">Number of nodes</label><span class="metric" data-out="n">1,000,000</span></div><input id="search-cost-n" class="range" type="range" min="1" max="9" step="1" value="6" aria-valuetext="1,000,000 nodes"><div class="ticks" aria-hidden="true"><span>10</span><span>1K</span><span>1M</span><span>1B</span></div><div class="cost-row"><div class="cost-head"><span>Perfectly balanced BST</span><strong data-out="v0"></strong></div><div class="cost-track"><div class="cost-fill" data-out="b0" style="background:rgb(38, 155, 116)"></div></div></div><div class="cost-row"><div class="cost-head"><span>AVL Tree (height-based upper bound)</span><strong data-out="v1"></strong></div><div class="cost-track"><div class="cost-fill" data-out="b1" style="background:rgb(67, 141, 204)"></div></div></div><div class="cost-row"><div class="cost-head"><span>Red-Black Tree (upper bound)</span><strong data-out="v2"></strong></div><div class="cost-track"><div class="cost-fill" data-out="b2" style="background:rgb(180, 138, 225)"></div></div></div><div class="cost-row"><div class="cost-head"><span>Completely skewed BST</span><strong data-out="v3"></strong></div><div class="cost-track"><div class="cost-fill" data-out="b3" style="background:rgb(220, 119, 119)"></div></div></div><p class="demo-caption">Maximum or upper-bound node visits for a search. Bars use a logarithmic scale.</p></div>
+    <div class="intro">
+        <p>For one million nodes, a balanced tree may require only a few dozen node visits, whereas a completely skewed tree may require one million.</p>
+    </div>
+
+    <div class="subheading">8. Balance criteria comparison</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Tree</th><th>What determines balance?</th><th>Additional node metadata</th></tr></thead><tbody><tr><td>AVL</td><td>Subtree height difference</td><td>Height / balance factor</td></tr><tr><td>Red-Black</td><td>Coloring and black height</td><td>Color</td></tr><tr><td>AA</td><td>Node levels</td><td>Level</td></tr><tr><td>WAVL</td><td>Rank differences</td><td>Rank</td></tr><tr><td>Weight-Balanced</td><td>Subtree size ratio</td><td>Weight / size</td></tr><tr><td>Scapegoat</td><td>Depth and subtree sizes</td><td>None required</td></tr><tr><td>Splay</td><td>Access-driven restructuring</td><td>None required</td></tr><tr><td>Treap</td><td>Randomized heap priorities</td><td>Priority</td></tr><tr><td>Zip Tree</td><td>Randomized ranks</td><td>Rank</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">9. AVL Tree vs Red-Black Tree</div>
+    <div class="intro">
+        <p>These are two of the most important deterministic balanced Binary Search Trees.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Property</th><th>AVL Tree</th><th>Red-Black Tree</th></tr></thead><tbody><tr><td>Balancing</td><td>Strict</td><td>Relatively relaxed</td></tr><tr><td>Maximum height</td><td>Approximately 1.44 log₂ n</td><td>At most 2 log₂(n+1)</td></tr><tr><td>Search performance</td><td>Generally favorable</td><td>Very good</td></tr><tr><td>Update performance</td><td>May require more rebalancing</td><td>Generally favorable</td></tr><tr><td>Balancing mechanism</td><td>Rotations</td><td>Rotations + recoloring</td></tr><tr><td>Node metadata</td><td>Height or balance factor</td><td>Color</td></tr><tr><td>Insertion rotations</td><td>At most 2</td><td>At most 2</td></tr><tr><td>Deletion rotations</td><td>O(log n)</td><td>At most 3</td></tr><tr><td>Typical workload</td><td>Read-heavy</td><td>Mixed reads and writes</td></tr><tr><td>Java standard collection</td><td>No dedicated implementation</td><td>TreeMap, TreeSet</td></tr></tbody></table></div>
+        <p>Actual performance also depends on implementation, memory layout, cache behavior and workload.</p>
+    </div>
+
+    <div class="subheading">10. Balanced BST in Java</div>
+    <div class="intro">
+        <p>Java provides Red-Black Tree-based ordered collections through the Java Collections Framework.</p>
+    </div>
+    <div class="section code-section"><span class="code-label">JAVA</span>
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">import</span> java.util.<span class="code-class">TreeMap</span>;
+<span class="code-keyword">import</span> java.util.<span class="code-class">TreeSet</span>;
+
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">BalancedTreeExample</span> {
+
+    <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
+
+        <span class="code-comment">// Red-Black Tree based ordered map</span>
+        <span class="code-class">TreeMap</span>&lt;<span class="code-class">Integer</span>, <span class="code-class">String</span>&gt; map = <span class="code-keyword">new</span> <span class="code-class">TreeMap</span>&lt;&gt;();
+
+        map.put(<span class="code-number">30</span>, <span class="code-string">"Thirty"</span>);
+        map.put(<span class="code-number">10</span>, <span class="code-string">"Ten"</span>);
+        map.put(<span class="code-number">50</span>, <span class="code-string">"Fifty"</span>);
+        map.put(<span class="code-number">20</span>, <span class="code-string">"Twenty"</span>);
+        map.put(<span class="code-number">40</span>, <span class="code-string">"Forty"</span>);
+
+        <span class="code-class">System</span>.out.println(map);
+
+        <span class="code-comment">// Search</span>
+        <span class="code-class">System</span>.out.println(map.get(<span class="code-number">20</span>));
+
+        <span class="code-comment">// Minimum and maximum</span>
+        <span class="code-class">System</span>.out.println(map.firstKey());
+        <span class="code-class">System</span>.out.println(map.lastKey());
+
+        <span class="code-comment">// Closest keys</span>
+        <span class="code-class">System</span>.out.println(map.floorKey(<span class="code-number">25</span>));
+        <span class="code-class">System</span>.out.println(map.ceilingKey(<span class="code-number">25</span>));
+
+        <span class="code-comment">// Range query: 20 inclusive, 40 exclusive</span>
+        <span class="code-class">System</span>.out.println(map.subMap(<span class="code-number">20</span>, <span class="code-number">40</span>));
+
+        <span class="code-comment">// Red-Black Tree based ordered set</span>
+        <span class="code-class">TreeSet</span>&lt;<span class="code-class">Integer</span>&gt; set = <span class="code-keyword">new</span> <span class="code-class">TreeSet</span>&lt;&gt;();
+
+        set.add(<span class="code-number">30</span>);
+        set.add(<span class="code-number">10</span>);
+        set.add(<span class="code-number">20</span>);
+
+        <span class="code-class">System</span>.out.println(set);
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p><strong>Output:</strong></p>
+    </div>
+    <div class="section code-section"><span class="code-label">TEXT</span>
+        <div class="code-wrapper">
+<pre><code class="language-text">{10=Ten, 20=Twenty, 30=Thirty, 40=Forty, 50=Fifty}
+Twenty
+10
+50
+20
+30
+{20=Twenty, 30=Thirty}
+[10, 20, 30]</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Balanced Binary Search Trees support operations that conventional hash tables cannot efficiently perform, such as ordered traversal, floor, ceiling, predecessor, successor and range queries.</p>
+    </div>
+
+    <div class="subheading">11. Balanced BST vs other tree data structures</div>
+    <div class="intro">
+        <p>Not every balanced tree is a Balanced Binary Search Tree.</p>
+    </div>
+    <div class="svg-diagram"><svg fill="currentColor" class="diagram" viewBox="0 0 350 254" style="max-width:455px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="115" y="5" width="120" height="32" rx="6" stroke="#8291a5" fill="#8291a5" fill-opacity=".12"/><text x="175" y="25" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Tree Structures</text><line x1="175" y1="37" x2="175" y2="50" stroke="currentColor" stroke-opacity=".35"/><line x1="56" y1="50" x2="294" y2="50" stroke="currentColor" stroke-opacity=".35"/><line x1="56" y1="50" x2="56" y2="65" stroke="currentColor" stroke-opacity=".35"/><line x1="175" y1="50" x2="175" y2="65" stroke="currentColor" stroke-opacity=".35"/><line x1="294" y1="50" x2="294" y2="65" stroke="currentColor" stroke-opacity=".35"/><rect x="3" y="65" width="106" height="32" rx="5" fill="#8291a5" fill-opacity=".1" stroke="#8291a5"/><text x="56" y="85" font-size="10.5" text-anchor="middle" fill="currentColor">Binary Trees</text><rect x="122" y="65" width="106" height="32" rx="5" fill="#8291a5" fill-opacity=".1" stroke="#8291a5"/><text x="175" y="85" font-size="10.5" text-anchor="middle" fill="currentColor">Multiway Trees</text><rect x="241" y="65" width="106" height="32" rx="5" fill="#8291a5" fill-opacity=".1" stroke="#8291a5"/><text x="294" y="85" font-size="10.5" text-anchor="middle" fill="currentColor">Other Trees</text><line x1="56" y1="97" x2="56" y2="117" stroke="currentColor" stroke-opacity=".4"/><rect x="3" y="117" width="106" height="36" rx="5" stroke="#279c79" fill="#279c79" fill-opacity=".15"/><text x="56" y="132" font-size="10.5" text-anchor="middle" fill="currentColor" font-weight="600">Balanced BST</text><text x="56" y="145" font-size="9" text-anchor="middle" fill="currentColor">Ordered keys</text><line x1="56" y1="153" x2="56" y2="166" stroke="currentColor" stroke-opacity=".4"/><rect x="3" y="166" width="106" height="80" rx="5" stroke="#279c79" fill="#279c79" fill-opacity=".06"/><text x="56" y="183" font-size="10" text-anchor="middle" fill="currentColor">AVL</text><text x="56" y="200" font-size="10" text-anchor="middle" fill="currentColor">Red-Black</text><text x="56" y="217" font-size="10" text-anchor="middle" fill="currentColor">AA / WAVL</text><text x="56" y="234" font-size="10" text-anchor="middle" fill="currentColor">Weight-Balanced</text><line x1="175" y1="97" x2="175" y2="117" stroke="currentColor" stroke-opacity=".4"/><rect x="122" y="117" width="106" height="80" rx="5" stroke="#438dcc" fill="#438dcc" fill-opacity=".07"/><text x="175" y="134" font-size="10.5" text-anchor="middle" fill="currentColor">B-Tree</text><text x="175" y="151" font-size="10.5" text-anchor="middle" fill="currentColor">B+ Tree</text><text x="175" y="168" font-size="10.5" text-anchor="middle" fill="currentColor">2-3 Tree</text><text x="175" y="185" font-size="10.5" text-anchor="middle" fill="currentColor">2-3-4 Tree</text><line x1="294" y1="97" x2="294" y2="117" stroke="currentColor" stroke-opacity=".4"/><rect x="241" y="117" width="106" height="80" rx="5" stroke="#8b70cf" fill="#8b70cf" fill-opacity=".07"/><text x="294" y="134" font-size="10.5" text-anchor="middle" fill="currentColor">Heap</text><text x="294" y="151" font-size="10.5" text-anchor="middle" fill="currentColor">Trie</text><text x="294" y="168" font-size="10.5" text-anchor="middle" fill="currentColor">Segment Tree</text><text x="294" y="185" font-size="10.5" text-anchor="middle" fill="currentColor">Fenwick Tree*</text></svg><p class="diagram-caption">Simplified, non-exhaustive classification. *Fenwick Tree is an implicit tree structure.</p></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Data structure</th><th>Balanced BST?</th><th>Primary purpose</th></tr></thead><tbody><tr><td>AVL Tree</td><td>Yes</td><td>Ordered searching</td></tr><tr><td>Red-Black Tree</td><td>Yes</td><td>Ordered collections</td></tr><tr><td>B-Tree</td><td>No (multiway)</td><td>Disk-based indexing</td></tr><tr><td>B+ Tree</td><td>No (multiway)</td><td>Database indexes</td></tr><tr><td>2-3-4 Tree</td><td>No (multiway)</td><td>Balanced ordered searching</td></tr><tr><td>Binary Heap</td><td>No</td><td>Priority queue</td></tr><tr><td>Trie</td><td>No</td><td>Prefix searching</td></tr><tr><td>Segment Tree</td><td>No</td><td>Range queries</td></tr><tr><td>Fenwick Tree</td><td>No</td><td>Prefix aggregation</td></tr></tbody></table></div>
+        <p>B-Trees and B+ Trees are balanced search trees, but they are not <strong>binary</strong> search trees because their nodes can have more than two children.</p>
+    </div>
+
+    <div class="subheading">12. Which Balanced Binary Search Tree should you use?</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Requirement</th><th>Suitable tree</th></tr></thead><tbody><tr><td>Search-intensive workload</td><td>AVL Tree</td></tr><tr><td>General-purpose ordered collection</td><td>Red-Black Tree</td></tr><tr><td>Frequent insertions and deletions</td><td>Red-Black Tree</td></tr><tr><td>Frequently accessed repeated keys</td><td>Splay Tree</td></tr><tr><td>Simple randomized implementation</td><td>Treap</td></tr><tr><td>Efficient split and merge</td><td>Treap</td></tr><tr><td>Simpler deterministic balancing logic</td><td>AA Tree</td></tr><tr><td>Rank and order-statistic queries</td><td>Weight-Balanced Tree</td></tr><tr><td>Minimal per-node metadata</td><td>Scapegoat Tree</td></tr><tr><td>Bounded number of update rotations</td><td>WAVL Tree</td></tr><tr><td>Compact randomized rank metadata</td><td>Zip Tree</td></tr><tr><td>Disk-based database indexing</td><td>B-Tree / B+ Tree (alternative to BBST)</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">13. Summary</div>
+    <div class="card-grid summary-tiles">
+        <div class="card" style="--accent:rgb(38, 155, 116)"><div class="card-title">AVL Tree</div><p class="card-note">Balance by height</p></div><div class="card" style="--accent:rgb(220, 85, 85)"><div class="card-title">Red-Black Tree</div><p class="card-note">Balance by color</p></div><div class="card" style="--accent:rgb(67, 141, 204)"><div class="card-title">AA Tree</div><p class="card-note">Balance by level</p></div><div class="card" style="--accent:rgb(130, 145, 165)"><div class="card-title">WAVL Tree</div><p class="card-note">Balance by rank differences</p></div><div class="card" style="--accent:rgb(38, 155, 116)"><div class="card-title">Weight-Balanced Tree</div><p class="card-note">Balance by subtree size</p></div><div class="card" style="--accent:rgb(217, 154, 50)"><div class="card-title">Scapegoat Tree</div><p class="card-note">Balance by subtree rebuilding</p></div><div class="card" style="--accent:rgb(217, 154, 50)"><div class="card-title">Splay Tree</div><p class="card-note">Self-adjust by node access</p></div><div class="card" style="--accent:rgb(139, 112, 207)"><div class="card-title">Treap</div><p class="card-note">Balance by randomized priorities</p></div><div class="card" style="--accent:rgb(139, 112, 207)"><div class="card-title">Zip Tree</div><p class="card-note">Balance by randomized ranks</p></div></div>
+    <div class="intro">
+        <p>For learning Balanced Binary Search Trees, the recommended sequence is:</p>
+    </div>
+    <div class="steps">
+        <div class="step"><div class="step-title">Binary Search Tree</div><div class="step-body">Foundation</div></div><div class="step"><div class="step-title">Tree Rotations</div><div class="step-body">Fundamental restructuring mechanism</div></div><div class="step"><div class="step-title">AVL Tree</div><div class="step-body">Height-based balancing</div></div><div class="step"><div class="step-title">Red-Black Tree</div><div class="step-body">Color-based balancing</div></div><div class="step"><div class="step-title">Splay Tree</div><div class="step-body">Self-adjusting trees</div></div><div class="step"><div class="step-title">Treap</div><div class="step-body">Randomized balancing</div></div><div class="step"><div class="step-title">AA, WAVL, WBT, Scapegoat, Zip</div><div class="step-body">Advanced balancing techniques</div></div></div>
+    <div class="intro">
+        <p>The most important concept to understand is that <strong>all these data structures preserve the Binary Search Tree ordering property, but differ in how they control tree height or achieve efficient access over a sequence of operations.</strong></p>
+    </div>
+</div>
+
+<script>'use strict';
+// Demonstrations from the answer, rebuilt without network APIs: both drawings of each demonstration are in the page,
+// the buttons show one or the other.
+
+// Splay tree: search 20 and splay / reset
+(() => {
+  const host = document.getElementById('splay-demo');
+  if (!host) return;
+  const button = host.querySelector('button');
+  let after = false;
+  button.addEventListener('click', () => {
+    after = !after;
+    const state = after ? 'after' : 'before';
+    host.querySelector('.demo-before').hidden = after;
+    host.querySelector('.demo-after').hidden = !after;
+    host.querySelectorAll('[data-before]').forEach(el => el.textContent = el.dataset[state]);
+  });
+})();
+
+// Tree rotation: right or left, perform / reset; the inorder sequence stays A x B y C
+(() => {
+  const host = document.getElementById('rotation-demo');
+  if (!host) return;
+  const treeA = host.querySelector('.demo-tree-a'), treeB = host.querySelector('.demo-tree-b');   // y at the root / x at the root
+  const label = host.querySelector('.demo-label'), act = host.querySelector('[data-act=rotate]');
+  let dir = 'right', done = false;
+  function draw() {
+    const showA = (dir === 'right') !== done;   // a right rotation turns A into B, a left rotation B into A
+    treeA.hidden = !showA; treeB.hidden = showA;
+    label.textContent = done ? 'After rotation' : 'Before rotation';
+    act.textContent = done ? 'Reset' : 'Perform ' + dir + ' rotation';
+    host.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.dir === dir)));
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.dir) { dir = b.dataset.dir; done = false; }
+    else if (b === act) done = !done;
+    draw();
+  });
+  draw();
+})();
+
+// Search cost: node visits for 10 to 1,000,000,000 nodes; bars on a logarithmic scale (log v / log n)
+(() => {
+  const host = document.getElementById('search-cost-demo');
+  if (!host) return;
+  // perfectly balanced, AVL upper bound, Red-Black upper bound, skewed: the answer's values for n = 10^1 ... 10^9
+  const values = {
+    1: [4, 5, 7], 2: [7, 9, 14], 3: [10, 14, 20], 4: [14, 19, 27], 5: [17, 23, 34],
+    6: [20, 28, 40], 7: [24, 33, 47], 8: [27, 38, 54], 9: [30, 43, 60]
+  };
+  const input = host.querySelector('input'), out = k => host.querySelector('[data-out="' + k + '"]');
+  function draw() {
+    const k = +input.value, n = Math.pow(10, k), v = values[k].concat(n);
+    const fmt = x => x.toLocaleString('en-US');
+    out('n').textContent = fmt(n);
+    input.setAttribute('aria-valuetext', fmt(n) + ' nodes');
+    v.forEach((x, i) => {
+      out('v' + i).textContent = fmt(x);
+      out('b' + i).style.width = (100 * Math.log(x) / Math.log(n)).toFixed(2) + '%';
+    });
+  }
+  input.addEventListener('input', draw);
+  draw();
+})();
+
+// Copy buttons on code blocks; the clipboard fallback also works for local files.
+document.querySelectorAll('.code-section pre').forEach(pre => {
+  const button = document.createElement('button');
+  button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
+  pre.closest('.code-section').appendChild(button);
+  button.addEventListener('click', async () => {
+    const value = pre.innerText;
+    try { await navigator.clipboard.writeText(value); }
+    catch (e) { const area = document.createElement('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); }
+    button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 1400);
+  });
+});
+</script>
+</body>
+</html>
