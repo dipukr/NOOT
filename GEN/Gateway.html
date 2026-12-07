@@ -47,32 +47,6 @@
             <li><strong>Risk Of Bloat:</strong> It risks becoming a bloated component if too much logic accumulates in it.</li>
         </ul>
     </div>
-
-    <div class="section code-section">
-        <div class="code-layout">
-            <div class="code-wrapper">
-<pre><code><span class="code-comment">Spring Cloud Gateway: route + auth filter + rate limiting</span>
-<span class="code-class">@Bean</span>
-<span class="code-keyword">public</span> <span class="code-class">RouteLocator</span> routes(<span class="code-class">RouteLocatorBuilder</span> b) {
-    <span class="code-keyword">return</span> b.routes()
-        .route(<span class="code-string">"orders"</span>, r -&gt; r.path(<span class="code-string">"/api/orders/**"</span>)
-            .filters(f -&gt; f
-                .addRequestHeader(<span class="code-string">"X-Gateway"</span>, <span class="code-string">"true"</span>)
-                .requestRateLimiter(c -&gt; c.setRateLimiter(redisRateLimiter())))
-            .uri(<span class="code-string">"lb://order-service"</span>)) <span class="code-comment">load-balanced backend</span>
-        .build();
-}
-</code></pre>
-            </div>
-            <div class="code-explanation">
-                <div class="code-explanation-title">How it works</div>
-                <p><code>path("/api/orders/**")</code> matches inbound requests to a route.<br><br>
-                    Filters apply cross-cutting policy (headers, rate limiting) before forwarding.<br><br>
-                    <code>lb://order-service</code> resolves via service discovery and load balances.<br><br>
-                    Clients call one gateway URL; routing to services stays internal.</p>
-            </div>
-        </div>
-    </div>
 </div>
 </body>
 </html>
