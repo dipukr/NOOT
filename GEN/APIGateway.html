@@ -129,9 +129,9 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
         <p>This guide covers foundational concepts, internal architecture, networking, routing algorithms, mathematical models, Java implementations, Spring Boot, distributed systems, security, performance optimization, and production deployment.</p>
     </div>
 
-    <div class="subheading">Part 1 — Fundamentals</div>
+    <div class="subheading">Fundamentals</div>
     <div class="intro">
-        <p class="minor-heading"><strong>1. What is an API Gateway?</strong></p>
+        <p class="minor-heading"><strong>What is an API Gateway?</strong></p>
         <p>Suppose you are developing an e-commerce application consisting of six microservices:</p>
         <ul><li>User Service</li><li>Product Service</li><li>Order Service</li><li>Payment Service</li><li>Inventory Service</li><li>Notification Service</li></ul>
         <p>Without an API Gateway, clients may need to communicate with each service individually.</p>
@@ -163,12 +163,12 @@ https://api.example.com/payments/901</code></pre>
     <div class="intro">
         <p>The gateway determines which backend should receive each request.</p>
         <p>The single entry point is logical, not necessarily physical. A production API Gateway normally consists of multiple gateway instances to prevent a single point of failure.</p>
-        <p class="minor-heading"><strong>2. Why do we need an API Gateway?</strong></p>
+        <p class="minor-heading"><strong>Why do we need an API Gateway?</strong></p>
         <p>Imagine an application containing 50 microservices. Without centralized infrastructure, each service might independently implement authentication, rate limiting, request logging, and other common policies.</p>
         <p>An API Gateway helps separate these infrastructure concerns from business logic.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Responsibility</th><th>Purpose</th></tr></thead><tbody><tr><td>Request routing</td><td>Forward requests to appropriate services</td></tr><tr><td>Authentication</td><td>Verify client identity</td></tr><tr><td>Authorization</td><td>Enforce coarse-grained access policies</td></tr><tr><td>Load balancing</td><td>Distribute requests across service instances</td></tr><tr><td>Rate limiting</td><td>Restrict excessive API usage</td></tr><tr><td>Caching</td><td>Reduce repeated backend work</td></tr><tr><td>SSL/TLS termination</td><td>Handle encrypted client connections</td></tr><tr><td>Request transformation</td><td>Modify paths, headers or payloads</td></tr><tr><td>Response aggregation</td><td>Combine responses from multiple APIs</td></tr><tr><td>Circuit breaking</td><td>Protect against failing dependencies</td></tr><tr><td>Observability</td><td>Collect metrics, traces and logs</td></tr><tr><td>API versioning</td><td>Support multiple API versions</td></tr><tr><td>Canary routing</td><td>Gradually introduce new service versions</td></tr></tbody></table></div>
         <p>Not every gateway implements every feature. Some responsibilities may be delegated to load balancers, identity providers, service meshes, WAFs, or dedicated aggregation services.</p>
-        <p class="minor-heading"><strong>3. API Gateway vs other infrastructure components</strong></p>
+        <p class="minor-heading"><strong>API Gateway vs other infrastructure components</strong></p>
         <p>These components overlap, but their primary responsibilities differ.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Component</th><th>Primary responsibility</th></tr></thead><tbody><tr><td>Reverse proxy</td><td>Forward incoming requests to upstream servers</td></tr><tr><td>Load balancer</td><td>Distribute traffic among server instances</td></tr><tr><td>API Gateway</td><td>Route APIs and enforce application-level traffic policies</td></tr><tr><td>Forward proxy</td><td>Represent clients when accessing external servers</td></tr><tr><td>Service mesh</td><td>Manage service-to-service communication</td></tr><tr><td>Ingress controller</td><td>Implement ingress routing into a Kubernetes cluster</td></tr><tr><td>WAF</td><td>Detect and block malicious web traffic</td></tr><tr><td>API management platform</td><td>Manage API policies, consumers, subscriptions and lifecycle</td></tr></tbody></table></div>
         <p>An API Gateway is commonly built on top of reverse proxy functionality, but adds API-specific intelligence.</p>
@@ -180,9 +180,9 @@ https://api.example.com/payments/901</code></pre>
         <p>An edge API Gateway primarily handles north-south traffic, while a service mesh primarily handles east-west traffic.</p>
     </div>
 
-    <div class="subheading">Part 2 — Internal architecture and request lifecycle</div>
+    <div class="subheading">Internal architecture and request lifecycle</div>
     <div class="intro">
-        <p class="minor-heading"><strong>4. What happens internally when a request arrives?</strong></p>
+        <p class="minor-heading"><strong>What happens internally when a request arrives?</strong></p>
         <p>Consider this HTTP request:</p>
     </div>
     <div class="section code-section"><span class="code-label">HTTP</span>
@@ -205,7 +205,7 @@ Accept: application/json</code></pre>
     <div class="card interactive" id="w-routing"></div>
     <div class="intro">
         <p>This is a conceptual simulation, not a live network request.</p>
-        <p class="minor-heading"><strong>5. Core internal components</strong></p>
+        <p class="minor-heading"><strong>Core internal components</strong></p>
         <p>A gateway can be modeled using the following components:</p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -235,9 +235,9 @@ Accept: application/json</code></pre>
         <p>Ideally, a temporary control-plane outage should not interrupt the data plane's ability to process requests using its last valid configuration.</p>
     </div>
 
-    <div class="subheading">Part 3 — Routing algorithms</div>
+    <div class="subheading">Routing algorithms</div>
     <div class="intro">
-        <p class="minor-heading"><strong>6. How does request routing work?</strong></p>
+        <p class="minor-heading"><strong>How does request routing work?</strong></p>
         <p>A route is typically composed of three major elements:</p>
         <p class="math-display"><math display="block"><semantics><mrow><mi>R</mi><mi>o</mi><mi>u</mi><mi>t</mi><mi>e</mi><mo>=</mo><mo stretchy="false">(</mo><mi>P</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo separator="true">,</mo><mtext>&nbsp;</mtext><mi>D</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo separator="true">,</mo><mtext>&nbsp;</mtext><mi>F</mi><mi>i</mi><mi>l</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Route = (Predicate,\ Destination,\ Filters)</annotation></semantics></math></p>
         <p>Example:</p>
@@ -253,7 +253,7 @@ Filters:      Authentication, StripPrefix</code></pre>
     <div class="intro">
         <p>Routing predicates can evaluate the request's URL path, HTTP method, hostname, headers, query parameters, cookies, or other trusted request attributes.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Incoming request</th><th>Destination</th></tr></thead><tbody><tr><td><code>GET /api/users/101</code></td><td>User Service</td></tr><tr><td><code>GET /api/products/201</code></td><td>Product Service</td></tr><tr><td><code>POST /api/orders</code></td><td>Order Service</td></tr><tr><td><code>POST /api/payments</code></td><td>Payment Service</td></tr><tr><td><code>GET /api/v2/orders/501</code></td><td>Order Service V2</td></tr></tbody></table></div>
-        <p class="minor-heading minor-sub"><strong>6.1 Linear route matching</strong></p>
+        <p class="minor-heading minor-sub"><strong>Linear route matching</strong></p>
         <p>The simplest implementation stores routes in a list and checks each route sequentially.</p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -286,7 +286,7 @@ Filters:      Authentication, StripPrefix</code></pre>
         <p>For <math><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math> routes and maximum comparison length <math><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math>:</p>
         <ul><li>Worst-case time complexity: <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(NL)</annotation></semantics></math></li><li>Best-case time complexity: <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math></li></ul>
         <p>Route ordering matters when multiple routes can match. For example, <code>/api/orders/admin</code> may need higher priority than <code>/api/orders</code>.</p>
-        <p class="minor-heading minor-sub"><strong>6.2 Hash table routing</strong></p>
+        <p class="minor-heading minor-sub"><strong>Hash table routing</strong></p>
         <p>If routes require exact path matching, a <code>HashMap</code> provides a convenient solution.</p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -302,7 +302,7 @@ routes.put(<span class="code-string">"/orders"</span>, <span class="code-string"
     <div class="intro">
         <p>Average lookup is <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(1)</annotation></semantics></math> with respect to the number of entries, assuming well-distributed hashes. Computing the hash of a new path may still require <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(L)</annotation></semantics></math> time.</p>
         <p>Exact matching does not directly handle dynamic paths such as <code>/users/101</code> and <code>/users/102</code>.</p>
-        <p class="minor-heading minor-sub"><strong>6.3 Trie-based routing</strong></p>
+        <p class="minor-heading minor-sub"><strong>Trie-based routing</strong></p>
         <p>A prefix tree, also called a <strong><strong>Trie</strong></strong>, is useful when a gateway contains thousands of path-based routes.</p>
     </div>
     <div class="svg-diagram"><img src="../static/api-gateway-route-trie.svg" alt="Route trie: the root / branches to api, which branches to users, orders and products, each with an {id} child; orders/{id} has a further items child" style="width:100%;max-width:620px"></div>
@@ -396,17 +396,17 @@ admin-service</code></pre>
         <p>Production gateways may use radix trees, compressed Tries, indexed route tables, regular expressions, or composite predicate evaluation.</p>
     </div>
 
-    <div class="subheading">Part 4 — Implementing an API Gateway from scratch in Java</div>
+    <div class="subheading">Implementing an API Gateway from scratch in Java</div>
     <div class="intro">
         <p>Before learning Spring Cloud Gateway, it is useful to understand how a basic reverse proxy works without a framework.</p>
-        <p class="minor-heading"><strong>7. Building a minimal gateway using Core Java</strong></p>
+        <p class="minor-heading"><strong>Building a minimal gateway using Core Java</strong></p>
         <p>Java provides two useful networking APIs:</p>
         <ul><li><code>HttpServer</code> for accepting incoming HTTP requests.</li><li><code>HttpClient</code> for sending requests to backend servers.</li></ul>
         <p>We can combine them to build a small reverse proxy.</p>
     </div>
     <div class="svg-diagram"><img src="../static/api-gateway-core-java.svg" alt="A client sends HTTP to the Java Gateway, where HttpServer :8080 passes the request to route lookup and HttpClient, which forwards it to the Users service on :8081 or the Orders service on :8082" style="width:100%;max-width:620px"></div>
     <div class="intro">
-        <p class="minor-heading minor-sub"><strong>7.1 Pure Java implementation</strong></p>
+        <p class="minor-heading minor-sub"><strong>Pure Java implementation</strong></p>
         <p>The following example requires Java 21 or newer and no third-party dependencies. It uses virtual threads to simplify concurrent request handling.</p>
         <p><strong><strong>MiniGateway.java</strong></strong></p>
     </div>
@@ -643,7 +643,7 @@ admin-service</code></pre>
         </div>
     </div>
     <div class="intro">
-        <p class="minor-heading minor-sub"><strong>7.2 Create two test microservices</strong></p>
+        <p class="minor-heading minor-sub"><strong>Create two test microservices</strong></p>
         <p><strong><strong>Backend.java</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -741,7 +741,7 @@ admin-service</code></pre>
     <div class="intro">
         <p>You have implemented the most fundamental functionality of an API Gateway: <strong><strong>reverse proxying with dynamic destination selection from a configured route table.</strong></strong></p>
         <p>This is an educational implementation. It deliberately excludes authentication, TLS, HTTP upgrades, streaming, bounded upstream response buffering, admission control and comprehensive HTTP protocol hardening. It should not be exposed directly to the Internet.</p>
-        <p class="minor-heading"><strong>8. Thread-based vs event-driven gateways</strong></p>
+        <p class="minor-heading"><strong>Thread-based vs event-driven gateways</strong></p>
         <p>Traditional servers often dedicate a platform thread to each active request. Modern gateways frequently use either event-driven I/O or lightweight virtual threads.</p>
     </div>
     <div class="intro"><p class="minor-heading minor-sub"><strong>Traditional blocking I/O</strong></p></div>
@@ -772,9 +772,9 @@ admin-service</code></pre>
         <p>Reactive programming is particularly useful for an I/O-intensive gateway. It does not automatically make CPU-intensive computations faster.</p>
     </div>
 
-    <div class="subheading">Part 5 — Load balancing and service discovery</div>
+    <div class="subheading">Load balancing and service discovery</div>
     <div class="intro">
-        <p class="minor-heading"><strong>9. Why is load balancing necessary?</strong></p>
+        <p class="minor-heading"><strong>Why is load balancing necessary?</strong></p>
         <p>A single microservice may have multiple running instances.</p>
     </div>
     <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
@@ -787,9 +787,9 @@ admin-service</code></pre>
     </div>
     <div class="intro">
         <p>The gateway must decide which instance receives each request, unless that responsibility is delegated to another load balancer.</p>
-        <p class="minor-heading"><strong>10. Load balancing algorithms</strong></p>
+        <p class="minor-heading"><strong>Load balancing algorithms</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Algorithm</th><th>Selection strategy</th><th>Suitable for</th></tr></thead><tbody><tr><td>Round robin</td><td>Sequential rotation</td><td>Similar servers</td></tr><tr><td>Weighted round robin</td><td>Proportional to server weights</td><td>Different server capacities</td></tr><tr><td>Random</td><td>Randomly select an instance</td><td>Simple distributed balancing</td></tr><tr><td>Least connections</td><td>Select least active server</td><td>Long-lived connections</td></tr><tr><td>Least outstanding requests</td><td>Select least busy instance</td><td>Variable request durations</td></tr><tr><td>Consistent hashing</td><td>Hash client or resource key</td><td>Affinity and distributed caches</td></tr><tr><td>Power of two choices</td><td>Compare two randomly selected instances</td><td>Scalable load-aware routing</td></tr><tr><td>EWMA latency</td><td>Prefer low estimated latency</td><td>Latency-sensitive services</td></tr></tbody></table></div>
-        <p class="minor-heading minor-sub"><strong>10.1 Round-robin implementation in Java</strong></p>
+        <p class="minor-heading minor-sub"><strong>Round-robin implementation in Java</strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
         <div class="code-wrapper">
@@ -852,7 +852,7 @@ Server-C</code></pre>
     </div>
     <div class="card interactive" id="w-load-balancer"></div>
     <div class="intro">
-        <p class="minor-heading minor-sub"><strong>10.2 Mathematical proof of round-robin fairness</strong></p>
+        <p class="minor-heading minor-sub"><strong>Mathematical proof of round-robin fairness</strong></p>
         <p>Let <math><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math> requests be distributed among <math><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math> servers.</p>
         <p>Write:</p>
         <p class="math-display"><math display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mi>q</mi><mi>N</mi><mo>+</mo><mi>r</mi><mo separator="true">,</mo><mspace width="2em"></mspace><mn>0</mn><mo>≤</mo><mi>r</mi><mo>&lt;</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">M=qN+r,\qquad 0\le r&lt;N</annotation></semantics></math></p>
@@ -865,7 +865,7 @@ Server-C</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><mi mathvariant="normal">∣</mi><msub><mi>C</mi><mi>i</mi></msub><mo>−</mo><msub><mi>C</mi><mi>j</mi></msub><mi mathvariant="normal">∣</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|C_i-C_j|\le 1</annotation></semantics></math></p>
         <p>This proves that round robin distributes the number of requests almost perfectly evenly, assuming the server list remains fixed.</p>
         <p>However, an equal number of requests does not imply equal workload. One request may require 10 milliseconds, while another may require 10 seconds.</p>
-        <p class="minor-heading minor-sub"><strong>10.3 Smooth weighted round robin</strong></p>
+        <p class="minor-heading minor-sub"><strong>Smooth weighted round robin</strong></p>
         <p>Suppose three servers have different processing capacities.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Server</th><th>Weight</th><th>Expected traffic</th></tr></thead><tbody><tr><td>A</td><td>5</td><td>62.5%</td></tr><tr><td>B</td><td>2</td><td>25%</td></tr><tr><td>C</td><td>1</td><td>12.5%</td></tr></tbody></table></div>
         <p>The desired request proportion is:</p>
@@ -922,7 +922,7 @@ Server-C</code></pre>
     </div>
     <div class="intro">
         <p>Time complexity is <math><semantics><mrow><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">O(N)</annotation></semantics></math> per selection for this implementation.</p>
-        <p class="minor-heading minor-sub"><strong>10.4 Consistent hashing</strong></p>
+        <p class="minor-heading minor-sub"><strong>Consistent hashing</strong></p>
         <p>Ordinary modulo-based hashing assigns a request as follows:</p>
         <p class="math-display"><math display="block"><semantics><mrow><mi>S</mi><mi>e</mi><mi>r</mi><mi>v</mi><mi>e</mi><mi>r</mi><mo>=</mo><mi>h</mi><mi>a</mi><mi>s</mi><mi>h</mi><mo stretchy="false">(</mo><mi>k</mi><mi>e</mi><mi>y</mi><mo stretchy="false">)</mo><mtext> </mtext><mo lspace="0.22em" rspace="0.22em"><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">d</mi></mrow></mo><mtext> </mtext><mi>N</mi></mrow><annotation encoding="application/x-tex">Server=hash(key)\bmod N</annotation></semantics></math></p>
         <p>The problem occurs when a server is added or removed. Changing <math><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math> changes the destination of many keys.</p>
@@ -934,7 +934,7 @@ Server-C</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><mfrac><mn>1</mn><mrow><mi>N</mi><mo>+</mo><mn>1</mn></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{1}{N+1}</annotation></semantics></math></p>
         <p>of the keys to the new server.</p>
         <p>This is useful for session affinity, cache locality and routing by resource identifiers. Virtual nodes are commonly used to improve distribution balance.</p>
-        <p class="minor-heading"><strong>11. Service discovery</strong></p>
+        <p class="minor-heading"><strong>Service discovery</strong></p>
         <p>Hardcoding IP addresses becomes difficult when containers and servers are frequently created or destroyed.</p>
         <p>Service discovery allows the gateway to resolve a logical name into available network addresses.</p>
     </div>
@@ -953,9 +953,9 @@ Server-C</code></pre>
         <p>In Kubernetes, a gateway can alternatively send traffic to an ordinary Kubernetes Service DNS address and delegate instance balancing to the cluster networking layer.</p>
     </div>
 
-    <div class="subheading">Part 6 — Rate limiting and traffic control</div>
+    <div class="subheading">Rate limiting and traffic control</div>
     <div class="intro">
-        <p class="minor-heading"><strong>12. What is rate limiting?</strong></p>
+        <p class="minor-heading"><strong>What is rate limiting?</strong></p>
         <p>Rate limiting restricts how frequently a client can access an API.</p>
         <p>For example:</p>
     </div>
@@ -987,9 +987,9 @@ Content-Type: application/json</code></pre>
     </div>
     <div class="intro">
         <p>Rate limiting protects backend capacity, reduces abusive traffic, supports usage quotas and helps provide fair resource allocation.</p>
-        <p class="minor-heading"><strong>13. Rate-limiting algorithms</strong></p>
+        <p class="minor-heading"><strong>Rate-limiting algorithms</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Algorithm</th><th>Memory per key</th><th>Allows bursts</th><th>Main limitation</th></tr></thead><tbody><tr><td>Fixed window</td><td>O(1)</td><td>Yes</td><td>Window-boundary bursts</td></tr><tr><td>Sliding window log</td><td>O(N)</td><td>Within quota</td><td>Memory consumption</td></tr><tr><td>Sliding window counter</td><td>O(1)</td><td>Limited</td><td>Approximate counting</td></tr><tr><td>Token bucket</td><td>O(1)</td><td>Configurable</td><td>Requires correct refill logic</td></tr><tr><td>Leaky bucket</td><td>O(1) meter or O(N) queue</td><td>Depends on variant</td><td>Queue delay or rejection</td></tr><tr><td>GCRA</td><td>O(1)</td><td>Configurable</td><td>Less intuitive implementation</td></tr></tbody></table></div>
-        <p class="minor-heading"><strong>14. Fixed window counter</strong></p>
+        <p class="minor-heading"><strong>Fixed window counter</strong></p>
         <p>Suppose the limit is 100 requests per minute.</p>
     </div>
     <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
@@ -1006,7 +1006,7 @@ Content-Type: application/json</code></pre>
     <div class="svg-diagram"><img src="../static/api-gateway-fixed-window-boundary.svg" alt="Fixed-window counter: 100 requests at the end of window 1 and 100 more at the start of window 2, either side of 12:01:00, so 200 requests pass near the boundary" style="width:100%;max-width:620px"></div>
     <div class="intro">
         <p>Although the configured limit is 100 requests per minute, almost 200 requests can arrive within a much shorter period.</p>
-        <p class="minor-heading"><strong>15. Sliding window counter</strong></p>
+        <p class="minor-heading"><strong>Sliding window counter</strong></p>
         <p>A sliding window counter approximates the request count during a rolling time interval.</p>
         <p>Let:</p>
         <ul><li><math><semantics><mrow><msub><mi>C</mi><mi>p</mi></msub></mrow><annotation encoding="application/x-tex">C_p</annotation></semantics></math> = request count in the previous window.</li><li><math><semantics><mrow><msub><mi>C</mi><mi>c</mi></msub></mrow><annotation encoding="application/x-tex">C_c</annotation></semantics></math> = request count in the current window.</li><li><math><semantics><mrow><mi>W</mi></mrow><annotation encoding="application/x-tex">W</annotation></semantics></math> = duration of a window.</li><li><math><semantics><mrow><mi>t</mi></mrow><annotation encoding="application/x-tex">t</annotation></semantics></math> = elapsed time in the current window.</li></ul>
@@ -1017,7 +1017,7 @@ Content-Type: application/json</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><mi>E</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>m</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>d</mi><mi>C</mi><mi>o</mi><mi>u</mi><mi>n</mi><mi>t</mi><mo>=</mo><mn>30</mn><mo>+</mo><mn>80</mn><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>15</mn><mi mathvariant="normal">/</mi><mn>60</mn><mo stretchy="false">)</mo><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">EstimatedCount=30+80(1-15/60)=90</annotation></semantics></math></p>
         <p>If the limit is 100, approximately 10 more requests can be accepted at that moment.</p>
         <p>The approximation assumes previous-window requests were distributed roughly uniformly.</p>
-        <p class="minor-heading"><strong>16. Token bucket algorithm</strong></p>
+        <p class="minor-heading"><strong>Token bucket algorithm</strong></p>
         <p>Token bucket is one of the most useful rate-limiting algorithms for API Gateways.</p>
         <p>Imagine a bucket containing tokens:</p>
         <ol><li>The bucket can hold at most <math><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math> tokens.</li><li>Tokens are replenished at rate <math><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> per second.</li><li>Every request consumes one or more tokens.</li><li>Requests are rejected if insufficient tokens exist.</li></ol>
@@ -1032,7 +1032,7 @@ Content-Type: application/json</code></pre>
     <div class="card interactive" id="w-token-bucket"></div>
     <div class="intro">
         <p>Try sending a burst of 10 requests twice without advancing the clock. With the default configuration, the first burst succeeds and the second is rejected. Advance the clock by one second, and three more requests become available.</p>
-        <p class="minor-heading minor-sub"><strong>16.1 Java token bucket implementation</strong></p>
+        <p class="minor-heading minor-sub"><strong>Java token bucket implementation</strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
         <div class="code-wrapper">
@@ -1108,7 +1108,7 @@ Content-Type: application/json</code></pre>
     <div class="intro">
         <p>Using <code>System.nanoTime()</code> avoids problems caused by changes to the wall clock.</p>
         <p>The synchronized method prevents two concurrent threads from consuming the same token. For per-user limiting, maintain a separate bucket per trusted user identity, with bounded storage and safe eviction.</p>
-        <p class="minor-heading minor-sub"><strong>16.2 Mathematical proof of the token bucket traffic bound</strong></p>
+        <p class="minor-heading minor-sub"><strong>Mathematical proof of the token bucket traffic bound</strong></p>
         <p>Let:</p>
         <ul><li><math><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math> be the maximum bucket capacity.</li><li><math><semantics><mrow><mi>r</mi></mrow><annotation encoding="application/x-tex">r</annotation></semantics></math> be the number of tokens generated per second.</li><li><math><semantics><mrow><mi>A</mi><mo stretchy="false">(</mo><msub><mi>t</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>t</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A(t_1,t_2)</annotation></semantics></math> be the number of unit-cost requests accepted between <math><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_1</annotation></semantics></math> and <math><semantics><mrow><msub><mi>t</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">t_2</annotation></semantics></math>.</li></ul>
         <p>At time <math><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">t_1</annotation></semantics></math>, the bucket can contain at most <math><semantics><mrow><mi>B</mi></mrow><annotation encoding="application/x-tex">B</annotation></semantics></math> tokens.</p>
@@ -1124,7 +1124,7 @@ Content-Type: application/json</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><munder><mrow><mi mathvariant="normal">lim sup</mi><mo>⁡</mo></mrow><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi><mo>→</mo><mi mathvariant="normal">∞</mi></mrow></munder><mfrac><mi>A</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac><mo>≤</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">\limsup_{\Delta t\to\infty}
 \frac{A}{\Delta t}\le r</annotation></semantics></math></p>
         <p>This proves that the algorithm permits short bursts up to the bucket capacity while restricting the long-term average request rate.</p>
-        <p class="minor-heading"><strong>17. Distributed rate limiting with Redis</strong></p>
+        <p class="minor-heading"><strong>Distributed rate limiting with Redis</strong></p>
         <p>An in-memory rate limiter becomes inaccurate when multiple gateways are deployed.</p>
         <p>Suppose the limit is 100 requests per second, but there are five gateway instances. If every instance independently grants 100 requests per second, the effective system-wide allowance can become 500 requests per second.</p>
     </div>
@@ -1182,15 +1182,15 @@ return 1</code></pre>
         <p>A production system often needs more than just a requests-per-second limit.</p>
     </div>
 
-    <div class="subheading">Part 7 — Authentication and security</div>
+    <div class="subheading">Authentication and security</div>
     <div class="intro">
-        <p class="minor-heading"><strong>18. Authentication vs authorization</strong></p>
+        <p class="minor-heading"><strong>Authentication vs authorization</strong></p>
         <p><strong><strong>Authentication:</strong></strong> Who is making the request?</p>
         <p><strong><strong>Authorization:</strong></strong> Is that identity allowed to perform this operation?</p>
         <p>Common gateway authentication mechanisms include API keys, OAuth 2.0 access tokens, JWTs, opaque tokens and mutual TLS.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Mechanism</th><th>Typical use case</th></tr></thead><tbody><tr><td>API key</td><td>Application identification and quotas</td></tr><tr><td>JWT access token</td><td>Distributed API authentication</td></tr><tr><td>Opaque access token</td><td>Centralized introspection and policy</td></tr><tr><td>Mutual TLS</td><td>Machine-to-machine authentication</td></tr><tr><td>Session cookie</td><td>Browser applications</td></tr><tr><td>HMAC request signature</td><td>Request integrity and machine clients</td></tr></tbody></table></div>
         <p>OAuth 2.0 is an authorization framework. OpenID Connect adds an identity layer. JWT is a token format. These are related but distinct concepts.</p>
-        <p class="minor-heading"><strong>19. JWT authentication flow</strong></p>
+        <p class="minor-heading"><strong>JWT authentication flow</strong></p>
     </div>
     <div class="svg-diagram"><img src="../static/api-gateway-jwt-flow.svg" alt="JWT flow between client, identity provider, gateway and service: 1. authenticate, 2. access token, 3. API request with the JWT, 4. the gateway obtains signing keys, 5. validates the JWT, 6. forwards to the service, 7. response, 8. client response" style="width:100%;max-width:620px"></div>
     <div class="intro"><p class="gw-small">The gateway usually caches public signing keys rather than fetching them for every request.</p></div>
@@ -1226,7 +1226,7 @@ return 1</code></pre>
         <p>The receiver computes the expected MAC and verifies that it matches.</p>
         <p>For an RSA-signed token, an identity provider signs using a private key, while gateways verify the signature using the corresponding public key.</p>
         <p>Asymmetric signing is particularly convenient in distributed architectures because the gateway does not need the identity provider's private signing key.</p>
-        <p class="minor-heading"><strong>20. Gateway security is not enough</strong></p>
+        <p class="minor-heading"><strong>Gateway security is not enough</strong></p>
         <p>A backend should not blindly trust a request simply because an API Gateway exists.</p>
     </div>
     <div class="svg-diagram"><img src="../static/api-gateway-defense-in-depth.svg" alt="The client sends a token over HTTPS to the gateway, which verifies identity and checks scope; the Orders service verifies the token again and checks ownership, and direct public access to Orders is blocked by network policy" style="width:100%;max-width:620px"></div>
@@ -1248,9 +1248,9 @@ Authorization: Bearer &lt;access-token&gt;</code></pre>
         <p>Never implement routing by allowing a client to supply an arbitrary destination URL.</p>
     </div>
 
-    <div class="subheading">Part 8 — Fault tolerance and resilience</div>
+    <div class="subheading">Fault tolerance and resilience</div>
     <div class="intro">
-        <p class="minor-heading"><strong>21. Circuit breaker pattern</strong></p>
+        <p class="minor-heading"><strong>Circuit breaker pattern</strong></p>
         <p>Suppose the Payment Service becomes unavailable.</p>
         <p>Without a circuit breaker, thousands of gateway requests might continue waiting for that service to respond. The gateway eventually exhausts its connection pool, memory or concurrency budget.</p>
         <p>A circuit breaker temporarily stops requests to an unhealthy dependency.</p>
@@ -1266,7 +1266,7 @@ Authorization: Bearer &lt;access-token&gt;</code></pre>
     <div class="card interactive" id="w-circuit-breaker"></div>
     <div class="intro">
         <p>Real-world implementations such as Resilience4j generally use sliding-window failure rates, minimum sample counts, slow-call thresholds and configurable probe limits rather than just consecutive failures.</p>
-        <p class="minor-heading"><strong>22. Retry mechanism</strong></p>
+        <p class="minor-heading"><strong>Retry mechanism</strong></p>
         <p>If a temporary network failure occurs, a gateway may retry the request.</p>
         <p>But immediate retries can worsen an outage.</p>
         <p>Exponential backoff is defined as:</p>
@@ -1287,7 +1287,7 @@ Authorization: Bearer &lt;access-token&gt;</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><mi>M</mi><mi>a</mi><mi>x</mi><mi>i</mi><mi>m</mi><mi>u</mi><mi>m</mi><mi>A</mi><mi>t</mi><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi><mi>t</mi><mi>s</mi><mo>=</mo><msup><mi>a</mi><mi>L</mi></msup></mrow><annotation encoding="application/x-tex">MaximumAttempts=a^L</annotation></semantics></math></p>
         <p>Therefore, avoid independent aggressive retry policies at every layer.</p>
         <p>For payment creation and other non-idempotent operations, automatic retries can duplicate side effects. Use application-level idempotency keys and durable deduplication before permitting such retries.</p>
-        <p class="minor-heading"><strong>23. Timeout budgeting</strong></p>
+        <p class="minor-heading"><strong>Timeout budgeting</strong></p>
         <p>A request should not wait indefinitely.</p>
         <p>Suppose the client has a two-second timeout. The gateway and downstream services must allocate their own processing budgets within that deadline.</p>
     </div>
@@ -1295,7 +1295,7 @@ Authorization: Bearer &lt;access-token&gt;</code></pre>
     <div class="intro">
         <p>Different timeouts control connection establishment, TLS negotiation, connection-pool acquisition, upstream response waiting, idle periods and total request duration.</p>
         <p>They should be configured intentionally rather than relying on long defaults.</p>
-        <p class="minor-heading"><strong>24. Bulkhead pattern</strong></p>
+        <p class="minor-heading"><strong>Bulkhead pattern</strong></p>
         <p>A bulkhead prevents one failing backend from consuming all available gateway resources.</p>
     </div>
     <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
@@ -1310,9 +1310,9 @@ Payment Service pool:  50 concurrent requests</code></pre>
         <p>Rate limits, connection-pool limits and route-specific concurrency limits solve complementary problems.</p>
     </div>
 
-    <div class="subheading">Part 9 — Caching and response aggregation</div>
+    <div class="subheading">Caching and response aggregation</div>
     <div class="intro">
-        <p class="minor-heading"><strong>25. API Gateway caching</strong></p>
+        <p class="minor-heading"><strong>API Gateway caching</strong></p>
         <p>Many APIs return data that does not change frequently.</p>
         <p>For example:</p>
     </div>
@@ -1353,7 +1353,7 @@ GET /api/countries</code></pre>
     <div class="intro">
         <p>At an 80% hit ratio, 10,000 incoming requests per second can be reduced to just 2,000 backend requests per second.</p>
         <p>Production caches must also address cache stampedes, expiration synchronization, invalidation and memory eviction. A common anti-stampede technique is request coalescing, where concurrent misses for the same key share one upstream request.</p>
-        <p class="minor-heading"><strong>26. Response aggregation</strong></p>
+        <p class="minor-heading"><strong>Response aggregation</strong></p>
         <p>Suppose an e-commerce mobile application needs to display:</p>
     </div>
     <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
@@ -1441,9 +1441,9 @@ Customer reviews</code></pre>
         <p><strong><strong>Architectural principle:</strong></strong> simple aggregation can occur in a gateway, but complex aggregation and business workflows usually belong in a separate Backend for Frontend (BFF) or application service.</p>
     </div>
 
-    <div class="subheading">Part 10 — Spring Boot and Spring Cloud Gateway</div>
+    <div class="subheading">Spring Boot and Spring Cloud Gateway</div>
     <div class="intro">
-        <p class="minor-heading"><strong>27. Spring Cloud Gateway architecture</strong></p>
+        <p class="minor-heading"><strong>Spring Cloud Gateway architecture</strong></p>
         <p>Spring Cloud Gateway is a Java-based gateway framework in the Spring ecosystem.</p>
         <p>Its Server WebFlux variant is built around Spring Boot, Spring WebFlux, Project Reactor and Reactor Netty. A Server Web MVC variant also exists for servlet-based applications. <span class="citation" title="docs.spring.io">Home +1</span></p>
     </div>
@@ -1453,16 +1453,16 @@ Customer reviews</code></pre>
         <p class="minor-heading minor-sub"><strong>Important Spring classes and interfaces</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Class / interface</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>Route</code></td><td>Holds route predicate, URI, filters and metadata</td></tr><tr><td><code>RouteDefinition</code></td><td>Configurable route representation</td></tr><tr><td><code>RouteLocator</code></td><td>Supplies available routes</td></tr><tr><td><code>RoutePredicateHandlerMapping</code></td><td>Finds a matching route</td></tr><tr><td><code>FilteringWebHandler</code></td><td>Executes gateway filter chains</td></tr><tr><td><code>GatewayFilter</code></td><td>Route-specific filtering</td></tr><tr><td><code>GlobalFilter</code></td><td>Filtering across matched routes</td></tr><tr><td><code>GatewayFilterFactory</code></td><td>Creates configurable gateway filters</td></tr><tr><td><code>ServerWebExchange</code></td><td>Request, response and exchange attributes</td></tr><tr><td><code>GatewayFilterChain</code></td><td>Continues gateway processing</td></tr><tr><td><code>ReactiveLoadBalancerClientFilter</code></td><td>Resolves load-balanced service destinations</td></tr><tr><td><code>NettyRoutingFilter</code></td><td>Performs upstream HTTP proxying</td></tr><tr><td><code>NettyWriteResponseFilter</code></td><td>Writes the proxied response</td></tr></tbody></table></div>
         <p>Global and route-specific filters are combined into an ordered chain after a route matches. Destinations using the <code>lb://</code> scheme can be resolved through Spring Cloud LoadBalancer. <span class="citation" title="docs.spring.io">Home</span></p>
-        <p class="minor-heading"><strong>28. Building a production-oriented e-commerce gateway</strong></p>
+        <p class="minor-heading"><strong>Building a production-oriented e-commerce gateway</strong></p>
         <p>The project will support routing, JWT authentication, scope-based authorization, Redis rate limiting, circuit breaking, monitoring and configurable upstream timeouts.</p>
         <p class="minor-heading minor-sub"><strong>Technology stack</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Technology</th><th>Role</th></tr></thead><tbody><tr><td>Java 21</td><td>Java runtime</td></tr><tr><td>Spring Boot 4.0.10</td><td>Application framework</td></tr><tr><td>Spring Cloud 2025.1.5</td><td>Cloud dependency management</td></tr><tr><td>Spring Cloud Gateway 5.0.x</td><td>Reverse proxy and policies</td></tr><tr><td>Spring Security</td><td>JWT validation and authorization</td></tr><tr><td>Redis</td><td>Shared rate limiter state</td></tr><tr><td>Resilience4j</td><td>Circuit breaking</td></tr><tr><td>Actuator and Micrometer</td><td>Metrics and health checks</td></tr><tr><td>Prometheus</td><td>Metrics collection</td></tr></tbody></table></div>
         <p>I have deliberately selected the Spring Boot 4.0 and Spring Cloud 2025.1 release family rather than assuming every latest release is mutually compatible. Spring Cloud's November 20, 2026 release confirms compatibility with Spring Boot 4.0.x and 4.1.x. <span class="citation" title="spring.io">Home +1</span></p>
-        <p class="minor-heading minor-sub"><strong>28.1 Project structure</strong></p>
+        <p class="minor-heading minor-sub"><strong>Project structure</strong></p>
     </div>
     <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:8px 8px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:12px;color:rgb(13, 13, 13);font-size:16px;font-weight:400;line-height:26px;white-space:pre-line"><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M8.36575 5.00294C8.31789 5.00035 8.26519 5 8.08579 5H7.3C6.44342 5 5.86113 5.00078 5.41104 5.03755C4.97262 5.07337 4.74842 5.1383 4.59202 5.21799C4.2157 5.40974 3.90973 5.7157 3.71799 6.09202C3.6383 6.24842 3.57337 6.47263 3.53755 6.91104C3.50078 7.36113 3.5 7.94342 3.5 8.8V13.3338C4.10345 12.2477 4.92627 11.2786 6.03229 10.4584C6.46262 10.1392 6.97003 10 7.45416 10H19.4995C19.4981 9.54872 19.4929 9.20759 19.4738 8.92661C19.4487 8.55915 19.4031 8.36814 19.3478 8.23464C19.1448 7.74458 18.7554 7.35523 18.2654 7.15224C18.1319 7.09695 17.9409 7.0513 17.5734 7.02623C17.197 7.00054 16.7126 7 16 7L12.8908 7.00001C12.7448 7.00002 12.6347 7.00003 12.5259 6.99413C11.6159 6.94474 10.75 6.58609 10.0717 5.97756C9.99052 5.90478 9.91272 5.82696 9.80953 5.72375L9.7929 5.70711C9.66604 5.58025 9.62853 5.54323 9.59285 5.51123C9.25366 5.20696 8.82074 5.02764 8.36575 5.00294ZM21.4996 10H21.6958C23.2725 10 24.218 11.7333 23.3868 13.0603C22.2267 14.9122 21.6207 15.9779 21.2984 17.3273C20.8483 19.2122 19.3008 21 17.0719 21H7.25868C7.23455 21 7.21056 21 7.18669 21H6.07372C5.95032 21 5.8274 20.9941 5.70538 20.9825C5.54408 20.9762 5.3918 20.9675 5.24817 20.9558C4.68608 20.9099 4.16937 20.8113 3.68404 20.564C2.93139 20.1805 2.31947 19.5686 1.93597 18.816C1.68868 18.3306 1.59012 17.8139 1.54419 17.2518C1.49998 16.7106 1.49999 16.0463 1.5 15.2413V8.7587C1.49999 7.95373 1.49998 7.28937 1.54419 6.74818C1.59012 6.18608 1.68868 5.66938 1.93597 5.18404C2.31947 4.43139 2.93139 3.81947 3.68404 3.43598C4.16937 3.18869 4.68608 3.09012 5.24817 3.0442C5.78937 2.99998 6.45373 2.99999 7.2587 3L8.10922 3C8.25524 2.99999 8.36528 2.99997 8.47414 3.00588C9.38412 3.05527 10.25 3.41391 10.9283 4.02245C11.0095 4.09525 11.0873 4.17306 11.1905 4.27632L11.2071 4.2929C11.334 4.41975 11.3715 4.45678 11.4072 4.48878C11.7463 4.79305 12.1793 4.97237 12.6343 4.99706C12.6821 4.99966 12.7348 5 12.9142 5L16.0343 5C16.7041 4.99999 17.2569 4.99999 17.7095 5.03087C18.1788 5.06289 18.6129 5.13142 19.0307 5.30449C20.0108 5.71046 20.7895 6.48916 21.1955 7.46927C21.3686 7.88708 21.4371 8.32118 21.4691 8.79047C21.4925 9.1336 21.4982 9.53436 21.4996 10ZM17.0719 19C18.1001 19 19.0467 18.1456 19.3531 16.8627C19.7604 15.1572 20.5385 13.8397 21.691 12H7.45416C7.34602 12 7.26903 12.0312 7.22363 12.0648C5.55547 13.3019 4.68121 14.9804 4.2774 17.1283C4.11717 17.9806 4.77661 18.8636 5.82444 18.9857C6.20963 18.9996 6.68386 19 7.3 19H17.0719Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span><span style="font-weight:600">api-gateway/</span></span></div><div style="display:flex;flex-direction:column;gap:8px 8px;padding:0px 0px 0px 20px"><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(93, 93, 93)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path d="M14.4472 7.10558C14.9412 7.35257 15.1414 7.95324 14.8944 8.44722L10.8944 16.4472C10.6474 16.9412 10.0468 17.1414 9.55279 16.8944C9.05881 16.6474 8.85858 16.0468 9.10557 15.5528L13.1056 7.55279C13.3526 7.05881 13.9532 6.85859 14.4472 7.10558ZM6.6 7.20001C7.04183 7.53138 7.13137 8.15818 6.8 8.60001L4.25 12L6.8 15.4C7.13137 15.8418 7.04183 16.4686 6.6 16.8C6.15817 17.1314 5.53137 17.0418 5.2 16.6L2.2 12.6C1.93333 12.2444 1.93333 11.7556 2.2 11.4L5.2 7.40001C5.53137 6.95818 6.15817 6.86863 6.6 7.20001ZM17.4 7.20001C17.8418 6.86863 18.4686 6.95818 18.8 7.40001L21.8 11.4C22.0667 11.7556 22.0667 12.2444 21.8 12.6L18.8 16.6C18.4686 17.0418 17.8418 17.1314 17.4 16.8C16.9582 16.4686 16.8686 15.8418 17.2 15.4L19.75 12L17.2 8.60001C16.8686 8.15818 16.9582 7.53138 17.4 7.20001Z" fill="rgb(93, 93, 93)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>pom.xml</span></div><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.66669 5C1.66669 3.61929 2.78598 2.5 4.16669 2.5H7.643C8.30604 2.5 8.94192 2.76339 9.41077 3.23223L10.1011 3.92259C10.2574 4.07887 10.4694 4.16667 10.6904 4.16667H15.8334C17.2141 4.16667 18.3334 5.28595 18.3334 6.66667V15C18.3334 16.3807 17.2141 17.5 15.8334 17.5H4.16669C2.78598 17.5 1.66669 16.3807 1.66669 15V5ZM4.16669 4.16667C3.70645 4.16667 3.33335 4.53976 3.33335 5V8.33333H16.6667V6.66667C16.6667 6.20643 16.2936 5.83333 15.8334 5.83333H10.6904C10.0273 5.83333 9.39145 5.56994 8.92261 5.1011L8.23225 4.41074C8.07597 4.25446 7.86401 4.16667 7.643 4.16667H4.16669ZM16.6667 10H3.33335V15C3.33335 15.4602 3.70645 15.8333 4.16669 15.8333H15.8334C16.2936 15.8333 16.6667 15.4602 16.6667 15V10Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>src/main/java/com/example/gateway/</span></div><div style="display:flex;flex-direction:column;gap:8px 8px;padding:0px 0px 0px 20px"><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(93, 93, 93)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path d="M14.4472 7.10558C14.9412 7.35257 15.1414 7.95324 14.8944 8.44722L10.8944 16.4472C10.6474 16.9412 10.0468 17.1414 9.55279 16.8944C9.05881 16.6474 8.85858 16.0468 9.10557 15.5528L13.1056 7.55279C13.3526 7.05881 13.9532 6.85859 14.4472 7.10558ZM6.6 7.20001C7.04183 7.53138 7.13137 8.15818 6.8 8.60001L4.25 12L6.8 15.4C7.13137 15.8418 7.04183 16.4686 6.6 16.8C6.15817 17.1314 5.53137 17.0418 5.2 16.6L2.2 12.6C1.93333 12.2444 1.93333 11.7556 2.2 11.4L5.2 7.40001C5.53137 6.95818 6.15817 6.86863 6.6 7.20001ZM17.4 7.20001C17.8418 6.86863 18.4686 6.95818 18.8 7.40001L21.8 11.4C22.0667 11.7556 22.0667 12.2444 21.8 12.6L18.8 16.6C18.4686 17.0418 17.8418 17.1314 17.4 16.8C16.9582 16.4686 16.8686 15.8418 17.2 15.4L19.75 12L17.2 8.60001C16.8686 8.15818 16.9582 7.53138 17.4 7.20001Z" fill="rgb(93, 93, 93)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>GatewayApplication.java</span></div><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.66669 5C1.66669 3.61929 2.78598 2.5 4.16669 2.5H7.643C8.30604 2.5 8.94192 2.76339 9.41077 3.23223L10.1011 3.92259C10.2574 4.07887 10.4694 4.16667 10.6904 4.16667H15.8334C17.2141 4.16667 18.3334 5.28595 18.3334 6.66667V15C18.3334 16.3807 17.2141 17.5 15.8334 17.5H4.16669C2.78598 17.5 1.66669 16.3807 1.66669 15V5ZM4.16669 4.16667C3.70645 4.16667 3.33335 4.53976 3.33335 5V8.33333H16.6667V6.66667C16.6667 6.20643 16.2936 5.83333 15.8334 5.83333H10.6904C10.0273 5.83333 9.39145 5.56994 8.92261 5.1011L8.23225 4.41074C8.07597 4.25446 7.86401 4.16667 7.643 4.16667H4.16669ZM16.6667 10H3.33335V15C3.33335 15.4602 3.70645 15.8333 4.16669 15.8333H15.8334C16.2936 15.8333 16.6667 15.4602 16.6667 15V10Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>config/</span></div><div style="display:flex;flex-direction:column;padding:0px 0px 0px 20px"><div style="font-size:14px;line-height:20px">SecurityConfig.java</div><div style="font-size:14px;line-height:20px">RateLimitConfig.java</div></div><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.66669 5C1.66669 3.61929 2.78598 2.5 4.16669 2.5H7.643C8.30604 2.5 8.94192 2.76339 9.41077 3.23223L10.1011 3.92259C10.2574 4.07887 10.4694 4.16667 10.6904 4.16667H15.8334C17.2141 4.16667 18.3334 5.28595 18.3334 6.66667V15C18.3334 16.3807 17.2141 17.5 15.8334 17.5H4.16669C2.78598 17.5 1.66669 16.3807 1.66669 15V5ZM4.16669 4.16667C3.70645 4.16667 3.33335 4.53976 3.33335 5V8.33333H16.6667V6.66667C16.6667 6.20643 16.2936 5.83333 15.8334 5.83333H10.6904C10.0273 5.83333 9.39145 5.56994 8.92261 5.1011L8.23225 4.41074C8.07597 4.25446 7.86401 4.16667 7.643 4.16667H4.16669ZM16.6667 10H3.33335V15C3.33335 15.4602 3.70645 15.8333 4.16669 15.8333H15.8334C16.2936 15.8333 16.6667 15.4602 16.6667 15V10Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>filter/</span></div><div style="display:flex;flex-direction:column;padding:0px 0px 0px 20px"><div style="font-size:14px;line-height:20px">RequestLoggingFilter.java</div></div><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.66669 5C1.66669 3.61929 2.78598 2.5 4.16669 2.5H7.643C8.30604 2.5 8.94192 2.76339 9.41077 3.23223L10.1011 3.92259C10.2574 4.07887 10.4694 4.16667 10.6904 4.16667H15.8334C17.2141 4.16667 18.3334 5.28595 18.3334 6.66667V15C18.3334 16.3807 17.2141 17.5 15.8334 17.5H4.16669C2.78598 17.5 1.66669 16.3807 1.66669 15V5ZM4.16669 4.16667C3.70645 4.16667 3.33335 4.53976 3.33335 5V8.33333H16.6667V6.66667C16.6667 6.20643 16.2936 5.83333 15.8334 5.83333H10.6904C10.0273 5.83333 9.39145 5.56994 8.92261 5.1011L8.23225 4.41074C8.07597 4.25446 7.86401 4.16667 7.643 4.16667H4.16669ZM16.6667 10H3.33335V15C3.33335 15.4602 3.70645 15.8333 4.16669 15.8333H15.8334C16.2936 15.8333 16.6667 15.4602 16.6667 15V10Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>controller/</span></div><div style="display:flex;flex-direction:column;padding:0px 0px 0px 20px"><div style="font-size:14px;line-height:20px">FallbackController.java</div></div></div><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="rgb(217, 119, 6)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M1.66669 5C1.66669 3.61929 2.78598 2.5 4.16669 2.5H7.643C8.30604 2.5 8.94192 2.76339 9.41077 3.23223L10.1011 3.92259C10.2574 4.07887 10.4694 4.16667 10.6904 4.16667H15.8334C17.2141 4.16667 18.3334 5.28595 18.3334 6.66667V15C18.3334 16.3807 17.2141 17.5 15.8334 17.5H4.16669C2.78598 17.5 1.66669 16.3807 1.66669 15V5ZM4.16669 4.16667C3.70645 4.16667 3.33335 4.53976 3.33335 5V8.33333H16.6667V6.66667C16.6667 6.20643 16.2936 5.83333 15.8334 5.83333H10.6904C10.0273 5.83333 9.39145 5.56994 8.92261 5.1011L8.23225 4.41074C8.07597 4.25446 7.86401 4.16667 7.643 4.16667H4.16669ZM16.6667 10H3.33335V15C3.33335 15.4602 3.70645 15.8333 4.16669 15.8333H15.8334C16.2936 15.8333 16.6667 15.4602 16.6667 15V10Z" fill="rgb(217, 119, 6)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>src/main/resources/</span></div><div style="display:flex;flex-direction:column;padding:0px 0px 0px 20px"><div style="display:flex;align-items:center;gap:6px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(93, 93, 93)" data-d-component="icon" data-d-inline="" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400" width="16" height="16" aria-hidden="true"><path d="M14.4472 7.10558C14.9412 7.35257 15.1414 7.95324 14.8944 8.44722L10.8944 16.4472C10.6474 16.9412 10.0468 17.1414 9.55279 16.8944C9.05881 16.6474 8.85858 16.0468 9.10557 15.5528L13.1056 7.55279C13.3526 7.05881 13.9532 6.85859 14.4472 7.10558ZM6.6 7.20001C7.04183 7.53138 7.13137 8.15818 6.8 8.60001L4.25 12L6.8 15.4C7.13137 15.8418 7.04183 16.4686 6.6 16.8C6.15817 17.1314 5.53137 17.0418 5.2 16.6L2.2 12.6C1.93333 12.2444 1.93333 11.7556 2.2 11.4L5.2 7.40001C5.53137 6.95818 6.15817 6.86863 6.6 7.20001ZM17.4 7.20001C17.8418 6.86863 18.4686 6.95818 18.8 7.40001L21.8 11.4C22.0667 11.7556 22.0667 12.2444 21.8 12.6L18.8 16.6C18.4686 17.0418 17.8418 17.1314 17.4 16.8C16.9582 16.4686 16.8686 15.8418 17.2 15.4L19.75 12L17.2 8.60001C16.8686 8.15818 16.9582 7.53138 17.4 7.20001Z" fill="rgb(93, 93, 93)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="16px" font-weight="400"></path></svg><span>application.yml</span></div></div></div></div></div>
     <div class="intro">
-        <p class="minor-heading minor-sub"><strong>28.2 Maven dependencies</strong></p>
+        <p class="minor-heading minor-sub"><strong>Maven dependencies</strong></p>
         <p><strong><strong>pom.xml</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">XML</span>
@@ -1570,7 +1570,7 @@ Customer reviews</code></pre>
     </div>
     <div class="intro">
         <p>The starter names are appropriate to the selected generation. Spring Boot 4 renamed the OAuth2 resource-server starter, and newer Spring Cloud Gateway releases use a WebFlux-specific server starter. <span class="citation" title="docs.spring.io">Home +1</span></p>
-        <p class="minor-heading minor-sub"><strong>28.3 Main application</strong></p>
+        <p class="minor-heading minor-sub"><strong>Main application</strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
         <div class="code-wrapper">
@@ -1589,7 +1589,7 @@ Customer reviews</code></pre>
         </div>
     </div>
     <div class="intro">
-        <p class="minor-heading minor-sub"><strong>28.4 Routing and gateway configuration</strong></p>
+        <p class="minor-heading minor-sub"><strong>Routing and gateway configuration</strong></p>
         <p><strong><strong>application.yml</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">YAML</span>
@@ -1753,7 +1753,7 @@ management:
         <p>For the order service, the token bucket permits a sustained five requests per second with a burst capacity of ten requests per authenticated identity. The circuit breaker monitors downstream failures and slow requests.</p>
         <p>The modern route configuration namespace and Redis token bucket parameters are documented in Spring Cloud Gateway. <span class="citation" title="docs.spring.io">Home +2</span></p>
         <p>The configured timeouts are examples, not universal production defaults. Tune them using your measured service latencies and end-to-end deadlines.</p>
-        <p class="minor-heading"><strong>29. Spring Security JWT implementation</strong></p>
+        <p class="minor-heading"><strong>Spring Security JWT implementation</strong></p>
         <p><strong><strong>SecurityConfig.java</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -1827,7 +1827,7 @@ management:
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Request</th><th>Result</th></tr></thead><tbody><tr><td>Public product GET</td><td>Allowed</td></tr><tr><td>Order GET without token</td><td>401 Unauthorized</td></tr><tr><td>Order GET with invalid token</td><td>401 Unauthorized</td></tr><tr><td>Valid token without <code>orders.read</code></td><td>403 Forbidden</td></tr><tr><td>Valid token with <code>orders.read</code></td><td>Forwarded, subject to rate limits</td></tr></tbody></table></div>
         <p>CSRF protection is disabled here because the example assumes a stateless Bearer-token API with no automatically attached browser credentials. Do not copy that setting blindly into applications using session cookies.</p>
         <p>For cross-origin browser clients, configure explicit allowed origins, methods and headers, and handle preflight requests appropriately.</p>
-        <p class="minor-heading"><strong>30. User-based distributed rate limiter</strong></p>
+        <p class="minor-heading"><strong>User-based distributed rate limiter</strong></p>
         <p><strong><strong>RateLimitConfig.java</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -1866,7 +1866,7 @@ management:
     <div class="intro">
         <p>Consider both per-user and per-tenant quotas. Otherwise, a tenant may circumvent a quota by creating many user identities.</p>
         <p>Also decide what happens if Redis is unavailable. A fail-open policy favors availability but may expose upstream systems to excess traffic; a fail-closed policy protects quotas but can deny legitimate requests. Verify and test the selected limiter's actual behavior under dependency failure.</p>
-        <p class="minor-heading"><strong>31. Custom global logging filter</strong></p>
+        <p class="minor-heading"><strong>Custom global logging filter</strong></p>
         <p>Spring Cloud Gateway allows you to implement filters that execute before and after a proxied request.</p>
         <p><strong><strong>RequestLoggingFilter.java</strong></strong></p>
     </div>
@@ -2001,7 +2001,7 @@ outcome=onComplete</code></pre>
     </div>
     <div class="intro">
         <p>For operations that must happen before response headers are committed, register a <code>beforeCommit</code> callback rather than modifying the headers after completion.</p>
-        <p class="minor-heading"><strong>32. Circuit breaker fallback controller</strong></p>
+        <p class="minor-heading"><strong>Circuit breaker fallback controller</strong></p>
         <p><strong><strong>FallbackController.java</strong></strong></p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -2053,7 +2053,7 @@ Content-Type: application/json</code></pre>
     <div class="intro">
         <p>The <code>forward:</code> fallback URI dispatches internally to a handler in the gateway application. <span class="citation" title="docs.spring.io">Home</span></p>
         <p>Do not return a fake <code>200 OK</code> for a failed order or payment operation. The client must know that successful processing has not been confirmed. In particular, a timeout does not prove that a downstream write failed; the backend may have committed the transaction before its response was lost.</p>
-        <p class="minor-heading"><strong>33. Alternative Java-based route configuration</strong></p>
+        <p class="minor-heading"><strong>Alternative Java-based route configuration</strong></p>
         <p>Instead of YAML, Spring Cloud Gateway supports a fluent Java DSL.</p>
     </div>
     <div class="section code-section"><span class="code-label">JAVA</span>
@@ -2098,7 +2098,7 @@ Content-Type: application/json</code></pre>
     </div>
     <div class="intro">
         <p>Use this as an alternative route-definition example, not in addition to the equivalent YAML routes. Avoid duplicate route identifiers and conflicting route policies.</p>
-        <p class="minor-heading"><strong>34. Running and testing the Spring Boot example</strong></p>
+        <p class="minor-heading"><strong>Running and testing the Spring Boot example</strong></p>
         <p>Start Redis locally using Docker:</p>
     </div>
     <div class="section code-section"><span class="code-label">BASH</span>
@@ -2152,9 +2152,9 @@ done</code></pre>
         <p>This example assumes an external identity provider, Redis and the backend services. It is a production-oriented application skeleton, not an independently provisioned production system. The code and configuration have been checked against the referenced framework documentation but have not been compiled or integration-tested here.</p>
     </div>
 
-    <div class="subheading">Part 11 — Advanced routing and deployment patterns</div>
+    <div class="subheading">Advanced routing and deployment patterns</div>
     <div class="intro">
-        <p class="minor-heading"><strong>35. Canary deployment</strong></p>
+        <p class="minor-heading"><strong>Canary deployment</strong></p>
         <p>Suppose you want to deploy Order Service V2 without immediately migrating every user.</p>
         <p>Instead, you can initially route 5% of traffic to V2 and continue routing 95% to V1.</p>
         <p class="minor-heading minor-sub"><strong>Interactive canary deployment simulator</strong></p>
@@ -2193,13 +2193,13 @@ done</code></pre>
         <p>The two routes belong to the same weight group, <code>orders</code>. The Weight predicate supports distributing traffic between configured routes. <span class="citation" title="docs.spring.io">Home</span></p>
         <p>In production, gradually increase traffic while monitoring error rate, p95 and p99 latency, resource utilization and business success metrics. Roll back when thresholds are exceeded.</p>
         <p>If a user must remain on the same version throughout a session, use deterministic cohort-based routing instead of independent weighted request selection.</p>
-        <p class="minor-heading"><strong>36. Blue-green deployment</strong></p>
+        <p class="minor-heading"><strong>Blue-green deployment</strong></p>
         <p>Canary deployment distributes traffic gradually. Blue-green deployment typically switches traffic between two complete environments.</p>
     </div>
     <div class="svg-diagram"><img src="../static/api-gateway-blue-green.svg" alt="Blue-green deployment: the API Gateway sends live traffic to the blue environment (V1, live) while the green environment (V2, standby) waits; traffic switches after the new environment is validated" style="width:100%;max-width:620px"></div>
     <div class="intro">
         <p>Blue-green deployments provide fast traffic switching, but require additional infrastructure and backward-compatible database changes to support safe rollback.</p>
-        <p class="minor-heading"><strong>37. API versioning</strong></p>
+        <p class="minor-heading"><strong>API versioning</strong></p>
         <p>API Gateway can route different versions of an API to separate implementations.</p>
     </div>
     <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
@@ -2212,7 +2212,7 @@ done</code></pre>
         <p>Common versioning approaches:</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Strategy</th><th>Example</th></tr></thead><tbody><tr><td>URL versioning</td><td><code>/api/v2/orders</code></td></tr><tr><td>Header versioning</td><td><code>X-API-Version: 2</code></td></tr><tr><td>Media type versioning</td><td><code>Accept: application/vnd.orders.v2+json</code></td></tr><tr><td>Host versioning</td><td><code>v2.api.example.com</code></td></tr><tr><td>Query parameter</td><td><code>/orders?version=2</code></td></tr></tbody></table></div>
         <p>URL versioning is usually the simplest to understand and operate. Header-based versioning offers cleaner URLs but introduces additional considerations for caching, observability and debugging.</p>
-        <p class="minor-heading"><strong>38. Backend for Frontend (BFF)</strong></p>
+        <p class="minor-heading"><strong>Backend for Frontend (BFF)</strong></p>
         <p>Different clients may require different API formats.</p>
         <p>A mobile application may need small responses and fewer requests, while a desktop web application may need more detailed information.</p>
     </div>
@@ -2220,7 +2220,7 @@ done</code></pre>
     <div class="intro">
         <p>The edge gateway handles common security and traffic policies. Each BFF handles client-specific aggregation, presentation data and API composition.</p>
         <p>This helps prevent the gateway from becoming a monolithic application containing every client's business requirements.</p>
-        <p class="minor-heading"><strong>39. Protocol support</strong></p>
+        <p class="minor-heading"><strong>Protocol support</strong></p>
         <p>API Gateways are not restricted to REST APIs.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Protocol</th><th>Gateway considerations</th></tr></thead><tbody><tr><td>HTTP/1.1</td><td>Connection pooling, keep-alive, framing</td></tr><tr><td>HTTP/2</td><td>Stream multiplexing and flow control</td></tr><tr><td>HTTP/3</td><td>QUIC-based transport and edge support</td></tr><tr><td>WebSocket</td><td>Connection upgrades and long-lived sessions</td></tr><tr><td>gRPC</td><td>HTTP/2, trailers, deadlines and streaming</td></tr><tr><td>GraphQL</td><td>Query complexity, field-level security and caching</td></tr><tr><td>Server-Sent Events</td><td>Streaming responses and idle timeouts</td></tr></tbody></table></div>
         <p>For WebSocket connections, the gateway must maintain long-lived upstream connections. A rate limit on connection establishment does not automatically restrict individual WebSocket messages.</p>
@@ -2228,9 +2228,9 @@ done</code></pre>
         <p>For gRPC, normal HTTP status monitoring may be insufficient because application errors are often communicated through gRPC status metadata.</p>
     </div>
 
-    <div class="subheading">Part 12 — Performance engineering and mathematics</div>
+    <div class="subheading">Performance engineering and mathematics</div>
     <div class="intro">
-        <p class="minor-heading"><strong>40. Little's Law</strong></p>
+        <p class="minor-heading"><strong>Little's Law</strong></p>
         <p>One of the most important equations in gateway capacity planning is Little's Law:</p>
         <p class="math-display"><math display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>L</mi><mo>=</mo><mi>λ</mi><mi>W</mi></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">\boxed{L=\lambda W}</annotation></semantics></math></p>
         <p>Where:</p>
@@ -2243,7 +2243,7 @@ done</code></pre>
     <div class="card interactive" id="w-capacity"></div>
     <div class="intro">
         <p>Little's Law applies to stable systems over a sufficiently long observation period. It does not require every request to have the same processing time.</p>
-        <p class="minor-heading"><strong>41. Queueing theory</strong></p>
+        <p class="minor-heading"><strong>Queueing theory</strong></p>
         <p>Consider a simplified M/M/1 queue, with Poisson request arrivals, exponentially distributed service times and one server.</p>
         <p>Let:</p>
         <p class="math-display"><math display="block"><semantics><mrow><mi>λ</mi><mo>=</mo><mi>A</mi><mi>r</mi><mi>r</mi><mi>i</mi><mi>v</mi><mi>a</mi><mi>l</mi><mi>R</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">\lambda=ArrivalRate</annotation></semantics></math></p>
@@ -2275,7 +2275,7 @@ done</code></pre>
         <p>At 50% utilization, the average response time is twice the mean service time. At 90%, it becomes ten times the service time. At 99%, it becomes 100 times the service time.</p>
         <p>This illustrates why production systems need headroom, bounded queues and overload protection instead of continuously operating at maximum capacity.</p>
         <p>Real gateways have multiple processors, event loops, connection pools and non-exponential workload distributions. Use the model for intuition, then validate capacity with load testing.</p>
-        <p class="minor-heading"><strong>42. Tail latency and fan-out</strong></p>
+        <p class="minor-heading"><strong>Tail latency and fan-out</strong></p>
         <p>Suppose an aggregation request calls ten independent backend services.</p>
         <p>Each service has a 99% probability of responding within 100 ms.</p>
         <p>The probability that all ten respond within 100 ms is:</p>
@@ -2287,7 +2287,7 @@ done</code></pre>
     <div class="intro">
         <p>This assumes independent backend latencies. In real systems, shared databases, networks and infrastructure can correlate failures and slowdowns.</p>
         <p>This phenomenon explains why p99 latency, bounded fan-out, partial responses and deadline propagation matter in distributed systems.</p>
-        <p class="minor-heading"><strong>43. CPU-based throughput estimation</strong></p>
+        <p class="minor-heading"><strong>CPU-based throughput estimation</strong></p>
         <p>A rough CPU capacity estimate is:</p>
         <p class="math-display"><math display="block"><semantics><mrow><mi>R</mi><mi>P</mi><mi>S</mi><mo>≈</mo><mfrac><mrow><mi>C</mi><mo>×</mo><mi>U</mi></mrow><msub><mi>t</mi><mrow><mi>C</mi><mi>P</mi><mi>U</mi></mrow></msub></mfrac></mrow><annotation encoding="application/x-tex">RPS\approx\frac{C\times U}{t_{CPU}}</annotation></semantics></math></p>
         <p>Where:</p>
@@ -2301,9 +2301,9 @@ done</code></pre>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Bottleneck</th><th>Optimization</th></tr></thead><tbody><tr><td>Frequent TCP connections</td><td>Upstream connection pooling</td></tr><tr><td>TLS handshake overhead</td><td>Session resumption and connection reuse</td></tr><tr><td>Blocking event loops</td><td>Non-blocking drivers and APIs</td></tr><tr><td>Excessive JSON conversion</td><td>Avoid unnecessary payload transformations</td></tr><tr><td>Large buffered responses</td><td>Streaming with backpressure</td></tr><tr><td>Redis network latency</td><td>Locality, batching or hierarchical quotas</td></tr><tr><td>Excessive logging</td><td>Sampling and non-blocking log infrastructure</td></tr><tr><td>Garbage collection pressure</td><td>Reduce temporary allocations and buffering</td></tr><tr><td>Unbounded pending requests</td><td>Admission control and bounded pools</td></tr><tr><td>Slow dependencies</td><td>Deadlines, circuit breakers and bulkheads</td></tr></tbody></table></div>
     </div>
 
-    <div class="subheading">Part 13 — High availability and production architecture</div>
+    <div class="subheading">High availability and production architecture</div>
     <div class="intro">
-        <p class="minor-heading"><strong>44. Eliminating the single point of failure</strong></p>
+        <p class="minor-heading"><strong>Eliminating the single point of failure</strong></p>
         <p>Deploying one API Gateway instance introduces a potential single point of failure.</p>
         <p>A production architecture should normally contain multiple gateway replicas distributed across independent failure domains.</p>
     </div>
@@ -2319,7 +2319,7 @@ done</code></pre>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Gateway instances</th><th>Theoretical cluster availability</th></tr></thead><tbody><tr><td>1</td><td>99%</td></tr><tr><td>2</td><td>99.99%</td></tr><tr><td>3</td><td>99.9999%</td></tr><tr><td>4</td><td>99.999999%</td></tr></tbody></table></div>
         <p>These values assume independent failures and sufficient capacity on any surviving replica. Shared load balancers, Redis, DNS, software defects, configuration mistakes and availability-zone failures reduce actual system availability.</p>
         <p>Replicating a flawed configuration across four servers does not protect against that configuration flaw.</p>
-        <p class="minor-heading"><strong>45. Kubernetes deployment example</strong></p>
+        <p class="minor-heading"><strong>Kubernetes deployment example</strong></p>
         <p>The following is a deployment template for the Spring Boot gateway.</p>
     </div>
     <div class="section code-section"><span class="code-label">YAML</span>
@@ -2462,14 +2462,14 @@ spec:
         <p>CPU-only autoscaling may not detect an I/O-bound gateway under pressure. Consider scaling using in-flight requests, connection-pool saturation or measured throughput in addition to CPU.</p>
     </div>
 
-    <div class="subheading">Part 14 — Monitoring, observability and debugging</div>
+    <div class="subheading">Monitoring, observability and debugging</div>
     <div class="intro">
-        <p class="minor-heading"><strong>46. The three pillars of observability</strong></p>
+        <p class="minor-heading"><strong>The three pillars of observability</strong></p>
     </div>
     <div class="gpt-block"><div style="display:grid;gap:8px 8px;grid-template-columns:repeat(3, minmax(0, 1fr));color:rgb(13, 13, 13);font-size:16px;font-weight:400;line-height:26px;white-space:pre-line"><div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px 8px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400" width="32" height="32" aria-hidden="true"><path d="M12 16v5" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><path d="M16 14v7" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><path d="M20 10v11" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><path d="M4 18v3" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><path d="M8 14v7" fill="none" stroke="rgb(59, 130, 246)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path></svg><div><span style="font-weight:600">Metrics</span></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">How much traffic? How slow? How many failures?</div></div></div><div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px 8px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(13, 148, 136)" data-d-component="icon" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400" width="32" height="32" aria-hidden="true"><path d="M3.5 15.7002V8.29981C3.5 7.47632 3.49898 6.79843 3.54395 6.24805C3.58988 5.686 3.68827 5.16891 3.93555 4.6836L4.08985 4.40821C4.47414 3.7817 5.02513 3.2711 5.6836 2.93555L5.86719 2.84962C6.29892 2.66443 6.7562 2.58414 7.24805 2.54395C7.79843 2.49898 8.47632 2.50001 9.29981 2.50001H13.5117C14.1979 2.50001 14.7043 2.49341 15.1914 2.61036L15.4941 2.6963C15.7926 2.79335 16.0794 2.92547 16.3477 3.08985L16.5049 3.19239C16.8652 3.44372 17.1889 3.7748 17.6133 4.19923L18.8008 5.38673L19.1426 5.7295C19.4613 6.05339 19.7139 6.3322 19.9102 6.65235L20.0645 6.92676C20.207 7.20655 20.3162 7.50257 20.3897 7.8086L20.4277 7.99317C20.5048 8.42563 20.5 8.88807 20.5 9.48829V15.7002C20.5 16.5237 20.501 17.2016 20.4561 17.752C20.4159 18.2438 20.3356 18.7011 20.1504 19.1328L20.0645 19.3164C19.7289 19.9749 19.2183 20.5259 18.5918 20.9102L18.3164 21.0645C17.8311 21.3117 17.314 21.4101 16.752 21.4561C16.2016 21.501 15.5237 21.5 14.7002 21.5H9.29981C8.47632 21.5 7.79843 21.501 7.24805 21.4561C6.7562 21.4159 6.29892 21.3356 5.86719 21.1504L5.6836 21.0645C5.02513 20.7289 4.47414 20.2183 4.08985 19.5918L3.93555 19.3164C3.68827 18.8311 3.58988 18.314 3.54395 17.752C3.49898 17.2016 3.5 16.5237 3.5 15.7002ZM13 13C13.5523 13 14 13.4477 14 14C14 14.5523 13.5523 15 13 15H9C8.44772 15 8 14.5523 8 14C8 13.4477 8.44772 13 9 13H13ZM15 9.00001C15.5523 9.00001 16 9.44772 16 10C16 10.5523 15.5523 11 15 11H9C8.44772 11 8 10.5523 8 10C8 9.44772 8.44772 9.00001 9 9.00001H15ZM5.5 15.7002C5.5 16.5566 5.50035 17.1388 5.53711 17.5889C5.57293 18.0273 5.63809 18.2518 5.71778 18.4082L5.79492 18.5459C5.98707 18.8592 6.26256 19.1145 6.5918 19.2822L6.72461 19.3389C6.87418 19.3924 7.08253 19.4361 7.41113 19.4629C7.86117 19.4997 8.44342 19.5 9.29981 19.5H14.7002C15.5566 19.5 16.1388 19.4997 16.5889 19.4629C17.0273 19.4271 17.2518 19.3619 17.4082 19.2822L17.5459 19.2051C17.8592 19.0129 18.1145 18.7374 18.2822 18.4082L18.3389 18.2754C18.3924 18.1258 18.436 17.9175 18.4629 17.5889C18.4997 17.1388 18.5 16.5566 18.5 15.7002V9.48829C18.5 8.9025 18.496 8.62789 18.4736 8.44141L18.4443 8.2754C18.4076 8.12258 18.3534 7.9747 18.2822 7.83497L18.2051 7.69727C18.1231 7.56363 18.0144 7.43719 17.7324 7.14942L17.3867 6.80079L16.1992 5.61329C15.7849 5.19901 15.5881 5.00666 15.4404 4.89063L15.3027 4.79493C15.1686 4.71275 15.0252 4.64619 14.876 4.59766L14.7246 4.55567C14.5212 4.50684 14.2931 4.50001 13.5117 4.50001H9.29981C8.44342 4.50001 7.86117 4.50036 7.41113 4.53712C7.08253 4.56396 6.87418 4.60763 6.72461 4.66114L6.5918 4.71778C6.26256 4.88555 5.98707 5.14086 5.79492 5.45411L5.71778 5.5918C5.63809 5.7482 5.57293 5.97272 5.53711 6.41114C5.50035 6.86118 5.5 7.44342 5.5 8.29981V15.7002Z" fill="rgb(13, 148, 136)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path></svg><div><span style="font-weight:600">Logs</span></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">What happened to a particular request?</div></div></div><div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px 8px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:12px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(168, 85, 247)" stroke-width="2px" stroke-linecap="round" stroke-linejoin="round" data-d-component="icon" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400" width="32" height="32" aria-hidden="true"><rect width="8" height="8" x="3" y="3" rx="2" fill="none" stroke="rgb(168, 85, 247)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></rect><path d="M7 11v4a2 2 0 0 0 2 2h4" fill="none" stroke="rgb(168, 85, 247)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></path><rect width="8" height="8" x="13" y="13" rx="2" fill="none" stroke="rgb(168, 85, 247)" stroke-width="2px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="32px" font-weight="400"></rect></svg><div><span style="font-weight:600">Traces</span></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Where did time go across microservices?</div></div></div></div></div>
     <div class="intro">
         <p>Important metrics include requests per second, status codes, p50/p95/p99 latency, upstream connection errors, rate-limit rejections, active connections, connection-pool wait time, circuit-breaker states, event-loop delays, CPU usage, JVM heap and garbage collection.</p>
-        <p class="minor-heading"><strong>47. Distributed tracing</strong></p>
+        <p class="minor-heading"><strong>Distributed tracing</strong></p>
         <p>A request passing through several microservices should retain its trace context.</p>
     </div>
     <div class="section code-section"><span class="code-label">HTTP</span>
@@ -2486,7 +2486,7 @@ spec:
     <div class="intro">
         <p>Tools such as OpenTelemetry, Micrometer Tracing, Grafana, Prometheus, Jaeger and Tempo can be combined to build an observability platform.</p>
         <p>Avoid high-cardinality metric labels such as complete request URLs, user IDs, request IDs and order IDs. Use route IDs, HTTP methods, bounded status categories and deployment identifiers instead.</p>
-        <p class="minor-heading"><strong>48. Example gateway monitoring dashboard</strong></p>
+        <p class="minor-heading"><strong>Example gateway monitoring dashboard</strong></p>
         <p>The following illustrates what a production monitoring dashboard could contain. The data is simulated.</p>
     </div>
     <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:12px 12px;padding:16px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:16px;background-color:rgb(255, 255, 255);overflow:hidden;color:rgb(13, 13, 13);font-size:16px;font-weight:400;line-height:26px;white-space:pre-line"><div style="display:flex;align-items:center"><div style="font-weight:600"><div>API Gateway — Production overview</div></div><div style="flex:1 1 0%;margin:0px 0px 0px 8px"></div><div style="margin:0px 0px 0px 8px;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Simulated data</div></div><div style="display:grid;gap:12px 12px;grid-template-columns:repeat(2, minmax(0, 1fr))"><div><div style="display:flex;flex-direction:column;gap:4px 4px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:8px"><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Throughput</div><div style="font-size:24px;font-weight:600;line-height:32px;font-variant-numeric:tabular-nums"><div>12,450</div></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">requests/sec</div></div></div><div><div style="display:flex;flex-direction:column;gap:4px 4px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:8px"><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Success rate</div><div style="color:rgb(0, 105, 42);font-size:24px;font-weight:600;line-height:32px;font-variant-numeric:tabular-nums"><div>99.92%</div></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Example SLO: 99.9%</div></div></div><div><div style="display:flex;flex-direction:column;gap:4px 4px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:8px"><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">p95 latency</div><div style="font-size:24px;font-weight:600;line-height:32px;font-variant-numeric:tabular-nums"><div>84 ms</div></div></div></div><div><div style="display:flex;flex-direction:column;gap:4px 4px;padding:12px;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:8px"><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Gateway replicas</div><div style="color:rgb(0, 105, 42);font-size:24px;font-weight:600;line-height:32px"><div>6 / 6</div></div><div style="color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Ready</div></div></div></div><div><span style="font-weight:600">Incoming requests</span></div><div><div><div style="margin:8px 0px;position:relative"><div style="display:flex;flex-direction:column"><div style="display:flex;flex-direction:column;flex:1 1 0%;position:relative"><div style="flex:1 1 0%"><div><div style="display:flex;flex-direction:column;padding:0px 8px"><div><div style="display:flex;flex-direction:column;width:100%;height:100%;font-size:14px;line-height:18px"><div><div><div style="width:100%;height:100%;min-width:0px"><div><div style="width:100%;max-width:718px;position:relative"><img src="../static/api-gateway-dashboard-requests-chart.svg" alt="Line chart of incoming requests per second over a day: about 4.2K at 00:00, 3.7K at 03:00, 5.5K at 06:00, 10.5K at 09:00, 12.5K at 12:00, 11.8K at 15:00, a peak of 14.3K at 18:00 and 9.8K at 21:00" style="display:block;width:100%;height:auto"></div></div></div></div></div></div></div></div></div><span class="sr-only">00:00: Requests/sec 4.2K 03:00: Requests/sec 3.7K 06:00: Requests/sec 5.5K 09:00: Requests/sec 10.5K 12:00: Requests/sec 12.5K 15:00: Requests/sec 11.8K 18:00: Requests/sec 14.3K 21:00: Requests/sec 9.8K</span></div></div></div><div style="display:flex;align-items:center;gap:4px 4px;position:absolute;color:rgb(143, 143, 143)"><div style="display:flex;align-items:center;gap:4px 4px;padding:2px;border-radius:9999px;background-color:rgb(243, 243, 243);opacity:0"></div></div></div></div></div><div><span style="font-weight:600">Latency by route</span></div><div><div><div style="margin:8px 0px;position:relative"><div style="display:flex;flex-direction:column"><div style="display:flex;flex-direction:column;flex:1 1 0%;position:relative"><div style="flex:1 1 0%"><div><div style="display:flex;flex-direction:column;padding:0px 8px"><div><div style="display:flex;flex-direction:column;width:100%;height:100%;font-size:14px;line-height:18px"><div><div><div style="width:100%;height:100%;min-width:0px"><div><div style="width:100%;max-width:718px;position:relative"><div style="width:708px;height:auto;left:5px;bottom:5px;position:absolute"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;padding:12px 0px 0px;overflow:hidden"><div style="display:flex;align-items:center;gap:6px 6px;padding:4px 8px;border-radius:6px"><div style="flex:0 0 auto;border-radius:9999px;background-color:rgb(83, 154, 248);height:10px;width:10px"></div><div style="overflow:hidden;white-space:nowrap">p50</div></div><div style="display:flex;align-items:center;gap:6px 6px;padding:4px 8px;border-radius:6px"><div style="flex:0 0 auto;border-radius:9999px;background-color:rgb(107, 198, 127);height:10px;width:10px"></div><div style="overflow:hidden;white-space:nowrap">p95</div></div><div style="display:flex;align-items:center;gap:6px 6px;padding:4px 8px;border-radius:6px"><div style="flex:0 0 auto;border-radius:9999px;background-color:rgb(239, 139, 87);height:10px;width:10px"></div><div style="overflow:hidden;white-space:nowrap">p99</div></div></div></div><img src="../static/api-gateway-dashboard-latency-chart.svg" alt="Grouped bar chart of p50, p95 and p99 latency by route: Users 15, 48 and 110 ms; Products 8, 35 and 65 ms; Orders 45, 130 and 285 ms; Payments 85, 260 and 620 ms" style="display:block;width:100%;height:auto"></div></div></div></div></div></div></div></div></div><span class="sr-only">Users: p50 15 ms, p95 48 ms, p99 110 ms Products: p50 8 ms, p95 35 ms, p99 65 ms Orders: p50 45 ms, p95 130 ms, p99 285 ms Payments: p50 85 ms, p95 260 ms, p99 620 ms</span></div></div></div><div style="display:flex;align-items:center;gap:4px 4px;position:absolute;color:rgb(143, 143, 143)"><div style="display:flex;align-items:center;gap:4px 4px;padding:2px;border-radius:9999px;background-color:rgb(243, 243, 243);opacity:0"></div></div></div></div></div><div><span style="font-weight:600">Backend circuit breakers</span></div><div style="display:flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(0, 105, 42)" data-d-component="icon" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400" width="14" height="14" aria-hidden="true"><path d="M12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path><path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path></svg><div style="margin:0px 0px 0px 8px;font-size:14px;line-height:20px">User Service</div><div style="flex:1 1 0%;margin:0px 0px 0px 8px"></div><div style="margin:0px 0px 0px 8px;color:rgb(0, 105, 42);font-size:14px;line-height:20px">Closed</div></div><div style="display:flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(0, 105, 42)" data-d-component="icon" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400" width="14" height="14" aria-hidden="true"><path d="M12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path><path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path></svg><div style="margin:0px 0px 0px 8px;font-size:14px;line-height:20px">Product Service</div><div style="flex:1 1 0%;margin:0px 0px 0px 8px"></div><div style="margin:0px 0px 0px 8px;color:rgb(0, 105, 42);font-size:14px;line-height:20px">Closed</div></div><div style="display:flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(0, 105, 42)" data-d-component="icon" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400" width="14" height="14" aria-hidden="true"><path d="M12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path><path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4Z" fill="rgb(0, 105, 42)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path></svg><div style="margin:0px 0px 0px 8px;font-size:14px;line-height:20px">Order Service</div><div style="flex:1 1 0%;margin:0px 0px 0px 8px"></div><div style="margin:0px 0px 0px 8px;color:rgb(0, 105, 42);font-size:14px;line-height:20px">Closed</div></div><div style="display:flex;align-items:center"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="rgb(146, 59, 15)" data-d-component="icon" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400" width="14" height="14" aria-hidden="true"><path d="M12 6C15.3137 6 18 8.68629 18 12C18 15.3137 15.3137 18 12 18C8.68629 18 6 15.3137 6 12C6 8.68629 8.68629 6 12 6Z" fill="rgb(146, 59, 15)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path><path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4Z" fill="rgb(146, 59, 15)" stroke-width="1px" opacity="1" fill-opacity="1" stroke-opacity="1" font-size="14px" font-weight="400"></path></svg><div style="margin:0px 0px 0px 8px;font-size:14px;line-height:20px">Payment Service</div><div style="flex:1 1 0%;margin:0px 0px 0px 8px"></div><div style="margin:0px 0px 0px 8px;color:rgb(146, 59, 15);font-size:14px;line-height:20px">Half-open</div></div></div></div>
@@ -2517,19 +2517,19 @@ spec:
     </div>
     <div class="intro">
         <p>Verify the exported names and labels using the actual <code>/actuator/prometheus</code> endpoint before building dashboards and alerts.</p>
-        <p class="minor-heading"><strong>49. HTTP status codes and troubleshooting</strong></p>
+        <p class="minor-heading"><strong>HTTP status codes and troubleshooting</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Status</th><th>Meaning in a gateway architecture</th></tr></thead><tbody><tr><td>400</td><td>Invalid request or malformed input</td></tr><tr><td>401</td><td>Missing or invalid authentication</td></tr><tr><td>403</td><td>Insufficient permissions</td></tr><tr><td>404</td><td>Route or requested resource not found</td></tr><tr><td>413</td><td>Request payload too large</td></tr><tr><td>429</td><td>Rate limit exceeded</td></tr><tr><td>500</td><td>Internal application or gateway error</td></tr><tr><td>502</td><td>Invalid upstream response or proxy failure</td></tr><tr><td>503</td><td>Temporary unavailability, overload or open circuit</td></tr><tr><td>504</td><td>Upstream response timeout</td></tr></tbody></table></div>
         <p>When investigating failures, determine whether the gateway generated the response or merely forwarded a backend response.</p>
         <p>For example, a 404 may mean no gateway route matched, or the gateway successfully forwarded the request and the backend could not find the resource.</p>
-        <p class="minor-heading"><strong>50. Production testing strategy</strong></p>
+        <p class="minor-heading"><strong>Production testing strategy</strong></p>
         <p>Before deploying the gateway, test failure scenarios as carefully as normal traffic.</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Test</th><th>Expected result</th></tr></thead><tbody><tr><td>Correct route</td><td>Request reaches intended backend</td></tr><tr><td>Unknown route</td><td>404 after applicable security checks</td></tr><tr><td>Invalid JWT</td><td>401</td></tr><tr><td>Missing scope</td><td>403</td></tr><tr><td>Wrong JWT audience</td><td>401</td></tr><tr><td>Oversized payload</td><td>413</td></tr><tr><td>Token bucket exhausted</td><td>429</td></tr><tr><td>Backend disconnected</td><td>Appropriate upstream error</td></tr><tr><td>Backend too slow</td><td>Timeout or configured fallback</td></tr><tr><td>Circuit breaker open</td><td>Immediate rejection or fallback</td></tr><tr><td>Redis unavailable</td><td>Explicitly selected failure policy</td></tr><tr><td>One gateway replica terminated</td><td>Other replicas continue serving</td></tr><tr><td>Malicious forwarding headers</td><td>Removed or ignored</td></tr><tr><td>Concurrent payment retries</td><td>No duplicate charge</td></tr><tr><td>Canary deployment failure</td><td>Successful rollback</td></tr><tr><td>Large streaming response</td><td>Bounded gateway memory usage</td></tr></tbody></table></div>
         <p>Use JUnit and WebTestClient for application testing, WireMock or a similar test server for backend simulation, Testcontainers for Redis integration testing, and Gatling, JMeter or k6 for load testing.</p>
     </div>
 
-    <div class="subheading">Part 15 — System design example: 100 million API requests per day</div>
+    <div class="subheading">System design example: 100 million API requests per day</div>
     <div class="intro">
-        <p class="minor-heading"><strong>51. Requirements</strong></p>
+        <p class="minor-heading"><strong>Requirements</strong></p>
         <p>Assume you are designing an e-commerce API Gateway with the following requirements:</p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Requirement</th><th>Target</th></tr></thead><tbody><tr><td>Daily requests</td><td>100 million</td></tr><tr><td>Peak-to-average traffic ratio</td><td>10×</td></tr><tr><td>Availability objective</td><td>99.99%</td></tr><tr><td>End-to-end p99 latency</td><td>Under 500 ms</td></tr><tr><td>Gateway-added latency target</td><td>Under 20 ms</td></tr><tr><td>Average response size</td><td>10 KB</td></tr><tr><td>Authentication</td><td>OAuth2 JWT</td></tr><tr><td>Rate limiting</td><td>Per-user and per-tenant</td></tr><tr><td>Deployment</td><td>Multi-availability-zone</td></tr></tbody></table></div>
         <p>Average requests per second:</p>
@@ -2548,7 +2548,7 @@ spec:
         <p class="math-display"><math display="block"><semantics><mrow><mi>N</mi><mo>=</mo><mrow><mo fence="true">⌈</mo><mfrac><mn>11574</mn><mn>2100</mn></mfrac><mo fence="true">⌉</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">N=\left\lceil\frac{11574}{2100}\right\rceil=6</annotation></semantics></math></p>
         <p>For one spare instance, deploy seven.</p>
         <p>For losing one of three availability zones while still satisfying the 70% utilization target, nine equally distributed instances would be sufficient under this simplified capacity model: three lost replicas leave six operational.</p>
-        <p class="minor-heading"><strong>52. Complete system architecture</strong></p>
+        <p class="minor-heading"><strong>Complete system architecture</strong></p>
     </div>
     <div class="intro"><p class="minor-heading minor-sub"><strong>Large-scale e-commerce API platform</strong></p></div>
     <div class="svg-diagram"><img src="../static/api-gateway-ecommerce-platform.svg" alt="Web, mobile and partner traffic goes through global DNS, CDN + WAF and a regional load balancer to a Spring Cloud Gateway cluster with three replicas in each of AZ 1, 2 and 3 (JWT, quotas, routing, resilience, connection pools and request policies), then through service discovery to the users, products, orders and payments services, each with its own database; Redis HA, an identity provider and telemetry support the cluster" style="width:100%;max-width:620px"></div>
@@ -2558,9 +2558,9 @@ spec:
         <p>For multi-region operation, add regional failover, latency-aware traffic distribution, regional quota allocation, replicated configuration and explicit cross-region consistency guarantees.</p>
     </div>
 
-    <div class="subheading">Part 16 — API Gateway technology comparison</div>
+    <div class="subheading">API Gateway technology comparison</div>
     <div class="intro">
-        <p class="minor-heading"><strong>53. Popular gateway implementations</strong></p>
+        <p class="minor-heading"><strong>Popular gateway implementations</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Gateway</th><th>Technology</th><th>Particularly suitable for</th></tr></thead><tbody><tr><td>Spring Cloud Gateway</td><td>Java / Spring</td><td>Custom Java policies and Spring microservices</td></tr><tr><td>NGINX</td><td>C</td><td>Reverse proxying and load balancing</td></tr><tr><td>Kong Gateway</td><td>NGINX/OpenResty ecosystem</td><td>Plugin-based API management</td></tr><tr><td>Envoy Proxy</td><td>C++</td><td>Cloud-native proxies and service meshes</td></tr><tr><td>Apache APISIX</td><td>OpenResty/Lua ecosystem</td><td>Dynamic, extensible API routing</td></tr><tr><td>Traefik</td><td>Go</td><td>Container-native routing</td></tr><tr><td>Amazon API Gateway</td><td>Managed AWS service</td><td>Serverless and managed APIs</td></tr><tr><td>Azure API Management</td><td>Managed Azure service</td><td>Enterprise API management</td></tr><tr><td>Apigee</td><td>Managed API platform</td><td>Enterprise API lifecycle and management</td></tr></tbody></table></div>
         <p>Spring Cloud Gateway is particularly appropriate when your backend uses Spring Boot, you want to implement filters in Java, and your team already understands Spring Security and the Spring ecosystem.</p>
         <p>Dedicated native proxies are attractive when proxy throughput, low memory overhead, protocol handling and infrastructure-level traffic management are the primary concerns.</p>
@@ -2568,19 +2568,19 @@ spec:
         <p>There is no universally fastest or best gateway. Compare them using your actual request sizes, security policies, TLS configuration, traffic patterns and backend latencies.</p>
     </div>
 
-    <div class="subheading">Part 17 — Common mistakes and best practices</div>
+    <div class="subheading">Common mistakes and best practices</div>
     <div class="intro">
-        <p class="minor-heading"><strong>54. Production anti-patterns</strong></p>
+        <p class="minor-heading"><strong>Production anti-patterns</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Anti-pattern</th><th>Better approach</th></tr></thead><tbody><tr><td>Deploying a single gateway</td><td>Multiple stateless replicas</td></tr><tr><td>Putting business logic in gateway filters</td><td>Domain services or BFF</td></tr><tr><td>Blocking Netty event loops</td><td>Reactive I/O or carefully isolated blocking work</td></tr><tr><td>Unlimited retries</td><td>Bounded retries with jitter and deadlines</td></tr><tr><td>Retrying payment creation blindly</td><td>Durable idempotency</td></tr><tr><td>Per-instance global quota</td><td>Distributed or allocated rate limits</td></tr><tr><td>Trusting client identity headers</td><td>Validate signed tokens and sanitize headers</td></tr><tr><td>Logging complete requests</td><td>Redacted, structured and sampled logging</td></tr><tr><td>Exposing management APIs publicly</td><td>Private management network</td></tr><tr><td>Caching personalized data globally</td><td>Authorization-aware cache isolation</td></tr><tr><td>Unbounded request buffering</td><td>Payload limits and streaming</td></tr><tr><td>Using only CPU autoscaling</td><td>Monitor I/O and concurrency saturation</td></tr><tr><td>Infinite downstream timeouts</td><td>Explicit end-to-end deadlines</td></tr><tr><td>Automatically exposing discovered services</td><td>Explicit API route allowlists</td></tr><tr><td>Returning 200 for failed transactions</td><td>Accurate failure semantics</td></tr></tbody></table></div>
-        <p class="minor-heading"><strong>55. Production readiness checklist</strong></p>
+        <p class="minor-heading"><strong>Production readiness checklist</strong></p>
     </div>
     <div class="card interactive" id="w-checklist"></div>
 
-    <div class="subheading">Part 18 — Interview questions and practical learning roadmap</div>
+    <div class="subheading">Interview questions and practical learning roadmap</div>
     <div class="intro">
-        <p class="minor-heading"><strong>56. Important API Gateway interview questions</strong></p>
+        <p class="minor-heading"><strong>Important API Gateway interview questions</strong></p>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Question</th><th>Short answer</th></tr></thead><tbody><tr><td>Is an API Gateway a reverse proxy?</td><td>Generally yes, with additional API policies.</td></tr><tr><td>Is a gateway a single point of failure?</td><td>It can be unless deployed redundantly.</td></tr><tr><td>Can it replace a load balancer?</td><td>It can perform load balancing, but external balancing is often still needed.</td></tr><tr><td>Can it replace Spring Security in backend services?</td><td>No. Resource-level authorization remains necessary.</td></tr><tr><td>Why use Redis for rate limiting?</td><td>To coordinate quotas across replicas.</td></tr><tr><td>What is a token bucket?</td><td>A refillable quota that permits controlled bursts.</td></tr><tr><td>Why is Netty useful for gateways?</td><td>It supports efficient event-driven network I/O.</td></tr><tr><td>What is a circuit breaker?</td><td>A state machine that limits calls to unhealthy dependencies.</td></tr><tr><td>What is the difference between 502 and 504?</td><td>Upstream proxy failure versus upstream timeout.</td></tr><tr><td>How do gateways scale horizontally?</td><td>Replicate stateless request processing and externalize shared state.</td></tr><tr><td>What is a BFF?</td><td>A backend designed for a particular frontend's requirements.</td></tr><tr><td>What happens if a gateway's Redis fails?</td><td>The outcome depends on its failure policy and implementation.</td></tr><tr><td>Why not put all business logic in the gateway?</td><td>It creates coupling, bottlenecks and deployment dependencies.</td></tr><tr><td>How do you deploy a new service version safely?</td><td>Weighted canary routing or blue-green deployment.</td></tr><tr><td>What is north-south traffic?</td><td>Traffic crossing the system's external boundary.</td></tr><tr><td>What is east-west traffic?</td><td>Internal service-to-service traffic.</td></tr></tbody></table></div>
-        <p class="minor-heading"><strong>57. Recommended implementation roadmap</strong></p>
+        <p class="minor-heading"><strong>Recommended implementation roadmap</strong></p>
     </div>
     <div class="gpt-block"><div style="display:flex;flex-direction:column;color:rgb(13, 13, 13);font-size:16px;font-weight:400;line-height:26px;white-space:pre-line"><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">1</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">2</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">3</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">4</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">5</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">6</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">7</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">8</div></div><div style="display:flex;flex-direction:column;flex:1 1 0%;background-color:rgba(0, 0, 0, 0.1);width:1px"></div></div></div><div style="display:flex;align-items:stretch;gap:12px 12px"><div style="display:flex;flex-direction:column;align-items:center;flex:0 0 auto;width:30px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 auto;border-top:1px solid rgba(0, 0, 0, 0.1);border-right:1px solid rgba(0, 0, 0, 0.1);border-bottom:1px solid rgba(0, 0, 0, 0.1);border-left:1px solid rgba(0, 0, 0, 0.1);border-radius:9999px;width:28px;height:28px"><div style="font-size:14px;font-weight:500;line-height:20px">9</div></div></div></div></div></div>
     <div class="intro">
