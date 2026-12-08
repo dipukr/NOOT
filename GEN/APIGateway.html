@@ -14,7 +14,7 @@
 .intro p.minor-heading.minor-sub { font-size: 14px; letter-spacing: 0.3px; text-transform: none; color: #374151; }
 
 /* formulas are MathML, typeset by the browser itself; display formulas sit in the site's grey .math-display box */
-math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.1em; }
+math { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", math; font-size: 1.1em; }
 .intro p.math-display math { font-size: 1.15em; }
 
 /* source citations from the answer ("Home +1"), as small grey pills */
@@ -118,6 +118,12 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
 @media (prefers-reduced-motion: reduce) {
     .interactive .fill, .interactive .split > div, .interactive .flow-node { transition: none; }
 }
+
+/* compact code: tighter lines and box padding */
+.code-wrapper pre { line-height: 1.45; }
+.code-section > .code-wrapper { padding: 12px 18px; }
+.code-section > .code-label { padding: 8px 18px 0; }
+.code-section > .code-label + .code-wrapper { padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -143,8 +149,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
     <div class="intro">
         <p>Instead of exposing multiple backend addresses:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">https://users.example.com/users/101
 https://orders.example.com/orders/501
 https://payments.example.com/payments/901</code></pre>
@@ -153,8 +158,7 @@ https://payments.example.com/payments/901</code></pre>
     <div class="intro">
         <p>Clients communicate through one common address:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">https://api.example.com/users/101
 https://api.example.com/orders/501
 https://api.example.com/payments/901</code></pre>
@@ -185,8 +189,7 @@ https://api.example.com/payments/901</code></pre>
         <p class="minor-heading"><strong>What happens internally when a request arrives?</strong></p>
         <p>Consider this HTTP request:</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">GET /api/orders/501 HTTP/1.1
 Host: api.example.com
 Authorization: Bearer eyJhbGciOi...
@@ -208,8 +211,7 @@ Accept: application/json</code></pre>
         <p class="minor-heading"><strong>Core internal components</strong></p>
         <p>A gateway can be modeled using the following components:</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">class</span> <span class="code-class">ApiGateway</span> {
     <span class="code-class">Router</span> router;
     <span class="code-class">Authenticator</span> authenticator;
@@ -242,8 +244,7 @@ Accept: application/json</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><mi>R</mi><mi>o</mi><mi>u</mi><mi>t</mi><mi>e</mi><mo>=</mo><mo stretchy="false">(</mo><mi>P</mi><mi>r</mi><mi>e</mi><mi>d</mi><mi>i</mi><mi>c</mi><mi>a</mi><mi>t</mi><mi>e</mi><mo separator="true">,</mo><mtext>&nbsp;</mtext><mi>D</mi><mi>e</mi><mi>s</mi><mi>t</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>t</mi><mi>i</mi><mi>o</mi><mi>n</mi><mo separator="true">,</mo><mtext>&nbsp;</mtext><mi>F</mi><mi>i</mi><mi>l</mi><mi>t</mi><mi>e</mi><mi>r</mi><mi>s</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Route = (Predicate,\ Destination,\ Filters)</annotation></semantics></math></p>
         <p>Example:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Route ID:     order-service
 Predicate:    Path=/api/orders/**
 Destination:  http://order-service:8080
@@ -256,8 +257,7 @@ Filters:      Authentication, StripPrefix</code></pre>
         <p class="minor-heading minor-sub"><strong>Linear route matching</strong></p>
         <p>The simplest implementation stores routes in a list and checks each route sequentially.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">record</span> <span class="code-class">Route</span>(<span class="code-class">String</span> prefix, <span class="code-class">String</span> destination) {}
 
 <span class="code-keyword">class</span> <span class="code-class">Router</span> {
@@ -289,9 +289,8 @@ Filters:      Authentication, StripPrefix</code></pre>
         <p class="minor-heading minor-sub"><strong>Hash table routing</strong></p>
         <p>If routes require exact path matching, a <code>HashMap</code> provides a convenient solution.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java"><span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">String</span>&gt; routes = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">var</span> routes = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;<span class="code-class">String</span>, <span class="code-class">String</span>&gt;();
 
 routes.put(<span class="code-string">"/users"</span>, <span class="code-string">"http://localhost:8081"</span>);
 routes.put(<span class="code-string">"/orders"</span>, <span class="code-string">"http://localhost:8082"</span>);
@@ -310,13 +309,11 @@ routes.put(<span class="code-string">"/orders"</span>, <span class="code-string"
     <div class="intro">
         <p>Here is a simplified longest-prefix Trie in Java.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">import</span> java.util.<span class="code-class">HashMap</span>;
 <span class="code-keyword">import</span> java.util.<span class="code-class">Map</span>;
 
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">TrieRouter</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">class</span> <span class="code-class">Node</span> {
         <span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">Node</span>&gt; children = <span class="code-keyword">new</span> <span class="code-class">HashMap</span>&lt;&gt;();
         <span class="code-class">String</span> destination;
@@ -330,9 +327,7 @@ routes.put(<span class="code-string">"/orders"</span>, <span class="code-string"
         <span class="code-keyword">for</span> (<span class="code-class">String</span> part : path.split(<span class="code-string">"/"</span>)) {
             <span class="code-keyword">if</span> (part.isEmpty()) <span class="code-keyword">continue</span>;
 
-            current = current.children.computeIfAbsent(
-                part, key -&gt; <span class="code-keyword">new</span> <span class="code-class">Node</span>()
-            );
+            current = current.children.computeIfAbsent(part, key -&gt; <span class="code-keyword">new</span> <span class="code-class">Node</span>());
         }
 
         current.destination = destination;
@@ -358,21 +353,15 @@ routes.put(<span class="code-string">"/orders"</span>, <span class="code-string"
     }
 
     <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
-        <span class="code-class">TrieRouter</span> router = <span class="code-keyword">new</span> <span class="code-class">TrieRouter</span>();
+        <span class="code-keyword">var</span> router = <span class="code-keyword">new</span> <span class="code-class">TrieRouter</span>();
 
         router.addRoute(<span class="code-string">"/api/users"</span>, <span class="code-string">"user-service"</span>);
         router.addRoute(<span class="code-string">"/api/orders"</span>, <span class="code-string">"order-service"</span>);
-        router.addRoute(
-            <span class="code-string">"/api/orders/admin"</span>, <span class="code-string">"admin-service"</span>
-        );
+        router.addRoute(<span class="code-string">"/api/orders/admin"</span>, <span class="code-string">"admin-service"</span>);
 
-        <span class="code-class">System</span>.out.println(
-            router.match(<span class="code-string">"/api/orders/501"</span>)
-        );
+        <span class="code-class">System</span>.out.println(router.match(<span class="code-string">"/api/orders/501"</span>));
 
-        <span class="code-class">System</span>.out.println(
-            router.match(<span class="code-string">"/api/orders/admin/report"</span>)
-        );
+        <span class="code-class">System</span>.out.println(router.match(<span class="code-string">"/api/orders/admin/report"</span>));
     }
 }</code></pre>
         </div>
@@ -380,8 +369,7 @@ routes.put(<span class="code-string">"/orders"</span>, <span class="code-string"
     <div class="intro">
         <p>Output:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">order-service
 admin-service</code></pre>
         </div>
@@ -410,10 +398,8 @@ admin-service</code></pre>
         <p>The following example requires Java 21 or newer and no third-party dependencies. It uses virtual threads to simplify concurrent request handling.</p>
         <p><strong><strong>MiniGateway.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java">
-<span class="code-keyword">import</span> com.sun.net.httpserver.<span class="code-class">HttpServer</span>;
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">import</span> com.sun.net.httpserver.<span class="code-class">HttpServer</span>;
 <span class="code-keyword">import</span> com.sun.net.httpserver.<span class="code-class">HttpExchange</span>;
 
 <span class="code-keyword">import</span> java.io.<span class="code-class">IOException</span>;
@@ -425,7 +411,6 @@ admin-service</code></pre>
 <span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">Executors</span>;
 
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">MiniGateway</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">final</span> <span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">String</span>&gt; <span class="code-class">ROUTES</span> = <span class="code-class">Map</span>.of(
         <span class="code-string">"/users"</span>,  <span class="code-string">"http://localhost:8081"</span>,
         <span class="code-string">"/orders"</span>, <span class="code-string">"http://localhost:8082"</span>
@@ -447,14 +432,9 @@ admin-service</code></pre>
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">final</span> <span class="code-keyword">int</span> <span class="code-class">MAX_BODY</span> = <span class="code-number">1024</span> * <span class="code-number">1024</span>;
 
     <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">IOException</span> {
+        <span class="code-class">HttpServer</span> server = <span class="code-class">HttpServer</span>.create(<span class="code-keyword">new</span> <span class="code-class">InetSocketAddress</span>(<span class="code-string">"127.0.0.1"</span>, <span class="code-number">8080</span>), <span class="code-number">128</span>);
 
-        <span class="code-class">HttpServer</span> server = <span class="code-class">HttpServer</span>.create(
-            <span class="code-keyword">new</span> <span class="code-class">InetSocketAddress</span>(<span class="code-string">"127.0.0.1"</span>, <span class="code-number">8080</span>), <span class="code-number">128</span>
-        );
-
-        server.setExecutor(
-            <span class="code-class">Executors</span>.newVirtualThreadPerTaskExecutor()
-        );
+        server.setExecutor(<span class="code-class">Executors</span>.newVirtualThreadPerTaskExecutor());
 
         server.createContext(<span class="code-string">"/"</span>, <span class="code-class">MiniGateway</span>::handle);
         server.start();
@@ -464,7 +444,6 @@ admin-service</code></pre>
 
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> handle(<span class="code-class">HttpExchange</span> exchange)
             <span class="code-keyword">throws</span> <span class="code-class">IOException</span> {
-
         <span class="code-keyword">try</span> {
             forward(exchange);
         } <span class="code-keyword">finally</span> {
@@ -474,7 +453,6 @@ admin-service</code></pre>
 
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> forward(<span class="code-class">HttpExchange</span> exchange)
             <span class="code-keyword">throws</span> <span class="code-class">IOException</span> {
-
         <span class="code-class">URI</span> incoming = exchange.getRequestURI();
         <span class="code-class">String</span> path = incoming.getRawPath();
 
@@ -495,9 +473,7 @@ admin-service</code></pre>
 
         <span class="code-class">String</span> query = incoming.getRawQuery();
 
-        <span class="code-class">URI</span> target = <span class="code-class">URI</span>.create(
-            base + path + (query == <span class="code-keyword">null</span> ? <span class="code-string">""</span> : <span class="code-string">"?"</span> + query)
-        );
+        <span class="code-class">URI</span> target = <span class="code-class">URI</span>.create(base + path + (query == <span class="code-keyword">null</span> ? <span class="code-string">""</span> : <span class="code-string">"?"</span> + query));
 
         <span class="code-keyword">byte</span>[] body = exchange.getRequestBody()
             .readNBytes(<span class="code-class">MAX_BODY</span> + <span class="code-number">1</span>);
@@ -517,9 +493,7 @@ admin-service</code></pre>
                     : <span class="code-class">HttpRequest</span>.<span class="code-class">BodyPublishers</span>.ofByteArray(body)
             );
 
-        <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; requestExcluded = excludedHeaders(
-            exchange.getRequestHeaders()
-        );
+        <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; requestExcluded = excludedHeaders(exchange.getRequestHeaders());
 
         <span class="code-comment">// Forward end-to-end request headers.</span>
         exchange.getRequestHeaders().forEach((name, values) -&gt; {
@@ -537,10 +511,7 @@ admin-service</code></pre>
         <span class="code-class">HttpResponse</span>&lt;<span class="code-keyword">byte</span>[]&gt; response;
 
         <span class="code-keyword">try</span> {
-            response = <span class="code-class">CLIENT</span>.send(
-                builder.build(),
-                <span class="code-class">HttpResponse</span>.<span class="code-class">BodyHandlers</span>.ofByteArray()
-            );
+            response = <span class="code-class">CLIENT</span>.send(builder.build(), <span class="code-class">HttpResponse</span>.<span class="code-class">BodyHandlers</span>.ofByteArray());
         } <span class="code-keyword">catch</span> (<span class="code-class">HttpTimeoutException</span> e) {
             sendError(exchange, <span class="code-number">504</span>, <span class="code-string">"Upstream timeout"</span>);
             <span class="code-keyword">return</span>;
@@ -553,14 +524,11 @@ admin-service</code></pre>
             <span class="code-keyword">return</span>;
         }
 
-        <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; responseExcluded = excludedHeaders(
-            response.headers().map()
-        );
+        <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; responseExcluded = excludedHeaders(response.headers().map());
 
         <span class="code-comment">// Copy upstream response headers.</span>
         response.headers().map().forEach((name, values) -&gt; {
-            <span class="code-keyword">if</span> (!responseExcluded.contains(
-                    name.toLowerCase(<span class="code-class">Locale</span>.<span class="code-class">ROOT</span>))) {
+            <span class="code-keyword">if</span> (!responseExcluded.contains(name.toLowerCase(<span class="code-class">Locale</span>.<span class="code-class">ROOT</span>))) {
                 values.forEach(value -&gt;
                     exchange.getResponseHeaders()
                             .add(name, value)
@@ -575,28 +543,21 @@ admin-service</code></pre>
                 || status == <span class="code-number">204</span> || status == <span class="code-number">205</span>
                 || status == <span class="code-number">304</span>;
 
-        exchange.sendResponseHeaders(
-            status,
-            noBody ? -<span class="code-number">1</span> : response.body().length
-        );
+        exchange.sendResponseHeaders(status, noBody ? -<span class="code-number">1</span> : response.body().length);
 
         <span class="code-keyword">if</span> (!noBody) {
             exchange.getResponseBody().write(response.body());
         }
     }
 
-    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; excludedHeaders(
-            <span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt;&gt; headers) {
-
-        <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; excluded = <span class="code-keyword">new</span> <span class="code-class">HashSet</span>&lt;&gt;(<span class="code-class">EXCLUDED_HEADERS</span>);
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-class">Set</span>&lt;<span class="code-class">String</span>&gt; excludedHeaders(<span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt;&gt; headers) {
+        <span class="code-keyword">var</span> excluded = <span class="code-keyword">new</span> <span class="code-class">HashSet</span>&lt;<span class="code-class">String</span>&gt;(<span class="code-class">EXCLUDED_HEADERS</span>);
 
         headers.forEach((name, values) -&gt; {
             <span class="code-keyword">if</span> (name.equalsIgnoreCase(<span class="code-string">"Connection"</span>)) {
                 <span class="code-keyword">for</span> (<span class="code-class">String</span> value : values) {
                     <span class="code-keyword">for</span> (<span class="code-class">String</span> token : value.split(<span class="code-string">","</span>)) {
-                        excluded.add(
-                            token.trim().toLowerCase(<span class="code-class">Locale</span>.<span class="code-class">ROOT</span>)
-                        );
+                        excluded.add(token.trim().toLowerCase(<span class="code-class">Locale</span>.<span class="code-class">ROOT</span>));
                     }
                 }
             }
@@ -606,31 +567,20 @@ admin-service</code></pre>
     }
 
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-class">String</span> findDestination(<span class="code-class">String</span> path) {
-
         <span class="code-keyword">return</span> <span class="code-class">ROUTES</span>.entrySet().stream()
             .filter(entry -&gt;
                 path.equals(entry.getKey())
                 || path.startsWith(entry.getKey() + <span class="code-string">"/"</span>)
             )
-            .max(<span class="code-class">Comparator</span>.comparingInt(
-                entry -&gt; entry.getKey().length()
-            ))
+            .max(<span class="code-class">Comparator</span>.comparingInt(entry -&gt; entry.getKey().length()))
             .map(<span class="code-class">Map</span>.<span class="code-class">Entry</span>::getValue)
             .orElse(<span class="code-keyword">null</span>);
     }
 
-    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> sendError(
-            <span class="code-class">HttpExchange</span> exchange,
-            <span class="code-keyword">int</span> status,
-            <span class="code-class">String</span> message) <span class="code-keyword">throws</span> <span class="code-class">IOException</span> {
+    <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> sendError(<span class="code-class">HttpExchange</span> exchange, <span class="code-keyword">int</span> status, <span class="code-class">String</span> message) <span class="code-keyword">throws</span> <span class="code-class">IOException</span> {
+        <span class="code-keyword">byte</span>[] bytes = message.getBytes(java.nio.charset.<span class="code-class">StandardCharsets</span>.<span class="code-class">UTF_8</span>);
 
-        <span class="code-keyword">byte</span>[] bytes = message.getBytes(
-            java.nio.charset.<span class="code-class">StandardCharsets</span>.<span class="code-class">UTF_8</span>
-        );
-
-        exchange.getResponseHeaders().set(
-            <span class="code-string">"Content-Type"</span>, <span class="code-string">"text/plain; charset=UTF-8"</span>
-        );
+        exchange.getResponseHeaders().set(<span class="code-string">"Content-Type"</span>, <span class="code-string">"text/plain; charset=UTF-8"</span>);
 
         <span class="code-keyword">if</span> (exchange.getRequestMethod().equals(<span class="code-string">"HEAD"</span>)) {
             exchange.sendResponseHeaders(status, -<span class="code-number">1</span>);
@@ -646,26 +596,19 @@ admin-service</code></pre>
         <p class="minor-heading minor-sub"><strong>Create two test microservices</strong></p>
         <p><strong><strong>Backend.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java">
-<span class="code-keyword">import</span> com.sun.net.httpserver.<span class="code-class">HttpServer</span>;
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">import</span> com.sun.net.httpserver.<span class="code-class">HttpServer</span>;
 <span class="code-keyword">import</span> java.net.<span class="code-class">InetSocketAddress</span>;
 <span class="code-keyword">import</span> java.nio.charset.<span class="code-class">StandardCharsets</span>;
 
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">Backend</span> {
-
     <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
-
         <span class="code-keyword">int</span> port = <span class="code-class">Integer</span>.parseInt(args[<span class="code-number">0</span>]);
         <span class="code-class">String</span> service = args[<span class="code-number">1</span>];
 
-        <span class="code-class">HttpServer</span> server = <span class="code-class">HttpServer</span>.create(
-            <span class="code-keyword">new</span> <span class="code-class">InetSocketAddress</span>(<span class="code-string">"127.0.0.1"</span>, port), <span class="code-number">0</span>
-        );
+        <span class="code-class">HttpServer</span> server = <span class="code-class">HttpServer</span>.create(<span class="code-keyword">new</span> <span class="code-class">InetSocketAddress</span>(<span class="code-string">"127.0.0.1"</span>, port), <span class="code-number">0</span>);
 
         server.createContext(<span class="code-string">"/"</span>, exchange -&gt; {
-
             <span class="code-class">String</span> response = <span class="code-string">""</span>"
                 {<span class="code-string">"service"</span>:<span class="code-string">"%s"</span>,<span class="code-string">"status"</span>:<span class="code-string">"success"</span>}
                 <span class="code-string">""</span>".formatted(service);
@@ -673,9 +616,7 @@ admin-service</code></pre>
             <span class="code-keyword">byte</span>[] bytes =
                 response.getBytes(<span class="code-class">StandardCharsets</span>.<span class="code-class">UTF_8</span>);
 
-            exchange.getResponseHeaders().set(
-                <span class="code-string">"Content-Type"</span>, <span class="code-string">"application/json"</span>
-            );
+            exchange.getResponseHeaders().set(<span class="code-string">"Content-Type"</span>, <span class="code-string">"application/json"</span>);
 
             exchange.sendResponseHeaders(<span class="code-number">200</span>, bytes.length);
             exchange.getResponseBody().write(bytes);
@@ -692,49 +633,41 @@ admin-service</code></pre>
     <div class="intro">
         <p>Compile the programs:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">javac MiniGateway.java Backend.java</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>Run the following commands in three separate terminals:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">java Backend 8081 UserService</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">java Backend 8082 OrderService</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">java MiniGateway</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>Now send requests:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">curl http://localhost:8080/users/101</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">JSON</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-json">{"service":"UserService","status":"success"}</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">curl http://localhost:8080/orders/501</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">JSON</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-json">{"service":"OrderService","status":"success"}</code></pre>
         </div>
     </div>
@@ -753,16 +686,14 @@ admin-service</code></pre>
         <p>Spring Cloud Gateway's WebFlux server uses Reactor and Reactor Netty. It can manage many simultaneous network operations without maintaining a dedicated platform thread for every request.</p>
         <p>Never perform long blocking operations directly on a reactive event-loop thread.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-comment">// Bad: blocks the event-loop thread.</span>
 <span class="code-class">Thread</span>.sleep(<span class="code-number">1000</span>);
 
 <span class="code-keyword">return</span> chain.filter(exchange);</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-comment">// Non-blocking delay (illustrative).</span>
 <span class="code-keyword">return</span> <span class="code-class">Mono</span>.delay(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">1</span>))
            .then(chain.filter(exchange));</code></pre>
@@ -777,8 +708,7 @@ admin-service</code></pre>
         <p class="minor-heading"><strong>Why is load balancing necessary?</strong></p>
         <p>A single microservice may have multiple running instances.</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Order Service
     Instance A — 10.0.1.11:8080
     Instance B — 10.0.1.12:8080
@@ -791,13 +721,11 @@ admin-service</code></pre>
         <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Algorithm</th><th>Selection strategy</th><th>Suitable for</th></tr></thead><tbody><tr><td>Round robin</td><td>Sequential rotation</td><td>Similar servers</td></tr><tr><td>Weighted round robin</td><td>Proportional to server weights</td><td>Different server capacities</td></tr><tr><td>Random</td><td>Randomly select an instance</td><td>Simple distributed balancing</td></tr><tr><td>Least connections</td><td>Select least active server</td><td>Long-lived connections</td></tr><tr><td>Least outstanding requests</td><td>Select least busy instance</td><td>Variable request durations</td></tr><tr><td>Consistent hashing</td><td>Hash client or resource key</td><td>Affinity and distributed caches</td></tr><tr><td>Power of two choices</td><td>Compare two randomly selected instances</td><td>Scalable load-aware routing</td></tr><tr><td>EWMA latency</td><td>Prefer low estimated latency</td><td>Latency-sensitive services</td></tr></tbody></table></div>
         <p class="minor-heading minor-sub"><strong>Round-robin implementation in Java</strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">import</span> java.util.<span class="code-class">List</span>;
 <span class="code-keyword">import</span> java.util.concurrent.atomic.<span class="code-class">AtomicInteger</span>;
 
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RoundRobinLoadBalancer</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">List</span>&lt;<span class="code-class">String</span>&gt; servers;
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">AtomicInteger</span> counter = <span class="code-keyword">new</span> <span class="code-class">AtomicInteger</span>();
 
@@ -810,9 +738,7 @@ admin-service</code></pre>
     }
 
     <span class="code-keyword">public</span> <span class="code-class">String</span> nextServer() {
-        <span class="code-keyword">int</span> index = counter.getAndUpdate(
-            i -&gt; (i + <span class="code-number">1</span>) % servers.size()
-        );
+        <span class="code-keyword">int</span> index = counter.getAndUpdate(i -&gt; (i + <span class="code-number">1</span>) % servers.size());
 
         <span class="code-keyword">return</span> servers.get(index);
     }
@@ -822,11 +748,8 @@ admin-service</code></pre>
     <div class="intro">
         <p>Usage:</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java"><span class="code-keyword">var</span> lb = <span class="code-keyword">new</span> <span class="code-class">RoundRobinLoadBalancer</span>(
-    <span class="code-class">List</span>.of(<span class="code-string">"Server-A"</span>, <span class="code-string">"Server-B"</span>, <span class="code-string">"Server-C"</span>)
-);
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">var</span> lb = <span class="code-keyword">new</span> <span class="code-class">RoundRobinLoadBalancer</span>(<span class="code-class">List</span>.of(<span class="code-string">"Server-A"</span>, <span class="code-string">"Server-B"</span>, <span class="code-string">"Server-C"</span>));
 
 <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">6</span>; i++) {
     <span class="code-class">System</span>.out.println(lb.nextServer());
@@ -836,8 +759,7 @@ admin-service</code></pre>
     <div class="intro">
         <p>Output:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Server-A
 Server-B
 Server-C
@@ -872,16 +794,13 @@ Server-C</code></pre>
         <p class="math-display"><math display="block"><semantics><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>w</mi><mi>i</mi></msub><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msub><mi>w</mi><mi>j</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">P_i=\frac{w_i}{\sum_{j=1}^{N}w_j}</annotation></semantics></math></p>
         <p>A smooth weighted round-robin algorithm avoids sending all five requests to A consecutively.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">WeightedRoundRobin</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-keyword">int</span>[] weights;
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-keyword">long</span>[] current;
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-keyword">long</span> totalWeight;
 
     <span class="code-keyword">public</span> <span class="code-class">WeightedRoundRobin</span>(<span class="code-keyword">int</span>... weights) {
-
         <span class="code-keyword">if</span> (weights.length == <span class="code-number">0</span>) {
             <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">IllegalArgumentException</span>();
         }
@@ -902,7 +821,6 @@ Server-C</code></pre>
     }
 
     <span class="code-keyword">public</span> <span class="code-keyword">synchronized</span> <span class="code-keyword">int</span> next() {
-
         <span class="code-keyword">int</span> selected = <span class="code-number">0</span>;
 
         <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; weights.length; i++) {
@@ -943,8 +861,7 @@ Server-C</code></pre>
         <p>Common approaches include Netflix Eureka, Consul, Kubernetes Services and DNS-based discovery.</p>
         <p>A gateway might configure its destination as:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">lb://ORDER-SERVICE</code></pre>
         </div>
     </div>
@@ -959,8 +876,7 @@ Server-C</code></pre>
         <p>Rate limiting restricts how frequently a client can access an API.</p>
         <p>For example:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Free users:       100 requests/minute
 Premium users:   1000 requests/minute
 Login endpoint:     5 requests/minute
@@ -970,15 +886,13 @@ Payment endpoint:  10 requests/second</code></pre>
     <div class="intro">
         <p>When the quota is exceeded, the gateway commonly returns:</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">HTTP/1.1 429 Too Many Requests
 Retry-After: 10
 Content-Type: application/json</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">JSON</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-json">{
   "error": "RATE_LIMIT_EXCEEDED",
   "message": "Too many requests"
@@ -992,8 +906,7 @@ Content-Type: application/json</code></pre>
         <p class="minor-heading"><strong>Fixed window counter</strong></p>
         <p>Suppose the limit is 100 requests per minute.</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">12:00:00–12:00:59 → Maximum 100 requests
 12:01:00–12:01:59 → Maximum 100 requests</code></pre>
         </div>
@@ -1034,10 +947,8 @@ Content-Type: application/json</code></pre>
         <p>Try sending a burst of 10 requests twice without advancing the clock. With the default configuration, the first burst succeeds and the second is rejected. Advance the clock by one second, and three more requests become available.</p>
         <p class="minor-heading minor-sub"><strong>Java token bucket implementation</strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">public</span> <span class="code-keyword">final</span> <span class="code-keyword">class</span> <span class="code-class">TokenBucket</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-keyword">double</span> capacity;
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-keyword">double</span> refillPerSecond;
 
@@ -1045,7 +956,6 @@ Content-Type: application/json</code></pre>
     <span class="code-keyword">private</span> <span class="code-keyword">long</span> lastRefillNanos;
 
     <span class="code-keyword">public</span> <span class="code-class">TokenBucket</span>(<span class="code-keyword">double</span> capacity, <span class="code-keyword">double</span> refillPerSecond) {
-
         <span class="code-keyword">if</span> (!<span class="code-class">Double</span>.isFinite(capacity)
                 || !<span class="code-class">Double</span>.isFinite(refillPerSecond)
                 || capacity &lt;= <span class="code-number">0</span> || refillPerSecond &lt;= <span class="code-number">0</span>) {
@@ -1059,22 +969,17 @@ Content-Type: application/json</code></pre>
     }
 
     <span class="code-keyword">private</span> <span class="code-keyword">void</span> refill() {
-
         <span class="code-keyword">long</span> now = <span class="code-class">System</span>.nanoTime();
 
         <span class="code-keyword">double</span> elapsedSeconds =
             (now - lastRefillNanos) / <span class="code-number">1_000_000_000.0</span>;
 
-        tokens = <span class="code-class">Math</span>.min(
-            capacity,
-            tokens + elapsedSeconds * refillPerSecond
-        );
+        tokens = <span class="code-class">Math</span>.min(capacity, tokens + elapsedSeconds * refillPerSecond);
 
         lastRefillNanos = now;
     }
 
     <span class="code-keyword">public</span> <span class="code-keyword">synchronized</span> <span class="code-keyword">boolean</span> allowRequest() {
-
         refill();
 
         <span class="code-keyword">if</span> (tokens &lt; <span class="code-number">1.0</span>) {
@@ -1091,12 +996,10 @@ Content-Type: application/json</code></pre>
     <div class="intro">
         <p>Usage:</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java"><span class="code-class">TokenBucket</span> limiter = <span class="code-keyword">new</span> <span class="code-class">TokenBucket</span>(<span class="code-number">10</span>, <span class="code-number">3</span>);
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">var</span> limiter = <span class="code-keyword">new</span> <span class="code-class">TokenBucket</span>(<span class="code-number">10</span>, <span class="code-number">3</span>);
 
 <span class="code-keyword">for</span> (<span class="code-keyword">int</span> i = <span class="code-number">0</span>; i &lt; <span class="code-number">15</span>; i++) {
-
     <span class="code-keyword">if</span> (limiter.allowRequest()) {
         <span class="code-class">System</span>.out.println(<span class="code-string">"Request accepted"</span>);
     } <span class="code-keyword">else</span> {
@@ -1133,8 +1036,7 @@ Content-Type: application/json</code></pre>
         <p>Each gateway consults a shared Redis-backed limiter.</p>
         <p>The following sequence must be atomic:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Read existing token count and timestamp
         ↓
 Calculate newly replenished tokens
@@ -1150,11 +1052,8 @@ Save updated state</code></pre>
         <p>Otherwise, two gateway instances could read the same token count and both incorrectly accept a request.</p>
         <p>A simplified fixed-window Redis Lua script demonstrates atomic check-and-update logic:</p>
     </div>
-    <div class="section code-section"><span class="code-label">LUA</span>
-        <div class="code-wrapper">
-<pre><code class="language-lua">local current = tonumber(
-    redis.call('GET', KEYS[1]) or '0'
-)
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-lua">local current = tonumber(redis.call('GET', KEYS[1]) or '0')
 
 local limit = tonumber(ARGV[1])
 local ttl = tonumber(ARGV[2])
@@ -1197,16 +1096,14 @@ return 1</code></pre>
     <div class="intro">
         <p>A JWT consists of three dot-separated sections:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">HEADER.PAYLOAD.SIGNATURE</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>Example payload:</p>
     </div>
-    <div class="section code-section"><span class="code-label">JSON</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-json">{
   "sub": "user-101",
   "iss": "https://auth.example.com",
@@ -1233,8 +1130,7 @@ return 1</code></pre>
     <div class="intro">
         <p>Consider a request:</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">GET /orders/501
 Authorization: Bearer &lt;access-token&gt;</code></pre>
         </div>
@@ -1298,8 +1194,7 @@ Authorization: Bearer &lt;access-token&gt;</code></pre>
         <p class="minor-heading"><strong>Bulkhead pattern</strong></p>
         <p>A bulkhead prevents one failing backend from consuming all available gateway resources.</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Product Service pool: 200 concurrent requests
 Order Service pool:   100 concurrent requests
 Payment Service pool:  50 concurrent requests</code></pre>
@@ -1316,8 +1211,7 @@ Payment Service pool:  50 concurrent requests</code></pre>
         <p>Many APIs return data that does not change frequently.</p>
         <p>For example:</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">GET /api/products/101
 GET /api/categories
 GET /api/countries</code></pre>
@@ -1331,8 +1225,7 @@ GET /api/countries</code></pre>
         <p>Common caching strategies include TTL-based expiration, HTTP cache-control headers, conditional requests using ETags, stale-while-revalidate and explicit cache invalidation.</p>
         <p>Cache keys must account for all relevant dimensions of the response:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">HTTP method
 + normalized URL
 + relevant query parameters
@@ -1356,8 +1249,7 @@ GET /api/countries</code></pre>
         <p class="minor-heading"><strong>Response aggregation</strong></p>
         <p>Suppose an e-commerce mobile application needs to display:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">Product details
 Product price
 Available stock
@@ -1380,8 +1272,7 @@ Customer reviews</code></pre>
     <div class="intro">
         <p class="minor-heading minor-sub"><strong>Spring WebFlux implementation</strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">record</span> <span class="code-class">ProductDetails</span>(
     <span class="code-class">Product</span> product,
     <span class="code-class">Price</span> price,
@@ -1391,7 +1282,6 @@ Customer reviews</code></pre>
 
 <span class="code-annotation">@Service</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">ProductAggregationService</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">WebClient</span> client;
 
     <span class="code-keyword">public</span> <span class="code-class">ProductAggregationService</span>(<span class="code-class">WebClient</span>.<span class="code-class">Builder</span> builder) {
@@ -1399,7 +1289,6 @@ Customer reviews</code></pre>
     }
 
     <span class="code-keyword">public</span> <span class="code-class">Mono</span>&lt;<span class="code-class">ProductDetails</span>&gt; getDetails(<span class="code-keyword">long</span> id) {
-
         <span class="code-class">Mono</span>&lt;<span class="code-class">Product</span>&gt; product = client.get()
             .uri(<span class="code-string">"http://product-service/products/{id}"</span>, id)
             .retrieve()
@@ -1424,12 +1313,7 @@ Customer reviews</code></pre>
             .onErrorReturn(<span class="code-class">List</span>.of());
 
         <span class="code-keyword">return</span> <span class="code-class">Mono</span>.zip(product, price, inventory, reviews)
-            .map(tuple -&gt; <span class="code-keyword">new</span> <span class="code-class">ProductDetails</span>(
-                tuple.getT1(),
-                tuple.getT2(),
-                tuple.getT3(),
-                tuple.getT4()
-            ))
+            .map(tuple -&gt; <span class="code-keyword">new</span> <span class="code-class">ProductDetails</span>(tuple.getT1(), tuple.getT2(), tuple.getT3(), tuple.getT4()))
             .timeout(<span class="code-class">Duration</span>.ofSeconds(<span class="code-number">1</span>));
     }
 }</code></pre>
@@ -1465,10 +1349,8 @@ Customer reviews</code></pre>
         <p class="minor-heading minor-sub"><strong>Maven dependencies</strong></p>
         <p><strong><strong>pom.xml</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">XML</span>
-        <div class="code-wrapper">
-<pre><code class="language-xml">
-&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-xml">&lt;project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="
             http://maven.apache.org/POM/4.0.0
@@ -1572,8 +1454,7 @@ Customer reviews</code></pre>
         <p>The starter names are appropriate to the selected generation. Spring Boot 4 renamed the OAuth2 resource-server starter, and newer Spring Cloud Gateway releases use a WebFlux-specific server starter. <span class="citation" title="docs.spring.io">Home +1</span></p>
         <p class="minor-heading minor-sub"><strong>Main application</strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">package</span> com.example.gateway;
 
 <span class="code-keyword">import</span> org.springframework.boot.<span class="code-class">SpringApplication</span>;
@@ -1581,7 +1462,6 @@ Customer reviews</code></pre>
 
 <span class="code-annotation">@SpringBootApplication</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">GatewayApplication</span> {
-
     <span class="code-keyword">public</span> <span class="code-keyword">static</span> <span class="code-keyword">void</span> main(<span class="code-class">String</span>[] args) {
         <span class="code-class">SpringApplication</span>.run(<span class="code-class">GatewayApplication</span>.<span class="code-keyword">class</span>, args);
     }
@@ -1592,10 +1472,8 @@ Customer reviews</code></pre>
         <p class="minor-heading minor-sub"><strong>Routing and gateway configuration</strong></p>
         <p><strong><strong>application.yml</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">YAML</span>
-        <div class="code-wrapper">
-<pre><code class="language-yaml">
-server:
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-yaml">server:
   port: 8080
   shutdown: graceful
   max-http-request-header-size: 16KB
@@ -1756,10 +1634,8 @@ management:
         <p class="minor-heading"><strong>Spring Security JWT implementation</strong></p>
         <p><strong><strong>SecurityConfig.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java">
-<span class="code-keyword">package</span> com.example.gateway.config;
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">package</span> com.example.gateway.config;
 
 <span class="code-keyword">import</span> org.springframework.context.annotation.<span class="code-class">Bean</span>;
 <span class="code-keyword">import</span> org.springframework.context.annotation.<span class="code-class">Configuration</span>;
@@ -1774,11 +1650,8 @@ management:
 <span class="code-annotation">@Configuration</span>
 <span class="code-annotation">@EnableWebFluxSecurity</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SecurityConfig</span> {
-
     <span class="code-annotation">@Bean</span>
-    <span class="code-class">SecurityWebFilterChain</span> securityFilterChain(
-            <span class="code-class">ServerHttpSecurity</span> http) {
-
+    <span class="code-class">SecurityWebFilterChain</span> securityFilterChain(<span class="code-class">ServerHttpSecurity</span> http) {
         <span class="code-keyword">return</span> http
 
             <span class="code-comment">// Appropriate for a stateless Bearer-token API.</span>
@@ -1830,8 +1703,7 @@ management:
         <p class="minor-heading"><strong>User-based distributed rate limiter</strong></p>
         <p><strong><strong>RateLimitConfig.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">package</span> com.example.gateway.config;
 
 <span class="code-keyword">import</span> java.security.<span class="code-class">Principal</span>;
@@ -1842,10 +1714,8 @@ management:
 
 <span class="code-annotation">@Configuration</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RateLimitConfig</span> {
-
     <span class="code-annotation">@Bean</span>
     <span class="code-class">KeyResolver</span> userKeyResolver() {
-
         <span class="code-keyword">return</span> exchange -&gt;
             exchange.getPrincipal()
                 .map(<span class="code-class">Principal</span>::getName);
@@ -1858,8 +1728,7 @@ management:
         <p>Spring Security's JWT authentication normally uses the token subject as its principal name.</p>
         <p>For a multi-tenant or multi-issuer system, use a validated composite identity such as:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">issuer + tenant-id + subject</code></pre>
         </div>
     </div>
@@ -1870,10 +1739,8 @@ management:
         <p>Spring Cloud Gateway allows you to implement filters that execute before and after a proxied request.</p>
         <p><strong><strong>RequestLoggingFilter.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
-<pre><code class="language-java">
-<span class="code-keyword">package</span> com.example.gateway.filter;
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">package</span> com.example.gateway.filter;
 
 <span class="code-keyword">import</span> java.util.<span class="code-class">UUID</span>;
 <span class="code-keyword">import</span> java.util.concurrent.<span class="code-class">TimeUnit</span>;
@@ -1899,17 +1766,12 @@ management:
 <span class="code-annotation">@Component</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RequestLoggingFilter</span>
         <span class="code-keyword">implements</span> <span class="code-class">GlobalFilter</span>, <span class="code-class">Ordered</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">static</span> <span class="code-keyword">final</span> <span class="code-class">Logger</span> log =
         <span class="code-class">LoggerFactory</span>.getLogger(<span class="code-class">RequestLoggingFilter</span>.<span class="code-keyword">class</span>);
 
     <span class="code-annotation">@Override</span>
-    <span class="code-keyword">public</span> <span class="code-class">Mono</span>&lt;<span class="code-class">Void</span>&gt; filter(
-            <span class="code-class">ServerWebExchange</span> exchange,
-            <span class="code-class">GatewayFilterChain</span> chain) {
-
+    <span class="code-keyword">public</span> <span class="code-class">Mono</span>&lt;<span class="code-class">Void</span>&gt; filter(<span class="code-class">ServerWebExchange</span> exchange, <span class="code-class">GatewayFilterChain</span> chain) {
         <span class="code-keyword">return</span> <span class="code-class">Mono</span>.defer(() -&gt; {
-
             <span class="code-keyword">long</span> start = <span class="code-class">System</span>.nanoTime();
 
             <span class="code-class">String</span> requestId = <span class="code-class">UUID</span>.randomUUID().toString();
@@ -1924,9 +1786,7 @@ management:
             exchange.getResponse().getHeaders()
                 .set(<span class="code-string">"X-Request-Id"</span>, requestId);
 
-            <span class="code-class">Route</span> route = exchange.getAttribute(
-                <span class="code-class">GATEWAY_ROUTE_ATTR</span>
-            );
+            <span class="code-class">Route</span> route = exchange.getAttribute(<span class="code-class">GATEWAY_ROUTE_ATTR</span>);
 
             <span class="code-class">String</span> routeId =
                 route == <span class="code-keyword">null</span> ? <span class="code-string">"unknown"</span> : route.getId();
@@ -1934,7 +1794,6 @@ management:
             <span class="code-keyword">return</span> chain.filter(
                 exchange.mutate().request(request).build()
             ).doFinally(signal -&gt; {
-
                 <span class="code-keyword">long</span> elapsedMs = <span class="code-class">TimeUnit</span>.<span class="code-class">NANOSECONDS</span>
                     .toMillis(<span class="code-class">System</span>.nanoTime() - start);
 
@@ -1965,8 +1824,7 @@ management:
     <div class="intro">
         <p>Example log:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">requestId=8c12...
 route=order-service
 method=GET
@@ -1983,16 +1841,13 @@ outcome=onComplete</code></pre>
     <div class="intro">
         <p>A filter can be conceptualized as:</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-class">Mono</span>&lt;<span class="code-class">Void</span>&gt; filter(exchange, chain) {
-
     <span class="code-comment">// Pre-processing</span>
     validateRequest(exchange);
 
     <span class="code-keyword">return</span> chain.filter(exchange)
         .then(<span class="code-class">Mono</span>.fromRunnable(() -&gt; {
-
             <span class="code-comment">// Post-processing on successful completion</span>
             processResponse(exchange);
         }));
@@ -2004,8 +1859,7 @@ outcome=onComplete</code></pre>
         <p class="minor-heading"><strong>Circuit breaker fallback controller</strong></p>
         <p><strong><strong>FallbackController.java</strong></strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">package</span> com.example.gateway.controller;
 
 <span class="code-keyword">import</span> java.util.<span class="code-class">Map</span>;
@@ -2017,10 +1871,8 @@ outcome=onComplete</code></pre>
 
 <span class="code-annotation">@RestController</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">FallbackController</span> {
-
     <span class="code-annotation">@RequestMapping</span>(<span class="code-string">"/fallback/orders"</span>)
     <span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;<span class="code-class">Map</span>&lt;<span class="code-class">String</span>, <span class="code-class">Object</span>&gt;&gt; orderFallback() {
-
         <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>
             .status(<span class="code-class">HttpStatus</span>.<span class="code-class">SERVICE_UNAVAILABLE</span>)
             .header(<span class="code-string">"Cache-Control"</span>, <span class="code-string">"no-store"</span>)
@@ -2036,14 +1888,12 @@ outcome=onComplete</code></pre>
     <div class="intro">
         <p>Response:</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">HTTP/1.1 503 Service Unavailable
 Content-Type: application/json</code></pre>
         </div>
     </div>
-    <div class="section code-section"><span class="code-label">JSON</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-json">{
   "error": "ORDER_SERVICE_UNAVAILABLE",
   "message": "Order service is temporarily unavailable"
@@ -2056,23 +1906,18 @@ Content-Type: application/json</code></pre>
         <p class="minor-heading"><strong>Alternative Java-based route configuration</strong></p>
         <p>Instead of YAML, Spring Cloud Gateway supports a fluent Java DSL.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@Configuration</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">GatewayRoutes</span> {
-
     <span class="code-annotation">@Bean</span>
     <span class="code-class">RouteLocator</span> customRoutes(<span class="code-class">RouteLocatorBuilder</span> builder) {
-
         <span class="code-keyword">return</span> builder.routes()
 
             .route(<span class="code-string">"user-service"</span>, route -&gt; route
                 .path(<span class="code-string">"/api/users/**"</span>)
                 .filters(filter -&gt; filter
                     .stripPrefix(<span class="code-number">1</span>)
-                    .addResponseHeader(
-                        <span class="code-string">"X-Served-By"</span>, <span class="code-string">"api-gateway"</span>
-                    )
+                    .addResponseHeader(<span class="code-string">"X-Served-By"</span>, <span class="code-string">"api-gateway"</span>)
                 )
                 .uri(<span class="code-string">"http://localhost:8081"</span>)
             )
@@ -2083,9 +1928,7 @@ Content-Type: application/json</code></pre>
                     .stripPrefix(<span class="code-number">1</span>)
                     .circuitBreaker(config -&gt; config
                         .setName(<span class="code-string">"orderCircuitBreaker"</span>)
-                        .setFallbackUri(
-                            <span class="code-string">"forward:/fallback/orders"</span>
-                        )
+                        .setFallbackUri(<span class="code-string">"forward:/fallback/orders"</span>)
                     )
                 )
                 .uri(<span class="code-string">"http://localhost:8082"</span>)
@@ -2101,8 +1944,7 @@ Content-Type: application/json</code></pre>
         <p class="minor-heading"><strong>Running and testing the Spring Boot example</strong></p>
         <p>Start Redis locally using Docker:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">docker run --rm --name gateway-redis \
   -p 127.0.0.1:6379:6379 redis:7-alpine</code></pre>
         </div>
@@ -2112,8 +1954,7 @@ Content-Type: application/json</code></pre>
         <p>Configure your actual OAuth2 identity provider's issuer URL and obtain an access token issued for <code>commerce-api</code> with the required scopes.</p>
         <p>Then start the gateway:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">mvn spring-boot:run</code></pre>
         </div>
     </div>
@@ -2121,16 +1962,14 @@ Content-Type: application/json</code></pre>
         <p>The following commands use Bash syntax. In PowerShell, environment variables use <code>$env:VARIABLE_NAME</code>, and you may need to use <code>curl.exe</code>.</p>
         <p>Public product request:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">curl -i http://localhost:8080/api/products/201</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>Authenticated order request:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">curl -i http://localhost:8080/api/orders/501 \
   -H "Authorization: Bearer $TOKEN"</code></pre>
         </div>
@@ -2138,8 +1977,7 @@ Content-Type: application/json</code></pre>
     <div class="intro">
         <p>Rate-limit test:</p>
     </div>
-    <div class="section code-section"><span class="code-label">BASH</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-bash">for i in $(seq 1 20); do
   curl -s -o /dev/null -w "%{http_code}\n" \
     -H "Authorization: Bearer $TOKEN" \
@@ -2163,8 +2001,7 @@ done</code></pre>
     <div class="intro">
         <p>Spring Cloud Gateway weighted route configuration:</p>
     </div>
-    <div class="section code-section"><span class="code-label">YAML</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-yaml">spring:
   cloud:
     gateway:
@@ -2202,8 +2039,7 @@ done</code></pre>
         <p class="minor-heading"><strong>API versioning</strong></p>
         <p>API Gateway can route different versions of an API to separate implementations.</p>
     </div>
-    <div class="section code-section"><span class="code-label">PLAIN TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-plain-text">/api/v1/orders → Order Service V1
 /api/v2/orders → Order Service V2</code></pre>
         </div>
@@ -2322,8 +2158,7 @@ done</code></pre>
         <p class="minor-heading"><strong>Kubernetes deployment example</strong></p>
         <p>The following is a deployment template for the Spring Boot gateway.</p>
     </div>
-    <div class="section code-section"><span class="code-label">YAML</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-yaml">apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -2413,8 +2248,7 @@ spec:
     <div class="intro">
         <p>Kubernetes Service:</p>
     </div>
-    <div class="section code-section"><span class="code-label">YAML</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-yaml">apiVersion: v1
 kind: Service
 metadata:
@@ -2432,8 +2266,7 @@ spec:
     <div class="intro">
         <p>Horizontal Pod Autoscaler:</p>
     </div>
-    <div class="section code-section"><span class="code-label">YAML</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-yaml">apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -2472,8 +2305,7 @@ spec:
         <p class="minor-heading"><strong>Distributed tracing</strong></p>
         <p>A request passing through several microservices should retain its trace context.</p>
     </div>
-    <div class="section code-section"><span class="code-label">HTTP</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-http">traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01</code></pre>
         </div>
     </div>
@@ -2493,26 +2325,15 @@ spec:
     <div class="intro">
         <p>A Prometheus query for overall p95 gateway latency, assuming the expected Micrometer metric naming and histogram configuration:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PROMQL</span>
-        <div class="code-wrapper">
-<pre><code class="language-promql">histogram_quantile(
-  0.95,
-  sum by (le) (
-    rate(
-      spring_cloud_gateway_requests_seconds_bucket[5m]
-    )
-  )
-)</code></pre>
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-promql">histogram_quantile(0.95, sum by (le) (rate(spring_cloud_gateway_requests_seconds_bucket[5m])))</code></pre>
         </div>
     </div>
     <div class="intro">
         <p>Request throughput:</p>
     </div>
-    <div class="section code-section"><span class="code-label">PROMQL</span>
-        <div class="code-wrapper">
-<pre><code class="language-promql">sum(
-  rate(spring_cloud_gateway_requests_seconds_count[5m])
-)</code></pre>
+    <div class="section code-section"><div class="code-wrapper">
+<pre><code class="language-promql">sum(rate(spring_cloud_gateway_requests_seconds_count[5m]))</code></pre>
         </div>
     </div>
     <div class="intro">
@@ -2910,18 +2731,6 @@ const T = (x, y, s, attrs) => '<text x="' + x + '" y="' + y + '" ' + (attrs || '
   draw();
 })();
 
-// Copy buttons on code blocks; the clipboard fallback also works for local files.
-document.querySelectorAll('.code-section pre').forEach(pre => {
-  const button = document.createElement('button');
-  button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
-  pre.closest('.code-section').appendChild(button);
-  button.addEventListener('click', async () => {
-    const value = pre.innerText;
-    try { await navigator.clipboard.writeText(value); }
-    catch (e) { const area = document.createElement('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); }
-    button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 1400);
-  });
-});
 </script>
 </body>
 </html>

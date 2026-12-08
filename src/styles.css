@@ -80,7 +80,20 @@ br {
 .intro li { margin: 2px 0; }
 
 /* formulas, styled like rendered TeX: serif face, italic variables, upright digits and arrows */
-.math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif; font-size: 1.12em; white-space: nowrap; }
+/* Latin Modern Math: the maths font of Computer Modern / CMU Serif, used by every formula on the site */
+@font-face { font-family: "Latin Modern Math"; src: url("../static/fonts/latinmodern-math.otf") format("opentype"); font-display: swap; }
+.math { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.12em; white-space: nowrap; }
+math { font-family: "Latin Modern Math", math; font-size: 1.15em; }   /* its letters are small at 1em next to the page text */
+.katex math { font-size: 1em; }   /* KaTeX already enlarges its formulas (1.21em) */
+/* KaTeX pages: show KaTeX's MathML (set in Latin Modern Math) instead of its HTML rendering in KaTeX's own fonts */
+.katex .katex-mathml.katex-mathml { position: static; clip: auto; width: auto; height: auto; padding: 0; border: 0; overflow: visible; }
+.katex .katex-html.katex-html, .katex-display > .katex > .katex-html.katex-html { display: none; }   /* doubled class: outranks katex.min.css, which loads after this file */
+.katex-display > .katex { display: block; text-align: center; }
+.katex-display > .katex > .katex-mathml > math { display: block math; }
+/* matrix and cases cells: Chrome ignores text-align inside <mtd>, justify-items aligns them as TeX does */
+mtd { justify-items: center; }
+mtd[columnalign="left"], mtable[columnalign^="left"] > mtr > mtd { justify-items: start; }
+mtd[columnalign="right"], mtable[columnalign^="right"] > mtr > mtd { justify-items: end; }
 .math i { font-style: italic; }
 .math sub { font-size: 0.7em; }
 /* display formulas: a box exactly like .code-block (same fill, no outline, same corners, padding and margins), formula centred;

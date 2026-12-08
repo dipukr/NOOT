@@ -11,7 +11,7 @@
    (formulas, cards, summary tiles, the splay, rotation and search-cost demonstrations), drawn in the site's look */
 
 /* formulas are MathML, typeset by the browser itself; display formulas sit in the site's grey .math-display box */
-math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.1em; }
+math { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", math; font-size: 1.1em; }
 .intro p.math-display math { font-size: 1.15em; }
 
 /* diagrams: the answer's drawings, inline */
@@ -275,8 +275,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
     <div class="intro">
         <p>Java provides Red-Black Tree-based ordered collections through the Java Collections Framework.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">import</span> java.util.<span class="code-class">TreeMap</span>;
 <span class="code-keyword">import</span> java.util.<span class="code-class">TreeSet</span>;
 
@@ -324,8 +323,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
     <div class="intro">
         <p><strong>Output:</strong></p>
     </div>
-    <div class="section code-section"><span class="code-label">TEXT</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-text">{10=Ten, 20=Twenty, 30=Thirty, 40=Forty, 50=Fifty}
 Twenty
 10
@@ -435,18 +433,6 @@ Twenty
   draw();
 })();
 
-// Copy buttons on code blocks; the clipboard fallback also works for local files.
-document.querySelectorAll('.code-section pre').forEach(pre => {
-  const button = document.createElement('button');
-  button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
-  pre.closest('.code-section').appendChild(button);
-  button.addEventListener('click', async () => {
-    const value = pre.innerText;
-    try { await navigator.clipboard.writeText(value); }
-    catch (e) { const area = document.createElement('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); }
-    button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 1400);
-  });
-});
 </script>
 </body>
 </html>

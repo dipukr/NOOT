@@ -11,7 +11,7 @@
    (formulas, diagram legends and arrays, cards, the traversal demonstration, the chart), drawn in the site's look */
 
 /* formulas are MathML, typeset by the browser itself */
-math { font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", math; font-size: 1.1em; }
+math { font-family: "Latin Modern Math", "Cambria Math", "STIX Two Math", math; font-size: 1.1em; }
 
 /* diagrams: the answer's drawings, inline */
 svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; color: #0d0d0d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
@@ -292,8 +292,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
         <p class="minor-heading"><strong>General Tree</strong></p>
         <p>Each node maintains a collection of children.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">import</span> java.util.<span class="code-class">ArrayList</span>;
 <span class="code-keyword">import</span> java.util.<span class="code-class">List</span>;
 
@@ -317,8 +316,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
         <p class="minor-heading"><strong>Binary Tree</strong></p>
         <p>Each node maintains two child references.</p>
     </div>
-    <div class="section code-section"><span class="code-label">JAVA</span>
-        <div class="code-wrapper">
+    <div class="section code-section"><div class="code-wrapper">
 <pre><code class="language-java"><span class="code-keyword">class</span> <span class="code-class">BinaryTreeNode</span>&lt;<span class="code-class">T</span>&gt; {
 
     <span class="code-class">T</span> data;
@@ -444,18 +442,6 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
   draw();
 })();
 
-// Copy buttons on code blocks; the clipboard fallback also works for local files.
-document.querySelectorAll('.code-section pre').forEach(pre => {
-  const button = document.createElement('button');
-  button.className = 'copy'; button.type = 'button'; button.textContent = 'Copy';
-  pre.closest('.code-section').appendChild(button);
-  button.addEventListener('click', async () => {
-    const value = pre.innerText;
-    try { await navigator.clipboard.writeText(value); }
-    catch (e) { const area = document.createElement('textarea'); area.value = value; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select(); document.execCommand('copy'); area.remove(); }
-    button.textContent = 'Copied'; setTimeout(() => button.textContent = 'Copy', 1400);
-  });
-});
 </script>
 </body>
 </html>
