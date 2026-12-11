@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Centralized authorization with an RBAC middleware/guard in Spring Security, and how JWTs and sessions are stored and sent by the browser.">
+<title>RBAC</title>
+<link rel="stylesheet" href="../src/styles.css">
+<style>
+/* RBAC page: parts carried over from the ChatGPT chat that styles.css has no rules for (the questions, the quoted
+   statement, citations, ChatGPT's one-off components, the interactive demonstrations), drawn in the site's look,
+   as on APIGateway.html */
+
+/* the two questions of the chat */
+.intro p.chat-question { margin: 6px 0 18px; padding: 10px 14px; border-radius: 3px; background: #f4f4f4; color: #0d0d0d; }
+.chat-question-label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; color: #8b9098; }
+.intro .chat-question + * { margin-top: 0; }
+
+/* the statement quoted at the start of the first answer */
+.intro blockquote.chat-quote { margin: 8px 0 14px; padding: 4px 0 4px 16px; border-left: 3px solid #d1d5db; color: #374151; }
+.intro blockquote.chat-quote p { margin: 0; }
+
+/* third-level heading under a numbered section (as on APIGateway.html) */
+.intro p.minor-heading.minor-sub { font-size: 14px; letter-spacing: 0.3px; text-transform: none; color: #374151; }
+
+/* source citations from the answer ("docs.spring.io +1"), as small grey pills */
+.intro p.citation-row { margin: -6px 0 12px; }
+.citation { display: inline-block; padding: 0 7px; border-radius: 9px; background: #f1f5f9; color: #64748b; font-size: 12px; line-height: 18px; white-space: nowrap; cursor: default; }
+
+/* the answer's drawings, inline in the site's grey .svg-diagram box */
+svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; color: #0d0d0d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+
+/* ChatGPT's one-off components (two-step check, cookie storage, JWT parts, developer tools) keep their own layout and colours */
+.gpt-block { margin: 14px 0 18px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; overflow-x: auto; }
+.gpt-block p { margin: 0; }
+.gpt-block table { border-collapse: collapse; }
+
+/* demonstrations */
+.note .card.interactive { margin: 14px 0 18px; padding: 16px; border-color: #e5e7eb; font-size: 15px; line-height: 1.5; }
+.interactive svg.diagram { max-width: 442px; margin: 10px auto 4px; }
+.interactive .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px; margin: 0 0 4px; }
+.interactive label, .interactive .label { display: block; margin: 0 0 6px; font-size: 14px; font-weight: 500; color: #5d5d5d; }
+.interactive .value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; color: #0d0d0d; }
+.interactive .big { font-size: 24px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; color: #0d0d0d; }
+.interactive .message { margin: 12px 0 0; padding: 10px 14px; border-radius: 3px; background: #f4f4f4; font-size: 14px; }
+.interactive .note-text { margin: 10px 0 0; font-size: 13px; color: #5d5d5d; }
+.interactive .toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.interactive .toolbar .wide { grid-column: 1 / -1; }
+.interactive .segments { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 14px; padding: 3px; border-radius: 3px; background: #f3f3f3; }
+.interactive .segments button { flex: 1; min-width: 90px; border-color: transparent; background: transparent; color: #5d5d5d; white-space: nowrap; }
+.interactive .segments button:hover:not([aria-checked="true"]) { background: rgba(13, 13, 13, 0.04); }
+.interactive .segments button[aria-checked="true"] { border-color: rgba(13, 13, 13, 0.12); background: #ffffff; color: #0d0d0d; }
+.interactive select { display: block; width: 100%; min-height: 36px; margin: 0 0 4px; padding: 6px 10px; border: 1px solid rgba(13, 13, 13, 0.15); border-radius: 3px; background: #ffffff; color: #0d0d0d; font: inherit; font-size: 14px; }
+
+/* RBAC simulation: status under the drawing */
+.interactive .rbac-status { display: flex; align-items: baseline; gap: 12px; margin: 8px 0 0; }
+.interactive .rbac-status .big { min-width: 48px; }
+.interactive .rbac-status strong { display: block; font-weight: 600; color: #0d0d0d; }
+.interactive .rbac-status span { display: block; font-size: 14px; color: #5d5d5d; }
+.interactive .ok { color: #00692a; }
+.interactive .bad { color: #911e1b; }
+
+/* remediation checklist */
+.interactive .checklist { margin: 8px 0 0; padding: 0; list-style: none; }
+.interactive .checklist li { margin: 0; padding: 7px 0; border-bottom: 1px solid #eceef1; }
+.interactive .checklist li:last-child { border-bottom: 0; }
+.interactive .checklist label { display: flex; align-items: flex-start; gap: 9px; margin: 0; font-size: 15px; font-weight: 400; color: #0d0d0d; cursor: pointer; }
+.interactive .checklist input { flex: none; width: 17px; height: 17px; margin: 3px 0 0; accent-color: #0d9488; }
+.interactive .checklist input:checked + span { text-decoration: line-through; color: #5d5d5d; }
+
+/* token lifecycle */
+.interactive .range { display: block; width: 100%; margin: 10px 0 2px; accent-color: #3b82f6; cursor: pointer; }
+.interactive .ticks { position: relative; height: 16px; margin: 0 8px 12px; font-size: 12px; color: #6b7280; }
+.interactive .ticks span { position: absolute; top: 0; transform: translateX(-50%); }
+.interactive .token { margin: 10px 0 0; }
+.interactive .token .row { margin: 0 0 6px; }
+.interactive .token .row strong { font-weight: 500; color: #0d0d0d; }
+.interactive .token .row span { font-size: 14px; font-weight: 600; }
+.interactive .track { height: 10px; border-radius: 3px; background: #eeeeee; overflow: hidden; }
+.interactive .fill { height: 100%; border-radius: 3px; transition: width 0.2s ease; }
+
+/* buttons: the site's .gw-btn look (as on APIGateway.html) */
+.interactive button { min-height: 34px; padding: 6px 14px; border: 1px solid rgba(13, 13, 13, 0.12); border-radius: 3px; background: #ffffff; color: #0d0d0d; font: inherit; font-size: 14px; font-weight: 500; line-height: 1.3; cursor: pointer; }
+.interactive button:hover:not(:disabled) { background: #f3f4f6; }
+.interactive button:focus-visible, .interactive input:focus-visible, .interactive select:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+
+@media (max-width: 650px) {
+    .gpt-block [style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+    .interactive .segments button { flex: 1 1 40%; min-width: 0; padding: 6px 8px; font-size: 13px; white-space: normal; }   /* two per row */
+}
+@media print {
+    .interactive .segments, .interactive .toolbar, .interactive .range, .interactive select { display: none !important; }
+    .card, .gpt-block { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .interactive .fill { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="note">
+    <div class="intro"><p class="chat-question"><span class="chat-question-label">You asked</span>What and How? Centralize authorization in a single RBAC middleware/guard, applied to all routes, not per-controller.</p></div>
+    <div class="title">Centralized Authorization Using RBAC Middleware / Guard</div>
+    <div class="intro">
+        <p>The statement:</p>
+        <blockquote class="chat-quote"><p>Centralize authorization in a single RBAC middleware/guard, applied to all routes, not per-controller.</p></blockquote>
+        <p>means that <strong>access control should be implemented at a common security layer rather than independently inside each controller or API method.</strong></p>
+        <p>Every incoming HTTP request should pass through this security layer before reaching the controller. The security layer determines whether the authenticated user has the required role or permission to access the requested resource.</p>
+        <p>In Java and Spring Boot, this can be achieved using <strong>Spring Security's SecurityFilterChain and AuthorizationManager</strong>.</p>
+    </div>
+
+    <div class="subheading">1. What is RBAC?</div>
+    <div class="intro">
+        <p>RBAC (Role-Based Access Control) is an authorization mechanism in which permissions are assigned to roles, and roles are assigned to users.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 242" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#82909f"/></marker></defs><rect x="8" y="12" width="98" height="34" rx="6" fill="#64748b" fill-opacity=".12" stroke="#82909f"/><text x="57" y="33" font-size="12" fill="currentColor" text-anchor="middle">User A</text><rect x="121" y="12" width="98" height="34" rx="6" fill="#64748b" fill-opacity=".12" stroke="#82909f"/><text x="170" y="33" font-size="12" fill="currentColor" text-anchor="middle">User B</text><rect x="234" y="12" width="98" height="34" rx="6" fill="#64748b" fill-opacity=".12" stroke="#82909f"/><text x="283" y="33" font-size="12" fill="currentColor" text-anchor="middle">User C</text><path d="M57 46 V65 H85 V88 M170 46 V65 H85 V88 M283 46 V65 H255 V88" fill="none" stroke="#82909f" marker-end="url(#ar)"/><rect x="17" y="88" width="136" height="36" rx="6" fill="#3b82f6" fill-opacity=".13" stroke="#3b82f6"/><text x="85" y="110" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">ADMIN</text><rect x="187" y="88" width="136" height="36" rx="6" fill="#3b82f6" fill-opacity=".13" stroke="#3b82f6"/><text x="255" y="110" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">EMPLOYEE</text><path d="M85 124 V150 H57 V176 M85 124 V150 H170 V176 M85 124 V150 H283 V176 M255 124 V140 H283 V176" fill="none" stroke="#82909f" marker-end="url(#ar)"/><rect x="8" y="176" width="98" height="35" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="57" y="198" font-size="11" fill="currentColor" text-anchor="middle">CREATE</text><rect x="121" y="176" width="98" height="35" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="170" y="198" font-size="11" fill="currentColor" text-anchor="middle">DELETE</text><rect x="234" y="176" width="98" height="35" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="283" y="198" font-size="11" fill="currentColor" text-anchor="middle">READ</text><text x="170" y="232" text-anchor="middle" font-size="11" fill="currentColor">Users → Roles → Permissions</text></svg></div>
+    <div class="intro">
+        <p>For example:</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Permission</th><th>ADMIN</th><th>MANAGER</th><th>EMPLOYEE</th></tr></thead><tbody><tr><td>View employees</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Create employee</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Update employee</td><td>Yes</td><td>Yes</td><td>No</td></tr><tr><td>Delete employee</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>View audit logs</td><td>Yes</td><td>No</td><td>No</td></tr></tbody></table></div>
+        <p>Rather than assigning individual permissions to every user, you assign a role to the user.</p>
+    </div>
+
+    <div class="subheading">2. Decentralized vs. centralized authorization</div>
+    <div class="intro"><p class="minor-heading minor-sub"><strong style="color:rgb(145, 30, 27)">Decentralized authorization — not recommended as the sole control</strong></p></div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 207" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="105" y="5" width="130" height="32" rx="6" fill="#64748b" fill-opacity=".13" stroke="#82909f"/><text x="170" y="25" font-size="12" text-anchor="middle" fill="currentColor">HTTP Request</text><path d="M170 37 V54 M55 54 H285 M55 54 V76 M170 54 V76 M285 54 V76" stroke="#82909f" fill="none"/><rect x="3" y="76" width="104" height="104" rx="6" fill="#64748b" fill-opacity=".05" stroke="#82909f"/><text x="55" y="94" font-size="10" text-anchor="middle" fill="currentColor">User Controller</text><rect x="10" y="106" width="90" height="27" rx="4" fill="#ef4444" fill-opacity=".13" stroke="#ef4444"/><text x="55" y="123" font-size="10" text-anchor="middle" fill="currentColor">Role Check</text><path d="M55 133 v10" stroke="#82909f"/><rect x="10" y="143" width="90" height="25" rx="4" fill="#64748b" fill-opacity=".13"/><text x="55" y="159" font-size="10" text-anchor="middle" fill="currentColor">Business Logic</text><rect x="118" y="76" width="104" height="104" rx="6" fill="#64748b" fill-opacity=".05" stroke="#82909f"/><text x="170" y="94" font-size="10" text-anchor="middle" fill="currentColor">Order Controller</text><rect x="125" y="106" width="90" height="27" rx="4" fill="#ef4444" fill-opacity=".13" stroke="#ef4444"/><text x="170" y="123" font-size="10" text-anchor="middle" fill="currentColor">Role Check</text><path d="M170 133 v10" stroke="#82909f"/><rect x="125" y="143" width="90" height="25" rx="4" fill="#64748b" fill-opacity=".13"/><text x="170" y="159" font-size="10" text-anchor="middle" fill="currentColor">Business Logic</text><rect x="233" y="76" width="104" height="104" rx="6" fill="#64748b" fill-opacity=".05" stroke="#82909f"/><text x="285" y="94" font-size="10" text-anchor="middle" fill="currentColor">Admin Controller</text><rect x="240" y="106" width="90" height="27" rx="4" fill="#ef4444" fill-opacity=".13" stroke="#ef4444"/><text x="285" y="123" font-size="10" text-anchor="middle" fill="currentColor">Role Check</text><path d="M285 133 v10" stroke="#82909f"/><rect x="240" y="143" width="90" height="25" rx="4" fill="#64748b" fill-opacity=".13"/><text x="285" y="159" font-size="10" text-anchor="middle" fill="currentColor">Business Logic</text><text x="170" y="199" font-size="11" text-anchor="middle" fill="#ef4444">Duplicated security checks across controllers</text></svg></div>
+    <div class="intro"><p class="minor-heading minor-sub"><strong style="color:rgb(0, 105, 42)">Centralized authorization — recommended</strong></p></div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 262" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="100" y="4" width="140" height="31" rx="6" fill="#64748b" fill-opacity=".12" stroke="#82909f"/><text x="170" y="24" font-size="12" text-anchor="middle" fill="currentColor">HTTP Request</text><path d="M170 35 V51" stroke="#82909f"/><rect x="68" y="51" width="204" height="34" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="72" font-size="12" text-anchor="middle" fill="currentColor">Authentication Filter</text><path d="M170 85 V100" stroke="#82909f"/><rect x="68" y="100" width="204" height="48" rx="6" fill="#16a34a" fill-opacity=".13" stroke="#16a34a"/><text x="170" y="119" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Central RBAC Guard</text><text x="170" y="135" font-size="10" text-anchor="middle" fill="currentColor">Route + Role + Permission</text><path d="M272 124 H308 V153" stroke="#ef4444" fill="none"/><rect x="280" y="153" width="56" height="30" rx="5" fill="#ef4444" fill-opacity=".12" stroke="#ef4444"/><text x="308" y="172" font-size="11" text-anchor="middle" fill="currentColor">403</text><path d="M170 148 V194 M55 194 H285 M55 194 V211 M170 194 V211 M285 194 V211" stroke="#16a34a" fill="none"/><text x="181" y="177" font-size="10" fill="#16a34a">Allowed</text><rect x="3" y="211" width="104" height="35" rx="5" fill="#64748b" fill-opacity=".1" stroke="#82909f"/><text x="55" y="233" font-size="10" text-anchor="middle" fill="currentColor">User Controller</text><rect x="118" y="211" width="104" height="35" rx="5" fill="#64748b" fill-opacity=".1" stroke="#82909f"/><text x="170" y="233" font-size="10" text-anchor="middle" fill="currentColor">Order Controller</text><rect x="233" y="211" width="104" height="35" rx="5" fill="#64748b" fill-opacity=".1" stroke="#82909f"/><text x="285" y="233" font-size="10" text-anchor="middle" fill="currentColor">Admin Controller</text></svg></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Problems with per-controller authorization</strong></p>
+        <ul><li>Developers may forget to add authorization checks to newly created APIs.</li><li>Authorization logic gets duplicated.</li><li>Different controllers may implement inconsistent security policies.</li><li>Maintaining and auditing permissions becomes difficult.</li><li>An unprotected endpoint can introduce broken access control vulnerabilities.</li><li>Changing authorization policies may require modifying multiple controllers.</li></ul>
+        <p>Centralized authorization solves these problems by providing a common enforcement point and a <strong>deny-by-default</strong> security policy.</p>
+    </div>
+
+    <div class="subheading">3. How Spring Security implements centralized authorization</div>
+    <div class="intro">
+        <p>Spring Security already provides the necessary middleware through its servlet filter chain. You do not necessarily need to create your own custom RBAC filter.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 465" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="flowarrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#8491a3"/></marker></defs><rect x="90" y="5" width="160" height="32" rx="6" fill="#64748b" fill-opacity=".12" stroke="#8491a3"/><text x="170" y="25" font-size="12" text-anchor="middle" fill="currentColor">Client HTTP Request</text><path d="M170 37 V58" stroke="#8491a3" marker-end="url(#flowarrow)"/><rect x="10" y="58" width="320" height="282" rx="9" fill="#3b82f6" fill-opacity=".035" stroke="#3b82f6" stroke-dasharray="5 4"/><text x="24" y="76" font-size="11" fill="#3b82f6" font-weight="600">SPRING SECURITY FILTER CHAIN</text><rect x="40" y="88" width="260" height="44" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="106" font-size="12" text-anchor="middle" fill="currentColor">BearerTokenAuthenticationFilter</text><text x="170" y="122" font-size="10" text-anchor="middle" fill="currentColor">Validate JWT and establish identity</text><path d="M170 132 V148" stroke="#8491a3" marker-end="url(#flowarrow)"/><rect x="60" y="148" width="220" height="42" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="170" y="165" font-size="12" text-anchor="middle" fill="currentColor">SecurityContext</text><text x="170" y="180" font-size="10" text-anchor="middle" fill="currentColor">Authenticated user and authorities</text><path d="M170 190 V208" stroke="#8491a3" marker-end="url(#flowarrow)"/><rect x="60" y="208" width="220" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="170" y="231" font-size="12" text-anchor="middle" fill="currentColor">AuthorizationFilter</text><path d="M170 246 V264" stroke="#8491a3" marker-end="url(#flowarrow)"/><rect x="60" y="264" width="220" height="55" rx="5" fill="#16a34a" fill-opacity=".12" stroke="#16a34a"/><text x="170" y="283" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">AuthorizationManager</text><text x="170" y="299" font-size="10" text-anchor="middle" fill="currentColor">HTTP method + path + authorities</text><text x="170" y="312" font-size="10" text-anchor="middle" fill="currentColor">Central RBAC policy</text><path d="M170 319 V365 H85 V390 M170 365 H255 V390" stroke="#8491a3" fill="none"/><text x="95" y="380" font-size="10" fill="#16a34a">Granted</text><text x="263" y="380" font-size="10" fill="#ef4444">Denied</text><rect x="10" y="390" width="150" height="42" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="85" y="408" font-size="12" text-anchor="middle" fill="currentColor">DispatcherServlet</text><text x="85" y="423" font-size="10" text-anchor="middle" fill="currentColor">Controller → Service</text><rect x="180" y="390" width="150" height="42" rx="6" fill="#ef4444" fill-opacity=".1" stroke="#ef4444"/><text x="255" y="408" font-size="12" text-anchor="middle" fill="currentColor">401 / 403 Response</text><text x="255" y="423" font-size="10" text-anchor="middle" fill="currentColor">Controller not invoked</text><text x="170" y="455" font-size="10" text-anchor="middle" fill="currentColor">Simplified request processing flow</text></svg></div>
+    <div class="intro">
+        <p>The <code>AuthorizationFilter</code> delegates authorization decisions to an <code>AuthorizationManager</code>. Spring Security creates the appropriate authorization managers when you use <code>authorizeHttpRequests()</code>.</p>
+    </div>
+    <div class="intro"><p class="citation-row"><span class="citation">docs.spring.io +1</span></p></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Component</th><th>Responsibility</th></tr></thead><tbody><tr><td><code>SecurityFilterChain</code></td><td>Configures security filters and policies</td></tr><tr><td><code>Authentication</code></td><td>Represents the authenticated user</td></tr><tr><td><code>SecurityContext</code></td><td>Holds the current authentication</td></tr><tr><td><code>GrantedAuthority</code></td><td>Represents a role or permission</td></tr><tr><td><code>AuthorizationFilter</code></td><td>Enforces request authorization</td></tr><tr><td><code>AuthorizationManager</code></td><td>Decides whether access is allowed</td></tr><tr><td><code>RequestMatcher</code></td><td>Matches HTTP methods and URL patterns</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">4. Spring Boot implementation — Role-based authorization</div>
+    <div class="intro">
+        <p>Assume we have an employee management application with the following APIs.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>HTTP method</th><th>Endpoint</th><th>Allowed roles</th></tr></thead><tbody><tr><td>GET</td><td><code>/api/employees</code></td><td>ADMIN, MANAGER, EMPLOYEE</td></tr><tr><td>GET</td><td><code>/api/employees/{id}</code></td><td>ADMIN, MANAGER, EMPLOYEE</td></tr><tr><td>POST</td><td><code>/api/employees</code></td><td>ADMIN, MANAGER</td></tr><tr><td>PUT</td><td><code>/api/employees/{id}</code></td><td>ADMIN, MANAGER</td></tr><tr><td>DELETE</td><td><code>/api/employees/{id}</code></td><td>ADMIN</td></tr><tr><td>GET</td><td><code>/api/audit-logs</code></td><td>ADMIN</td></tr><tr><td>GET</td><td><code>/api/public/status</code></td><td>Everyone</td></tr><tr><td>Any</td><td>Unregistered route</td><td>Nobody</td></tr></tbody></table></div>
+        <p class="minor-heading"><strong>4.1 Maven dependencies</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-xml">&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-security&lt;/artifactId&gt;
+&lt;/dependency&gt;
+
+&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-oauth2-resource-server&lt;/artifactId&gt;
+&lt;/dependency&gt;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading"><strong>4.2 Centralized SecurityConfig.java</strong></p>
+        <p>This is the central location where all HTTP authorization policies are defined.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@Configuration</span>
+<span class="code-annotation">@EnableWebSecurity</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SecurityConfig</span> {
+
+    <span class="code-annotation">@Bean</span>
+    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
+            <span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+
+        http
+            .csrf(csrf -&gt; csrf.disable())
+
+            .sessionManagement(session -&gt;
+                session.sessionCreationPolicy(
+                    <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
+                )
+            )
+
+            .authorizeHttpRequests(auth -&gt; auth
+
+                <span class="code-comment">// Public endpoints</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+                    <span class="code-string">"/api/public/status"</span>
+                ).permitAll()
+
+                <span class="code-comment">// Read employees</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+                    <span class="code-string">"/api/employees"</span>,
+                    <span class="code-string">"/api/employees/{id}"</span>
+                ).hasAnyRole(
+                    <span class="code-string">"ADMIN"</span>, <span class="code-string">"MANAGER"</span>, <span class="code-string">"EMPLOYEE"</span>
+                )
+
+                <span class="code-comment">// Create employees</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
+                    <span class="code-string">"/api/employees"</span>
+                ).hasAnyRole(<span class="code-string">"ADMIN"</span>, <span class="code-string">"MANAGER"</span>)
+
+                <span class="code-comment">// Update employees</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">PUT</span>,
+                    <span class="code-string">"/api/employees/{id}"</span>
+                ).hasAnyRole(<span class="code-string">"ADMIN"</span>, <span class="code-string">"MANAGER"</span>)
+
+                <span class="code-comment">// Delete employees</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">DELETE</span>,
+                    <span class="code-string">"/api/employees/{id}"</span>
+                ).hasRole(<span class="code-string">"ADMIN"</span>)
+
+                <span class="code-comment">// Audit logs</span>
+                .requestMatchers(
+                    <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+                    <span class="code-string">"/api/audit-logs"</span>
+                ).hasRole(<span class="code-string">"ADMIN"</span>)
+
+                <span class="code-comment">// Default security policy</span>
+                .anyRequest().denyAll()
+            )
+
+            .oauth2ResourceServer(oauth2 -&gt;
+                oauth2.jwt(jwt -&gt;
+                    jwt.jwtAuthenticationConverter(
+                        jwtAuthenticationConverter()
+                    )
+                )
+            );
+
+        <span class="code-keyword">return</span> http.build();
+    }
+
+    <span class="code-annotation">@Bean</span>
+    <span class="code-keyword">public</span> <span class="code-class">JwtAuthenticationConverter</span>
+            jwtAuthenticationConverter() {
+
+        <span class="code-class">JwtGrantedAuthoritiesConverter</span> converter =
+            <span class="code-keyword">new</span> <span class="code-class">JwtGrantedAuthoritiesConverter</span>();
+
+        converter.setAuthoritiesClaimName(<span class="code-string">"roles"</span>);
+        converter.setAuthorityPrefix(<span class="code-string">"ROLE_"</span>);
+
+        <span class="code-class">JwtAuthenticationConverter</span> jwtConverter =
+            <span class="code-keyword">new</span> <span class="code-class">JwtAuthenticationConverter</span>();
+
+        jwtConverter.setJwtGrantedAuthoritiesConverter(
+            converter
+        );
+
+        <span class="code-keyword">return</span> jwtConverter;
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This example assumes a stateless REST API that accepts bearer tokens through the <code>Authorization</code> header, rather than browser cookie-based authentication. Disabling CSRF should not be done indiscriminately for cookie-based applications.</p>
+        <p class="minor-heading"><strong>4.3 application.properties</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-properties">spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.com/realms/company
+
+spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Replace the example issuer and audience with those of your actual identity provider.</p>
+        <p>Spring Security validates the JWT and converts its configured claims into granted authorities.</p>
+    </div>
+    <div class="intro"><p class="citation-row"><span class="citation">docs.spring.io +1</span></p></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>4.4 JWT payload</strong></p>
+        <p>Suppose the authenticated user's JWT contains:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-json">{
+    "sub": "user-101",
+    "iss": "https://auth.example.com/realms/company",
+    "aud": "employee-api",
+    "roles": [
+        "MANAGER"
+    ]
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Illustrative payload only; a real access token must be signed and satisfy the configured token validation requirements.</p>
+        <p>Spring Security converts:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-class">MANAGER</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>into:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-class">ROLE_MANAGER</span></code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>When the authorization rule executes:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.hasRole(<span class="code-string">"MANAGER"</span>)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Spring Security checks whether the authentication contains the <code>ROLE_MANAGER</code> authority.</p>
+        <p class="minor-heading"><strong>4.5 EmployeeController.java</strong></p>
+        <p>The controller contains no route-level role-checking logic.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@RestController</span>
+<span class="code-annotation">@RequestMapping</span>(<span class="code-string">"/api/employees"</span>)
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">EmployeeController</span> {
+
+    <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">EmployeeService</span> employeeService;
+
+    <span class="code-keyword">public</span> <span class="code-class">EmployeeController</span>(
+            <span class="code-class">EmployeeService</span> employeeService) {
+
+        <span class="code-keyword">this</span>.employeeService = employeeService;
+    }
+
+    <span class="code-annotation">@GetMapping</span>
+    <span class="code-keyword">public</span> <span class="code-class">List</span>&lt;<span class="code-class">Employee</span>&gt; getEmployees() {
+        <span class="code-keyword">return</span> employeeService.findAll();
+    }
+
+    <span class="code-annotation">@GetMapping</span>(<span class="code-string">"/{id}"</span>)
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> getEmployee(
+            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
+
+        <span class="code-keyword">return</span> employeeService.findById(id);
+    }
+
+    <span class="code-annotation">@PostMapping</span>
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> createEmployee(
+            <span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
+
+        <span class="code-keyword">return</span> employeeService.create(employee);
+    }
+
+    <span class="code-annotation">@PutMapping</span>(<span class="code-string">"/{id}"</span>)
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> updateEmployee(
+            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id,
+            <span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
+
+        <span class="code-keyword">return</span> employeeService.update(id, employee);
+    }
+
+    <span class="code-annotation">@DeleteMapping</span>(<span class="code-string">"/{id}"</span>)
+    <span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;<span class="code-class">Void</span>&gt; deleteEmployee(
+            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
+
+        employeeService.delete(id);
+
+        <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.noContent().build();
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Notice that the controller does not contain:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@PreAuthorize</span>(<span class="code-string">"hasRole('ADMIN')"</span>)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>or:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">if</span> (!currentUser.isAdmin()) {
+    <span class="code-keyword">throw</span> <span class="code-keyword">new</span> <span class="code-class">AccessDeniedException</span>(<span class="code-string">"Access denied"</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>All route-level authorization is handled by the common security layer before the controller executes.</p>
+        <p>The examples focus on the authorization architecture; the employee service, entity, identity provider setup and persistence implementation are omitted.</p>
+    </div>
+
+    <div class="subheading">5. Interactive RBAC simulation</div>
+    <div class="intro">
+        <p>Select a user role and an API endpoint to see how the centralized authorization guard processes the request.</p>
+    </div>
+    <div class="card interactive" data-widget="rbac"></div>
+
+    <div class="subheading">6. Importance of deny-by-default</div>
+    <div class="intro">
+        <p>Consider a developer adding a new endpoint six months later.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@DeleteMapping</span>(<span class="code-string">"/api/transactions/{id}"</span>)
+<span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteTransaction(
+        <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
+
+    transactionService.delete(id);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The developer forgets to configure authorization.</p>
+        <p class="minor-heading"><strong>Insecure configuration</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.authorizeHttpRequests(auth -&gt; auth
+    .requestMatchers(<span class="code-string">"/api/admin/**"</span>)
+        .hasRole(<span class="code-string">"ADMIN"</span>)
+
+    .anyRequest().authenticated()
+)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>With this configuration, any authenticated user could potentially invoke the newly added endpoint because no more restrictive authorization rule matches it.</p>
+        <p class="minor-heading"><strong>Secure configuration</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.authorizeHttpRequests(auth -&gt; auth
+    .requestMatchers(<span class="code-string">"/api/admin/**"</span>)
+        .hasRole(<span class="code-string">"ADMIN"</span>)
+
+    .anyRequest().denyAll()
+)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The newly created endpoint is automatically blocked until a specific access policy is defined.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Default policy</th><th>New unregistered endpoint</th></tr></thead><tbody><tr><td><code>permitAll()</code></td><td>Accessible to everyone</td></tr><tr><td><code>authenticated()</code></td><td>Accessible to authenticated users</td></tr><tr><td><code>denyAll()</code></td><td>Blocked until explicitly authorized</td></tr></tbody></table></div>
+        <p>OWASP recommends denying access by default and validating authorization on every request.</p>
+    </div>
+    <div class="intro"><p class="citation-row"><span class="citation">OWASP Cheat Sheet Series +1</span></p></div>
+
+    <div class="subheading">7. Advanced RBAC — Permission-based authorization</div>
+    <div class="intro">
+        <p>Directly associating endpoints with roles works well for small applications.</p>
+        <p>However, enterprise applications often have dozens of roles and hundreds of endpoints.</p>
+        <p>Consider a financial application containing roles such as:</p>
+        <ul><li>SUPER_ADMIN</li><li>ADMIN</li><li>MAKER</li><li>CHECKER</li><li>AUDITOR</li><li>FINANCE_MANAGER</li><li>OPERATIONS_MANAGER</li><li>SETTLEMENT_OPERATOR</li></ul>
+        <p>Hardcoding these role names against hundreds of endpoints becomes difficult to maintain.</p>
+        <p>A better approach is to associate endpoints with <strong>permissions</strong> and assign permissions to roles.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 282" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="95" y="6" width="150" height="34" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="170" y="27" font-size="12" text-anchor="middle" fill="currentColor">User: 101</text><path d="M170 40 V56 H85 V70 M170 56 H255 V70" stroke="#8491a3" fill="none"/><rect x="10" y="70" width="150" height="35" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><rect x="180" y="70" width="150" height="35" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="85" y="92" font-size="12" text-anchor="middle" fill="currentColor">MAKER</text><text x="255" y="92" font-size="12" text-anchor="middle" fill="currentColor">AUDITOR</text><path d="M85 105 V121 H56 V140 M85 121 H170 V140 M255 105 V121 H284 V140" stroke="#8491a3" fill="none"/><rect x="3" y="140" width="106" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="56" y="163" font-size="9.5" font-weight="500" text-anchor="middle" fill="currentColor">INVOICE_READ</text><rect x="117" y="140" width="106" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="170" y="163" font-size="9.5" font-weight="500" text-anchor="middle" fill="currentColor">INVOICE_CREATE</text><rect x="231" y="140" width="106" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="284" y="163" font-size="9.5" font-weight="500" text-anchor="middle" fill="currentColor">AUDIT_READ</text><path d="M56 178 V211" stroke="#8491a3"/><rect x="3" y="211" width="106" height="44" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="56" y="229" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">GET</text><text x="56" y="243" font-size="10" text-anchor="middle" fill="currentColor">/invoices</text><path d="M170 178 V211" stroke="#8491a3"/><rect x="117" y="211" width="106" height="44" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="170" y="229" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">POST</text><text x="170" y="243" font-size="10" text-anchor="middle" fill="currentColor">/invoices</text><path d="M284 178 V211" stroke="#8491a3"/><rect x="231" y="211" width="106" height="44" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="284" y="229" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor">GET</text><text x="284" y="243" font-size="10" text-anchor="middle" fill="currentColor">/audit-logs</text><text x="170" y="276" font-size="10" text-anchor="middle" fill="currentColor">User → Roles → Permissions → Resources</text></svg></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Authorization using permissions</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.authorizeHttpRequests(auth -&gt; auth
+
+    .requestMatchers(
+        <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+        <span class="code-string">"/api/invoices"</span>,
+        <span class="code-string">"/api/invoices/{id}"</span>
+    ).hasAuthority(<span class="code-string">"INVOICE_READ"</span>)
+
+    .requestMatchers(
+        <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
+        <span class="code-string">"/api/invoices"</span>
+    ).hasAuthority(<span class="code-string">"INVOICE_CREATE"</span>)
+
+    .requestMatchers(
+        <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
+        <span class="code-string">"/api/invoices/{id}/approve"</span>
+    ).hasAuthority(<span class="code-string">"INVOICE_APPROVE"</span>)
+
+    .requestMatchers(
+        <span class="code-class">HttpMethod</span>.<span class="code-class">DELETE</span>,
+        <span class="code-string">"/api/invoices/{id}"</span>
+    ).hasAuthority(<span class="code-string">"INVOICE_DELETE"</span>)
+
+    .requestMatchers(
+        <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+        <span class="code-string">"/api/audit-logs"</span>
+    ).hasAuthority(<span class="code-string">"AUDIT_READ"</span>)
+
+    .anyRequest().denyAll()
+)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Here, the authorization mechanism does not need to know whether the user is an ADMIN, MAKER or CHECKER. It only needs to verify whether the user possesses the required permission.</p>
+        <p class="minor-heading"><strong>Role-permission mapping</strong></p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Permission</th><th>MAKER</th><th>CHECKER</th><th>AUDITOR</th><th>ADMIN</th></tr></thead><tbody><tr><td>INVOICE_READ</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>INVOICE_CREATE</td><td>Yes</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>INVOICE_APPROVE</td><td>No</td><td>Yes</td><td>No</td><td>Yes</td></tr><tr><td>INVOICE_DELETE</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>AUDIT_READ</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+        <p>The role-permission assignments can be changed independently without modifying controllers or the route-level security configuration.</p>
+        <p>For this variant, the JWT converter must load permissions rather than just roles:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">converter.setAuthoritiesClaimName(<span class="code-string">"permissions"</span>);
+converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
+        </div>
+    </div>
+
+    <div class="subheading">8. Database-driven dynamic RBAC</div>
+    <div class="intro">
+        <p>For larger enterprise applications, even the endpoint-permission mapping can be stored in a database.</p>
+        <p class="minor-heading"><strong>Database schema</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 350 345" style="max-width:350px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="154" height="73" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="3" y="5" width="154" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="12" y="21" font-size="11" font-weight="600" fill="currentColor">users</text><text x="12" y="44" font-size="10" font-family="monospace" fill="currentColor">PK  user_id</text><text x="12" y="57" font-size="10" font-family="monospace" fill="currentColor">username</text><text x="12" y="70" font-size="10" font-family="monospace" fill="currentColor">enabled</text><rect x="192" y="5" width="155" height="73" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="192" y="5" width="155" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="201" y="21" font-size="11" font-weight="600" fill="currentColor">user_roles</text><text x="201" y="44" font-size="10" font-family="monospace" fill="currentColor">FK  user_id</text><text x="201" y="57" font-size="10" font-family="monospace" fill="currentColor">FK  role_id</text><rect x="192" y="105" width="155" height="62" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="192" y="105" width="155" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="201" y="121" font-size="11" font-weight="600" fill="currentColor">roles</text><text x="201" y="144" font-size="10" font-family="monospace" fill="currentColor">PK  role_id</text><text x="201" y="157" font-size="10" font-family="monospace" fill="currentColor">role_name</text><rect x="3" y="105" width="154" height="62" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="3" y="105" width="154" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="12" y="121" font-size="11" font-weight="600" fill="currentColor">role_permissions</text><text x="12" y="144" font-size="10" font-family="monospace" fill="currentColor">FK  role_id</text><text x="12" y="157" font-size="10" font-family="monospace" fill="currentColor">FK  permission_id</text><rect x="3" y="195" width="154" height="62" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="3" y="195" width="154" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="12" y="211" font-size="11" font-weight="600" fill="currentColor">permissions</text><text x="12" y="234" font-size="10" font-family="monospace" fill="currentColor">PK  permission_id</text><text x="12" y="247" font-size="10" font-family="monospace" fill="currentColor">permission_name</text><rect x="192" y="195" width="155" height="111" rx="5" fill="#64748b" fill-opacity=".045" stroke="#8491a3"/><rect x="192" y="195" width="155" height="24" rx="5" fill="#3b82f6" fill-opacity=".14"/><text x="201" y="211" font-size="11" font-weight="600" fill="currentColor">route_permissions</text><text x="201" y="234" font-size="10" font-family="monospace" fill="currentColor">PK  route_id</text><text x="201" y="247" font-size="10" font-family="monospace" fill="currentColor">http_method</text><text x="201" y="260" font-size="10" font-family="monospace" fill="currentColor">path_pattern</text><text x="201" y="273" font-size="10" font-family="monospace" fill="currentColor">FK  permission_id</text><g stroke="#8491a3" fill="none" stroke-width="1.4"><path d="M157 43 H192"/><path d="M269 78 V105"/><path d="M157 137 H192"/><path d="M80 167 V195"/><path d="M157 228 H192"/></g><g fill="currentColor" font-size="9"><text x="160" y="38">1</text><text x="180" y="38">N</text><text x="275" y="88">N</text><text x="275" y="102">1</text><text x="160" y="132">N</text><text x="180" y="132">1</text><text x="85" y="178">N</text><text x="85" y="192">1</text><text x="160" y="223">1</text><text x="180" y="223">N</text></g><text x="175" y="333" font-size="10" text-anchor="middle" fill="currentColor">Centralized RBAC database model</text></svg></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>route_permissions table</strong></p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>HTTP method</th><th>Path pattern</th><th>Required permission</th></tr></thead><tbody><tr><td>1</td><td>GET</td><td><code>/api/invoices</code></td><td>INVOICE_READ</td></tr><tr><td>2</td><td>POST</td><td><code>/api/invoices</code></td><td>INVOICE_CREATE</td></tr><tr><td>3</td><td>POST</td><td><code>/api/invoices/{id}/approve</code></td><td>INVOICE_APPROVE</td></tr><tr><td>4</td><td>DELETE</td><td><code>/api/invoices/{id}</code></td><td>INVOICE_DELETE</td></tr><tr><td>5</td><td>GET</td><td><code>/api/audit-logs</code></td><td>AUDIT_READ</td></tr></tbody></table></div>
+        <p>Now you can create a custom, centralized <code>AuthorizationManager</code> that evaluates these policies.</p>
+        <p class="minor-heading"><strong>Custom RBAC AuthorizationManager</strong></p>
+        <p>The following uses the <code>authorize()</code> API available in Spring Security 6.4+.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@Component</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RbacAuthorizationManager</span> <span class="code-keyword">implements</span>
+        <span class="code-class">AuthorizationManager</span>&lt;<span class="code-class">RequestAuthorizationContext</span>&gt; {
+
+    <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">RoutePolicyService</span> policyService;
+
+    <span class="code-keyword">public</span> <span class="code-class">RbacAuthorizationManager</span>(
+            <span class="code-class">RoutePolicyService</span> policyService) {
+
+        <span class="code-keyword">this</span>.policyService = policyService;
+    }
+
+    <span class="code-annotation">@Override</span>
+    <span class="code-keyword">public</span> <span class="code-class">AuthorizationDecision</span> authorize(
+            <span class="code-class">Supplier</span>&lt;? <span class="code-keyword">extends</span> <span class="code-class">Authentication</span>&gt; authentication,
+            <span class="code-class">RequestAuthorizationContext</span> context) {
+
+        <span class="code-class">Authentication</span> user = authentication.get();
+
+        <span class="code-comment">// 1. Verify authenticated user</span>
+        <span class="code-keyword">if</span> (user == <span class="code-keyword">null</span>
+                || !user.isAuthenticated()
+                || user <span class="code-keyword">instanceof</span> <span class="code-class">AnonymousAuthenticationToken</span>) {
+
+            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-class">AuthorizationDecision</span>(<span class="code-keyword">false</span>);
+        }
+
+        <span class="code-comment">// 2. Resolve the policy for this HTTP request</span>
+        <span class="code-class">Optional</span>&lt;<span class="code-class">RoutePolicy</span>&gt; policy =
+            policyService.findMatchingPolicy(
+                context.getRequest()
+            );
+
+        <span class="code-comment">// 3. Deny unregistered endpoints</span>
+        <span class="code-keyword">if</span> (policy.isEmpty()) {
+            <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-class">AuthorizationDecision</span>(<span class="code-keyword">false</span>);
+        }
+
+        <span class="code-comment">// 4. Obtain required permission</span>
+        <span class="code-class">String</span> requiredPermission =
+            policy.get().requiredPermission();
+
+        <span class="code-comment">// 5. Verify user's granted authorities</span>
+        <span class="code-keyword">boolean</span> allowed = user.getAuthorities()
+            .stream()
+            .map(<span class="code-class">GrantedAuthority</span>::getAuthority)
+            .anyMatch(requiredPermission::equals);
+
+        <span class="code-comment">// 6. Return authorization decision</span>
+        <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-class">AuthorizationDecision</span>(allowed);
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The route policy model:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-keyword">public</span> <span class="code-keyword">record</span> <span class="code-class">RoutePolicy</span>(
+    <span class="code-class">String</span> httpMethod,
+    <span class="code-class">String</span> pathPattern,
+    <span class="code-class">String</span> requiredPermission
+) {}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The <code>RoutePolicyService</code> is responsible for loading route policies and matching incoming requests using Spring Security-compatible request matchers.</p>
+        <p class="minor-heading"><strong>Register the RBAC guard globally</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@Bean</span>
+<span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
+        <span class="code-class">HttpSecurity</span> http,
+        <span class="code-class">RbacAuthorizationManager</span> rbacManager)
+        <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+
+    <span class="code-keyword">return</span> http
+
+        .csrf(csrf -&gt; csrf.disable())
+
+        .sessionManagement(session -&gt;
+            session.sessionCreationPolicy(
+                <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
+            )
+        )
+
+        .authorizeHttpRequests(auth -&gt; auth
+
+            .requestMatchers(
+                <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
+                <span class="code-string">"/api/public/status"</span>
+            ).permitAll()
+
+            <span class="code-comment">// All remaining routes use the same RBAC guard</span>
+            .anyRequest().access(rbacManager)
+        )
+
+        .oauth2ResourceServer(oauth2 -&gt;
+            oauth2.jwt(jwt -&gt;
+                jwt.jwtAuthenticationConverter(
+                    jwtAuthenticationConverter()
+                )
+            )
+        )
+
+        .build();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This line is the literal implementation of the original recommendation:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.anyRequest().access(rbacManager)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Every non-public request is evaluated by the same RBAC authorization manager.</p>
+        <p>Spring Security explicitly supports registering a custom authorization manager against <code>anyRequest()</code>.</p>
+    </div>
+    <div class="intro"><p class="citation-row"><span class="citation">docs.spring.io +1</span></p></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Production architecture</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 320" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="prarr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L5 3 L0 6Z" fill="#8491a3"/></marker></defs><rect x="90" y="5" width="160" height="30" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="170" y="24" font-size="12" text-anchor="middle" fill="currentColor">Incoming Request</text><path d="M170 35 V54" stroke="#8491a3" marker-end="url(#prarr)"/><rect x="65" y="54" width="210" height="34" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="75" font-size="12" text-anchor="middle" fill="currentColor">JWT Authentication</text><path d="M170 88 V109" stroke="#8491a3" marker-end="url(#prarr)"/><rect x="2" y="109" width="178" height="52" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="91" y="129" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">RBAC Manager</text><text x="91" y="146" font-size="10" text-anchor="middle" fill="currentColor">Evaluate permissions</text><path d="M180 135 H211" stroke="#8491a3" marker-end="url(#prarr)"/><rect x="211" y="109" width="126" height="52" rx="5" fill="#eab308" fill-opacity=".09" stroke="#ca8a04"/><text x="274" y="129" text-anchor="middle" font-size="11" fill="currentColor">Policy Cache</text><text x="274" y="145" text-anchor="middle" font-size="9" fill="currentColor">Caffeine / Redis</text><path d="M274 161 V184" stroke="#8491a3" marker-end="url(#prarr)"/><rect x="211" y="184" width="126" height="45" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="274" y="202" text-anchor="middle" font-size="11" fill="currentColor">RBAC Database</text><text x="274" y="217" text-anchor="middle" font-size="9" fill="currentColor">Policy source</text><path d="M91 161 V184" stroke="#8491a3" marker-end="url(#prarr)"/><rect x="2" y="184" width="178" height="45" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="91" y="202" font-size="11" text-anchor="middle" fill="currentColor">Authorization Decision</text><text x="91" y="217" font-size="10" text-anchor="middle" fill="currentColor">Allow or Deny</text><path d="M91 229 V248 H46 V266 M91 248 H142 V266" stroke="#8491a3" fill="none"/><rect x="2" y="266" width="87" height="36" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="46" y="288" font-size="10" text-anchor="middle" fill="currentColor">Controller</text><rect x="99" y="266" width="87" height="36" rx="5" fill="#ef4444" fill-opacity=".1" stroke="#ef4444"/><text x="142" y="288" font-size="10" text-anchor="middle" fill="currentColor">401 / 403</text><path d="M180 220 H196 V284 H211" stroke="#8491a3" stroke-dasharray="4 3" fill="none"/><rect x="211" y="266" width="126" height="36" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="274" y="288" font-size="10" text-anchor="middle" fill="currentColor">Security Audit Log</text></svg></div>
+    <div class="intro">
+        <p>In production, route policies should normally be cached rather than fetched from the database on every request. Policy updates require reliable cache invalidation, and unavailable or ambiguous policies must not result in unauthorized access.</p>
+        <p>The dynamic implementation above illustrates the architecture; it does not include a complete policy repository, cache invalidation implementation or integration tests.</p>
+    </div>
+
+    <div class="subheading">9. Is centralized RBAC sufficient for all authorization?</div>
+    <div class="intro">
+        <p><strong>No. Route-level authorization and resource-level authorization are different things.</strong></p>
+        <p>Consider this endpoint:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">GET /api/accounts/1001</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The centralized RBAC guard verifies:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.hasAuthority(<span class="code-string">"ACCOUNT_READ"</span>)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>But does that mean the user can access every bank account in the system?</p>
+        <p>No.</p>
+        <p>The guard verifies that the user can perform the account-reading operation. Additional authorization must verify that the user is permitted to access the specific account.</p>
+    </div>
+    <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;padding-right:12px;padding-bottom:12px;padding-left:12px;margin-top:16px;border-top:1px solid rgba(13, 13, 13, 0.1);border-right:1px solid rgba(13, 13, 13, 0.1);border-bottom:1px solid rgba(13, 13, 13, 0.1);border-left:1px solid rgba(13, 13, 13, 0.1);border-radius:10px;min-width:0"><div style="display:flex;align-items:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="shield-check" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd xzioe32" style="--x-color: var(--d-inherited-text-color, var(--color-text-success, light-dark(rgba(0, 105, 42, 1), rgba(4, 184, 76, 1))));" fill="currentColor"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M15.344 10.036a1 1 0 1 0-1.688-1.072l-2.474 3.896-.943-1.034a1 1 0 0 0-1.478 1.348l1.826 2a1 1 0 0 0 1.583-.138l3.174-5Z"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--it--><!--comp--><path fill-rule="evenodd" d="M13.203 1.935a3 3 0 0 0-2.405 0l-6 2.625A3 3 0 0 0 3 7.308V13a9 9 0 1 0 18 0V7.308a3 3 0 0 0-1.797-2.748l-6-2.625Zm-1.604 1.832a1 1 0 0 1 .802 0l6 2.625a1 1 0 0 1 .599.916V13a7 7 0 1 1-14 0V7.308a1 1 0 0 1 .6-.916l6-2.625Z" clip-rule="evenodd"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><div style="display:flex;flex-direction:column;flex-grow:1;flex-basis:0%;min-width:0"><p><span style="font-weight:600">Route-level authorization</span></p><span style="display:block;margin-top:4px;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Does the user have ACCOUNT_READ permission?</span></div></div><div style="display:flex;justify-content:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="arrow-down" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd x12tyjnd" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M12 5.00625c0.54375 0 0.99375 0.45 0.99375 0.99375v9.58125l3.3-3.28125c0.39375-0.39375 1.03125-0.39375 1.40625 0 0.39375 0.375 0.39375 1.0125 0 1.40625l-4.81875 4.81875c-0.0375 0.0375-0.05625 0.075-0.09375 0.09375-0.1875 0.225-0.46875 0.375-0.7875 0.375-0.31875 0-0.6-0.15-0.7875-0.375-0.0375-0.01875-0.05625-0.05625-0.09375-0.09375l-4.81875-4.81875c-0.39375-0.39375-0.39375-1.03125 0-1.40625 0.375-0.39375 1.0125-0.39375 1.40625 0l3.3 3.28125v-9.58125c0-0.54375 0.45-0.99375 0.99375-0.99375z" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg></div><div style="display:flex;align-items:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="shield-check" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd xzioe32" style="--x-color: var(--d-inherited-text-color, var(--color-text-success, light-dark(rgba(0, 105, 42, 1), rgba(4, 184, 76, 1))));" fill="currentColor"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M15.344 10.036a1 1 0 1 0-1.688-1.072l-2.474 3.896-.943-1.034a1 1 0 0 0-1.478 1.348l1.826 2a1 1 0 0 0 1.583-.138l3.174-5Z"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--it--><!--comp--><path fill-rule="evenodd" d="M13.203 1.935a3 3 0 0 0-2.405 0l-6 2.625A3 3 0 0 0 3 7.308V13a9 9 0 1 0 18 0V7.308a3 3 0 0 0-1.797-2.748l-6-2.625Zm-1.604 1.832a1 1 0 0 1 .802 0l6 2.625a1 1 0 0 1 .599.916V13a7 7 0 1 1-14 0V7.308a1 1 0 0 1 .6-.916l6-2.625Z" clip-rule="evenodd"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><div style="display:flex;flex-direction:column;flex-grow:1;flex-basis:0%;min-width:0"><p><span style="font-weight:600">Resource-level authorization</span></p><span style="display:block;margin-top:4px;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Does account 1001 belong to this user or an authorized tenant?</span></div></div><div style="display:flex;justify-content:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-icon-name="arrow-down" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd x12tyjnd" style="--x-color: var(--d-inherited-text-color, var(--color-text-secondary, light-dark(rgba(93, 93, 93, 1), rgba(175, 175, 175, 1))));" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M12 5.00625c0.54375 0 0.99375 0.45 0.99375 0.99375v9.58125l3.3-3.28125c0.39375-0.39375 1.03125-0.39375 1.40625 0 0.39375 0.375 0.39375 1.0125 0 1.40625l-4.81875 4.81875c-0.0375 0.0375-0.05625 0.075-0.09375 0.09375-0.1875 0.225-0.46875 0.375-0.7875 0.375-0.31875 0-0.6-0.15-0.7875-0.375-0.0375-0.01875-0.05625-0.05625-0.09375-0.09375l-4.81875-4.81875c-0.39375-0.39375-0.39375-1.03125 0-1.40625 0.375-0.39375 1.0125-0.39375 1.40625 0l3.3 3.28125v-9.58125c0-0.54375 0.45-0.99375 0.99375-0.99375z" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg></div><div style="display:flex;align-items:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 20 20" data-d-component="icon" data-icon-name="storage" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd xzioe32" style="--x-color: var(--d-inherited-text-color, inherit);" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M10 1.625c1.70313 0 3.28125 0.3125 4.45313 0.78125 0.59375 0.23438 1.10937 0.54688 1.51562 0.90625 0.375 0.34375 0.73438 0.85938 0.73438 1.48438v10.42187c0 0.625-0.35938 1.125-0.73438 1.48438-0.40625 0.35937-0.92187 0.65625-1.51562 0.89062-1.17188 0.48438-2.75 0.78125-4.45313 0.78125-1.70312 0-3.28125-0.29687-4.45312-0.78125-0.59375-0.23437-1.10938-0.53125-1.51563-0.89062-0.39062-0.35938-0.73437-0.85938-0.73437-1.48438v-10.42187l0-0.10938c0.04687-0.57812 0.375-1.04687 0.73437-1.375 0.40625-0.35937 0.92188-0.67187 1.51563-0.90625 1.17187-0.46875 2.75-0.78125 4.45312-0.78125zM14.95313 12.26563c-0.15625 0.07812-0.32813 0.15625-0.5 0.23437-1.17188 0.46875-2.75 0.76563-4.45313 0.76563-1.70312 0-3.28125-0.29688-4.45312-0.76563-0.17188-0.07812-0.34375-0.15625-0.5-0.23437v2.9375c0 0.01562 0.03125 0.07812 0.17187 0.20312 0.1875 0.17188 0.51563 0.375 0.98438 0.57813 0.9375 0.375 2.28125 0.64062 3.79687 0.64062 1.51563 0 2.85938-0.26562 3.79688-0.64062 0.46875-0.20313 0.79687-0.40625 0.98437-0.57813 0.14063-0.125 0.17188-0.20312 0.17188-0.21875v-2.92187zM14.95313 6.95313c-0.15625 0.07812-0.32813 0.15625-0.5 0.23437-1.17188 0.48438-2.75 0.78125-4.45313 0.78125-1.70312 0-3.28125-0.29687-4.45312-0.78125-0.17188-0.07812-0.34375-0.15625-0.5-0.23437v3.14062c0 0.01563 0.03125 0.07813 0.17187 0.20313 0.1875 0.1875 0.51563 0.39062 0.98438 0.57812 0.9375 0.375 2.28125 0.64063 3.79687 0.64063 1.51563 0 2.85938-0.26563 3.79688-0.64063 0.46875-0.1875 0.79687-0.39062 0.98437-0.57812 0.14063-0.125 0.17188-0.20313 0.17188-0.20313v-3.14062zM10 3.375c-1.51562 0-2.85937 0.28125-3.79687 0.65625-0.46875 0.1875-0.79688 0.39063-0.98438 0.5625-0.10937 0.10938-0.15625 0.17188-0.17187 0.20313 0.01562 0.03125 0.0625 0.09375 0.17187 0.20312 0.1875 0.17188 0.51563 0.375 0.98438 0.5625 0.9375 0.375 2.28125 0.65625 3.79687 0.65625 1.51563 0 2.85938-0.28125 3.79688-0.65625 0.46875-0.1875 0.79687-0.39062 0.98437-0.5625 0.10938-0.10937 0.15625-0.17187 0.17188-0.20312-0.01563-0.03125-0.0625-0.09375-0.17188-0.20313-0.1875-0.17187-0.51562-0.375-0.98437-0.5625-0.9375-0.375-2.28125-0.65625-3.79688-0.65625z" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><div style="display:flex;flex-direction:column;flex-grow:1;flex-basis:0%;min-width:0"><p><span style="font-weight:600">Data access</span></p><span style="display:block;margin-top:4px;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Return the account only if both checks succeed.</span></div></div></div></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Service-level ownership check</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@Service</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">AccountService</span> {
+
+    <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">AccountRepository</span> repository;
+
+    <span class="code-keyword">public</span> <span class="code-class">AccountService</span>(<span class="code-class">AccountRepository</span> repository) {
+        <span class="code-keyword">this</span>.repository = repository;
+    }
+
+    <span class="code-keyword">public</span> <span class="code-class">Account</span> getAccount(
+            <span class="code-class">Long</span> accountId,
+            <span class="code-class">Authentication</span> authentication) {
+
+        <span class="code-class">String</span> userId = authentication.getName();
+
+        <span class="code-keyword">return</span> repository
+            .findByIdAndOwnerId(accountId, userId)
+            .orElseThrow(() -&gt;
+                <span class="code-keyword">new</span> <span class="code-class">AccessDeniedException</span>(<span class="code-string">"Access denied"</span>)
+            );
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This helps prevent <strong>IDOR (Insecure Direct Object Reference)</strong> and <strong>BOLA (Broken Object Level Authorization)</strong> vulnerabilities.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Authorization type</th><th>Question</th></tr></thead><tbody><tr><td>RBAC</td><td>What role does the user have?</td></tr><tr><td>Permission-based</td><td>What operations can the user perform?</td></tr><tr><td>ABAC</td><td>Do the user, resource and environmental attributes satisfy the policy?</td></tr><tr><td>Resource-level</td><td>Can the user access this particular record?</td></tr><tr><td>Tenant-level</td><td>Does the resource belong to an authorized tenant?</td></tr></tbody></table></div>
+        <p>For example, in a maker-checker financial application, having <code>INVOICE_APPROVE</code> permission should not automatically allow a checker to approve an invoice that they created themselves.</p>
+        <p>That is a business-specific authorization constraint that must also be enforced.</p>
+    </div>
+
+    <div class="subheading">10. Centralized authorization in microservices</div>
+    <div class="intro">
+        <p>In a microservices architecture, do not rely exclusively on the API Gateway for authorization.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 282" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="95" y="5" width="150" height="32" rx="5" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/><text x="170" y="25" text-anchor="middle" font-size="12" fill="currentColor">Client</text><path d="M170 37 V55" stroke="#8491a3"/><rect x="40" y="55" width="260" height="55" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">API Gateway</text><text x="170" y="94" text-anchor="middle" font-size="10" fill="currentColor">Authentication + coarse-grained authorization</text><path d="M170 110 V133 H56 V151 M170 133 V151 M170 133 H284 V151" fill="none" stroke="#8491a3"/><rect x="3" y="151" width="106" height="115" rx="6" fill="#64748b" fill-opacity=".04" stroke="#8491a3"/><text x="56" y="168" font-size="10" font-weight="600" text-anchor="middle" fill="currentColor">Invoice Service</text><rect x="9" y="178" width="94" height="30" rx="4" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="56" y="190" font-size="9" text-anchor="middle" fill="currentColor">Central Guard</text><text x="56" y="201" font-size="8" text-anchor="middle" fill="currentColor">Route-level</text><path d="M56 208 V219" stroke="#8491a3"/><rect x="9" y="219" width="94" height="34" rx="4" fill="#3b82f6" fill-opacity=".09" stroke="#8491a3"/><text x="56" y="233" font-size="9" text-anchor="middle" fill="currentColor">Business Logic</text><text x="56" y="245" font-size="8" text-anchor="middle" fill="currentColor">Resource-level</text><rect x="117" y="151" width="106" height="115" rx="6" fill="#64748b" fill-opacity=".04" stroke="#8491a3"/><text x="170" y="168" font-size="10" font-weight="600" text-anchor="middle" fill="currentColor">Payment Service</text><rect x="123" y="178" width="94" height="30" rx="4" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="170" y="190" font-size="9" text-anchor="middle" fill="currentColor">Central Guard</text><text x="170" y="201" font-size="8" text-anchor="middle" fill="currentColor">Route-level</text><path d="M170 208 V219" stroke="#8491a3"/><rect x="123" y="219" width="94" height="34" rx="4" fill="#3b82f6" fill-opacity=".09" stroke="#8491a3"/><text x="170" y="233" font-size="9" text-anchor="middle" fill="currentColor">Business Logic</text><text x="170" y="245" font-size="8" text-anchor="middle" fill="currentColor">Resource-level</text><rect x="231" y="151" width="106" height="115" rx="6" fill="#64748b" fill-opacity=".04" stroke="#8491a3"/><text x="284" y="168" font-size="10" font-weight="600" text-anchor="middle" fill="currentColor">User Service</text><rect x="237" y="178" width="94" height="30" rx="4" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="284" y="190" font-size="9" text-anchor="middle" fill="currentColor">Central Guard</text><text x="284" y="201" font-size="8" text-anchor="middle" fill="currentColor">Route-level</text><path d="M284 208 V219" stroke="#8491a3"/><rect x="237" y="219" width="94" height="34" rx="4" fill="#3b82f6" fill-opacity=".09" stroke="#8491a3"/><text x="284" y="233" font-size="9" text-anchor="middle" fill="currentColor">Business Logic</text><text x="284" y="245" font-size="8" text-anchor="middle" fill="currentColor">Resource-level</text></svg></div>
+    <div class="intro">
+        <p>Each microservice should enforce its own authorization boundary because requests may originate from other internal services or paths that bypass the public API Gateway.</p>
+        <p>Centralized authorization does not necessarily mean one physical authorization server for the entire distributed system. It means having consistent, centrally managed policies and reliable enforcement points.</p>
+    </div>
+
+    <div class="subheading">11. VAPT remediation checklist</div>
+    <div class="intro">
+        <p>If this recommendation comes from an internal VAPT report, the following checklist can be used to implement and verify the remediation.</p>
+    </div>
+    <div class="card interactive" data-widget="checklist" data-title="Remediation checklist"><ul class="checklist"><li>Configure a global SecurityFilterChain.</li><li>Ensure every route is covered by the security configuration.</li><li>Maintain a centralized HTTP method and endpoint authorization policy.</li><li>Apply deny-by-default authorization.</li><li>Explicitly whitelist required public endpoints.</li><li>Validate JWT signature, issuer, audience and expiration.</li><li>Return appropriate 401 and 403 responses.</li><li>Enforce record-level and tenant-level authorization.</li><li>Test horizontal and vertical privilege escalation.</li><li>Log authorization failures without exposing sensitive data.</li><li>Verify newly created endpoints are denied by default.</li><li>Verify no alternate filter chain or ignored route bypasses authorization.</li></ul></div>
+    <div class="intro">
+        <p class="minor-heading"><strong>Expected security test results</strong></p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Test scenario</th><th>Expected result</th></tr></thead><tbody><tr><td>No JWT on protected endpoint</td><td>401</td></tr><tr><td>Invalid JWT</td><td>401</td></tr><tr><td>Expired JWT</td><td>401</td></tr><tr><td>EMPLOYEE attempts DELETE</td><td>403</td></tr><tr><td>MANAGER attempts DELETE</td><td>403</td></tr><tr><td>ADMIN attempts DELETE</td><td>Authorized</td></tr><tr><td>Authenticated user accesses unregistered endpoint</td><td>403</td></tr><tr><td>User accesses another user's protected record</td><td>403 or 404</td></tr><tr><td>User attempts to manipulate the HTTP method</td><td>Denied unless explicitly permitted</td></tr><tr><td>Anonymous user accesses public endpoint</td><td>Authorized</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">12. Which implementation should you choose?</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Approach</th><th>Small application</th><th>Enterprise application</th></tr></thead><tbody><tr><td>Manual controller checks</td><td>Avoid</td><td>Avoid</td></tr><tr><td>Controller-level <code>@PreAuthorize</code> only</td><td>Possible</td><td>Insufficient as the sole control</td></tr><tr><td>Central <code>SecurityFilterChain</code> with roles</td><td>Recommended</td><td>Possible</td></tr><tr><td>Central <code>SecurityFilterChain</code> with permissions</td><td>Recommended</td><td>Recommended</td></tr><tr><td>Custom database-driven <code>AuthorizationManager</code></td><td>Usually unnecessary</td><td>Useful for dynamic policies</td></tr><tr><td>Centralized policies with resource-level checks</td><td>Recommended</td><td>Recommended</td></tr></tbody></table></div>
+        <p>For most Spring Boot applications, I recommend starting with:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java">.authorizeHttpRequests(auth -&gt; auth
+
+    .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>, <span class="code-string">"/api/invoices"</span>)
+        .hasAuthority(<span class="code-string">"INVOICE_READ"</span>)
+
+    .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>, <span class="code-string">"/api/invoices"</span>)
+        .hasAuthority(<span class="code-string">"INVOICE_CREATE"</span>)
+
+    .anyRequest().denyAll()
+)</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Introduce a custom database-driven <code>AuthorizationManager</code> only when you actually require dynamically configurable route policies.</p>
+        <p>The examples assume Spring MVC, JWT bearer authentication and a modern Spring Security version. They are reference implementations and have not been compiled or tested against your application.</p>
+        <p><strong>The fundamental principle is to centralize route-level authorization, deny access by default, validate every request and keep authorization enforcement independent of individual controller implementations.</strong></p>
+        <p class="minor-heading"><strong>References</strong></p>
+        <ul><li><a href="https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html">Spring Security — Authorize HTTP Requests </a></li><li><a href="https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html">Spring Security — OAuth2 JWT Resource Server </a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP — Authorization Cheat Sheet </a></li></ul>
+    </div>
+    <div class="intro"><p class="chat-question"><span class="chat-question-label">You asked</span>Explain JWT Token/Session, how browser remember and pass token.</p></div>
+
+    <div class="subheading">JWT Token vs Session — How the Browser Remembers a Logged-in User</div>
+    <div class="intro">
+        <p>HTTP is a <strong>stateless protocol</strong>. This means every HTTP request is independent, and the server does not automatically remember which user made a previous request.</p>
+        <p>For example, after logging into a banking application, you might make the following requests:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">POST /api/login
+GET  /api/profile
+GET  /api/accounts
+POST /api/transactions</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>How does the server know that all these requests belong to the same authenticated user?</p>
+        <p>There are two common mechanisms:</p>
+        <ul><li><strong>Session-based authentication:</strong> The server remembers the user, and the browser carries a session ID.</li><li><strong>Token-based authentication (JWT):</strong> The browser carries a token containing verifiable authentication information.</li></ul>
+        <p>Both mechanisms require the browser to retain and transmit some credential with subsequent requests.</p>
+    </div>
+
+    <div class="subheading">1. Session-based authentication</div>
+    <div class="intro">
+        <p>In session-based authentication, the server maintains the authenticated user's session information. The browser generally stores only a session identifier.</p>
+        <p class="minor-heading"><strong>1.1 Login and session creation</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 360 365" style="max-width:360px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="sa" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64748b"/></marker></defs><rect x="7" y="5" width="88" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="51" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Browser</text><path d="M51 37 V351" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="136" y="5" width="88" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="180" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server</text><path d="M180 37 V351" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="265" y="5" width="88" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="309" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Session Store</text><path d="M309 37 V351" stroke="#94a3b8" stroke-dasharray="4 4"/><g font-size="10" fill="currentColor" text-anchor="middle"><text x="115" y="60">POST /login</text><text x="115" y="73">username + password</text><text x="180" y="108">Validate credentials</text><text x="245" y="141">Create session</text><text x="245" y="154">ID = abc123</text><text x="245" y="192">Session saved</text><text x="115" y="227">200 OK</text><text x="115" y="240">Set-Cookie: JSESSIONID=abc123</text></g><g stroke="#64748b" stroke-width="1.4" marker-end="url(#sa)"><path d="M51 81 H180"/><path d="M180 160 H309"/><path d="M309 199 H180"/><path d="M180 249 H51"/></g><rect x="6" y="270" width="125" height="64" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><g text-anchor="middle" font-size="10" fill="currentColor"><text x="68" y="287" font-weight="600">Cookie Storage</text><text x="68" y="305">JSESSIONID</text><text x="68" y="321">abc123</text></g><rect x="233" y="270" width="122" height="78" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><g font-size="10" fill="currentColor"><text x="244" y="287" font-weight="600">Session Data</text><text x="244" y="303">ID: abc123</text><text x="244" y="319">User: dipu</text><text x="244" y="335">Role: ADMIN</text></g></svg></div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Step 1: Browser sends login credentials</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">POST /api/login HTTP/1.1
+Host: example.com
+Content-Type: application/json
+
+{
+    "username": "dipu",
+    "password": "password123"
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Step 2: Server validates credentials</strong></p>
+        <p>After successful authentication, the server generates a random session ID.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-text">Session ID = abc123</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The actual session ID in a production application is considerably longer, unpredictable and securely generated.</p>
+        <p>The server stores session information in application memory, Redis or another session store.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-json">{
+    "abc123": {
+        "userId": 101,
+        "username": "dipu",
+        "roles": ["ADMIN"],
+        "authenticated": true
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Step 3: Server sends a cookie</strong></p>
+        <p>The HTTP response contains a special header called <code>Set-Cookie</code>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">HTTP/1.1 200 OK
+Set-Cookie: JSESSIONID=abc123; Path=/; HttpOnly; Secure; SameSite=Lax
+Content-Type: application/json
+
+{
+    "message": "Login successful"
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Step 4: Browser automatically stores the cookie</strong></p>
+        <p>The browser's internal cookie management mechanism processes the <code>Set-Cookie</code> response header.</p>
+        <p>No frontend JavaScript is required to store this cookie.</p>
+    </div>
+    <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;padding-right:12px;padding-bottom:12px;padding-left:12px;margin-top:16px;border-top:1px solid rgba(13, 13, 13, 0.1);border-right:1px solid rgba(13, 13, 13, 0.1);border-bottom:1px solid rgba(13, 13, 13, 0.1);border-left:1px solid rgba(13, 13, 13, 0.1);border-radius:10px;min-width:0"><div style="display:flex;align-items:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 20 20" data-d-component="icon" data-icon-name="desktop" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd x19c6vbx" style="--x-color: var(--d-inherited-text-color, inherit);" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M15.82813 2.45313c1.40625 0 2.54687 1.14062 2.54687 2.54687v7.07813c0 1.40625-1.14062 2.54687-2.54687 2.54687h-2.03125v1.54688c0 0.75-0.625 1.375-1.375 1.375h-4.84375c-0.75 0-1.375-0.625-1.375-1.375v-1.54688h-2.03125c-1.40625 0-2.54688-1.14062-2.54688-2.54687v-7.07813c0-1.40625 1.14063-2.54687 2.54688-2.54687h11.65625zM7.95313 14.625v1.17188h4.09375v-1.17188h-4.09375zM4.17188 4.20313c-0.4375 0-0.79688 0.35937-0.79688 0.79687v7.07813c0 0.4375 0.35938 0.79687 0.79688 0.79687h11.65625c0.4375 0 0.79687-0.35937 0.79687-0.79687v-7.07813c0-0.4375-0.35937-0.79687-0.79687-0.79687h-11.65625z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><p><span style="font-weight:600">Browser — Cookie storage</span></p></div><div style="height:1px;margin:8px 0;background-color:rgba(13, 13, 13, 0.1)"></div><span style="display:block;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px"><span style="display:contents"><span><span style="display:contents"><div style="display:inline;white-space:nowrap"><span>https://example.com</span> <svg width="1em" height="1em" viewBox="0 0 24 24" data-d-component="icon" data-d-inline="" data-icon-name="arrow-up-right" aria-hidden="true" focusable="false" class="x15eiy0f x15472z4 x64tnm x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd x1rg5ohu x1uuroth xdj266r" style="--x-color: var(--d-inherited-text-color, inherit);" fill="currentColor"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path fill-rule="evenodd" d="M16.243 6.757a1 1 0 0 1 1 1v7.072a1 1 0 0 1-2 0v-4.657L8.464 16.95a1 1 0 0 1-1.414-1.414l6.778-6.779H9.172a1 1 0 0 1 0-2h7.07Z" clip-rule="evenodd"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg></div></span></span></span></span><div style="display:flex;flex-direction:column;min-width:0"><div style="padding-right:12px;padding-left:12px;overflow-x:auto"><table style="display:table;width:100%;border-collapse:collapse"><tbody style="display:table-row-group"><tr style="display:table-row;border-bottom:1px solid rgba(13, 13, 13, 0.05)"><th style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;font-size:14px;font-weight:600;white-space:normal;line-height:20px"><p>Name</p></th><th style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;font-size:14px;font-weight:600;white-space:normal;line-height:20px"><p>Value</p></th><th style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;font-size:14px;font-weight:600;white-space:normal;line-height:20px"><p>Path</p></th><th style="display:table-cell;padding-top:8px;padding-bottom:8px;padding-left:8px;font-size:14px;font-weight:600;white-space:normal;line-height:20px"><p>HttpOnly</p></th></tr><tr style="display:table-row"><td style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;font-size:14px;white-space:normal;line-height:20px"><p>JSESSIONID</p></td><td style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;font-size:14px;white-space:normal;line-height:20px"><p>abc123</p></td><td style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;font-size:14px;white-space:normal;line-height:20px"><p>/</p></td><td style="display:table-cell;padding-top:8px;padding-bottom:8px;padding-left:8px;font-size:14px;white-space:normal;line-height:20px"><p>Yes</p></td></tr></tbody></table></div></div></div></div>
+    <div class="intro">
+        <p>The browser does not store the user's complete session information. It stores only the identifier required to retrieve that information from the server.</p>
+        <p class="minor-heading"><strong>1.2 Subsequent requests</strong></p>
+        <p>When the user accesses another API on the applicable domain and path, the browser automatically attaches the cookie to the request.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">GET /api/profile HTTP/1.1
+Host: example.com
+Cookie: JSESSIONID=abc123</code></pre>
+        </div>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 360 305" style="max-width:360px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="sb" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64748b"/></marker></defs><rect x="5" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="50" y="25" font-size="11" text-anchor="middle" fill="currentColor" font-weight="600">Browser</text><path d="M50 37 V295" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="135" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="180" y="25" font-size="11" text-anchor="middle" fill="currentColor" font-weight="600">Server</text><path d="M180 37 V295" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="265" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="310" y="25" font-size="11" text-anchor="middle" fill="currentColor" font-weight="600">Session Store</text><path d="M310 37 V295" stroke="#94a3b8" stroke-dasharray="4 4"/><g font-size="10" text-anchor="middle" fill="currentColor"><text x="115" y="62">GET /api/profile</text><text x="115" y="76">Cookie: JSESSIONID=abc123</text><text x="245" y="111">Find session abc123</text><text x="245" y="153">User: dipu</text><text x="245" y="166">Role: ADMIN</text><text x="115" y="253">200 OK + Profile</text></g><g stroke="#64748b" marker-end="url(#sb)" stroke-width="1.4"><path d="M50 84 H180"/><path d="M180 121 H310"/><path d="M310 174 H180"/><path d="M180 263 H50"/></g><rect x="128" y="190" width="104" height="42" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="180" y="207" font-size="10" text-anchor="middle" fill="currentColor">Authorize user</text><text x="180" y="221" font-size="10" text-anchor="middle" fill="currentColor">Execute controller</text></svg></div>
+    <div class="intro">
+        <p>The server performs the following operations:</p>
+        <ol><li>Extracts <code>JSESSIONID</code> from the cookie.</li><li>Searches for the session in the session store.</li><li>Retrieves the authenticated user's identity and authorities.</li><li>Performs RBAC authorization.</li><li>Processes the request.</li></ol>
+        <p>If the session does not exist or has expired, the request is no longer authenticated.</p>
+        <p class="minor-heading"><strong>1.3 Spring Boot session example</strong></p>
+        <p>The fundamental mechanism can be illustrated using <code>HttpSession</code>.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@PostMapping</span>(<span class="code-string">"/login"</span>)
+<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; login(
+        <span class="code-annotation">@RequestBody</span> <span class="code-class">LoginRequest</span> request,
+        <span class="code-class">HttpServletRequest</span> httpRequest) {
+
+    <span class="code-comment">// Must validate credentials securely.</span>
+    <span class="code-class">User</span> user = authService.authenticate(
+        request.getUsername(),
+        request.getPassword()
+    );
+
+    <span class="code-class">HttpSession</span> session = httpRequest.getSession(<span class="code-keyword">true</span>);
+
+    httpRequest.changeSessionId();
+
+    session.setAttribute(<span class="code-string">"USER_ID"</span>, user.getId());
+    session.setAttribute(<span class="code-string">"USERNAME"</span>, user.getUsername());
+    session.setAttribute(<span class="code-string">"ROLE"</span>, user.getRole());
+
+    session.setMaxInactiveInterval(<span class="code-number">30</span> * <span class="code-number">60</span>);
+
+    <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.ok(<span class="code-string">"Login successful"</span>);
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Reading session information:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@GetMapping</span>(<span class="code-string">"/profile"</span>)
+<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; profile(
+        <span class="code-class">HttpServletRequest</span> request) {
+
+    <span class="code-class">HttpSession</span> session = request.getSession(<span class="code-keyword">false</span>);
+
+    <span class="code-keyword">if</span> (session == <span class="code-keyword">null</span> ||
+            session.getAttribute(<span class="code-string">"USER_ID"</span>) == <span class="code-keyword">null</span>) {
+
+        <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.status(<span class="code-number">401</span>).build();
+    }
+
+    <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.ok(
+        session.getAttribute(<span class="code-string">"USERNAME"</span>)
+    );
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The servlet container manages the session ID cookie, typically named <code>JSESSIONID</code>.</p>
+        <p>These examples demonstrate the underlying session mechanism. In a production application, use Spring Security to manage authentication, session fixation protection, the security context and centralized authorization instead of manually checking sessions in every controller.</p>
+    </div>
+
+    <div class="subheading">2. JWT-based authentication</div>
+    <div class="intro">
+        <p>JWT stands for <strong>JSON Web Token</strong>.</p>
+        <p>Unlike a typical session ID, a signed JWT can carry authentication information inside the token itself. The server can validate the token without necessarily retrieving a user's session from a session store.</p>
+        <p class="minor-heading"><strong>2.1 JWT structure</strong></p>
+        <p>A typical signed JWT contains three parts separated by dots.</p>
+    </div>
+    <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:12px;padding-top:12px;padding-right:12px;padding-bottom:12px;padding-left:12px;margin-top:16px;border-top:1px solid rgba(13, 13, 13, 0.1);border-right:1px solid rgba(13, 13, 13, 0.1);border-bottom:1px solid rgba(13, 13, 13, 0.1);border-left:1px solid rgba(13, 13, 13, 0.1);border-radius:12px;min-width:0"><div style="display:grid;gap:4px;grid-template-columns:232.656px 232.672px 232.672px;min-width:0"><div style="display:grid;flex-direction:column;grid-template-columns:232.656px;min-width:0"><div style="display:flex;flex-direction:column;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;border-radius:8px;background-color:rgba(59, 130, 246, 0.082);min-width:0"><p style="color:rgb(59, 130, 246);font-weight:500;text-align:center">Header</p><p style="font-size:12px;text-align:center;line-height:16px">eyJhbGciOi...</p></div></div><div style="display:grid;flex-direction:column;grid-template-columns:232.672px;min-width:0"><div style="display:flex;flex-direction:column;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;border-radius:8px;background-color:rgba(139, 92, 246, 0.082);min-width:0"><p style="color:rgb(139, 92, 246);font-weight:500;text-align:center">Payload</p><p style="font-size:12px;text-align:center;line-height:16px">eyJzdWIiOi...</p></div></div><div style="display:grid;flex-direction:column;grid-template-columns:232.672px;min-width:0"><div style="display:flex;flex-direction:column;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;border-radius:8px;background-color:rgba(22, 163, 74, 0.082);min-width:0"><p style="color:rgb(22, 163, 74);font-weight:500;text-align:center">Signature</p><p style="font-size:12px;text-align:center;line-height:16px">SflKxwRJ...</p></div></div></div><div style="height:1px;margin:8px 0;background-color:rgba(13, 13, 13, 0.1)"></div><p style="color:rgb(59, 130, 246);font-weight:500">Header — Algorithm and token type</p><div style="margin-top:16px;margin-bottom:16px;border-top:1px solid rgba(0, 0, 0, 0.05);border-right:1px solid rgba(0, 0, 0, 0.05);border-bottom:1px solid rgba(0, 0, 0, 0.05);border-left:1px solid rgba(0, 0, 0, 0.05);border-radius:24px;background-color:rgb(243, 243, 243)"><div style="display:flex;align-items:center;padding-right:56px;padding-left:16px;min-width:0"><span style="display:block;color:rgb(93, 93, 93);font-size:12px">json</span></div><pre style="padding-right:16px;padding-bottom:16px;padding-left:16px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre-wrap;overflow-x:auto;margin:0;white-space:pre;overflow-x:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;line-height:1.5"><code>{
+    "alg": "HS256",
+    "typ": "JWT"
+}</code></pre></div><p style="color:rgb(139, 92, 246);font-weight:500">Payload — Claims</p><div style="margin-top:16px;margin-bottom:16px;border-top:1px solid rgba(0, 0, 0, 0.05);border-right:1px solid rgba(0, 0, 0, 0.05);border-bottom:1px solid rgba(0, 0, 0, 0.05);border-left:1px solid rgba(0, 0, 0, 0.05);border-radius:24px;background-color:rgb(243, 243, 243)"><div style="display:flex;align-items:center;padding-right:56px;padding-left:16px;min-width:0"><span style="display:block;color:rgb(93, 93, 93);font-size:12px">json</span></div><pre style="padding-right:16px;padding-bottom:16px;padding-left:16px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre-wrap;overflow-x:auto;margin:0;white-space:pre;overflow-x:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;line-height:1.5"><code>{
+    "sub": "101",
+    "username": "dipu",
+    "roles": ["ADMIN"],
+    "iat": 1796729400,
+    "exp": 1796731200
+}</code></pre></div><p style="color:rgb(22, 163, 74);font-weight:500">Signature — Integrity and authenticity</p><div style="margin-top:16px;margin-bottom:16px;border-top:1px solid rgba(0, 0, 0, 0.05);border-right:1px solid rgba(0, 0, 0, 0.05);border-bottom:1px solid rgba(0, 0, 0, 0.05);border-left:1px solid rgba(0, 0, 0, 0.05);border-radius:24px;background-color:rgb(243, 243, 243)"><div style="display:flex;align-items:center;padding-right:56px;padding-left:16px;min-width:0"><span style="display:block;color:rgb(93, 93, 93);font-size:12px">text</span></div><pre style="padding-right:16px;padding-bottom:16px;padding-left:16px;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;white-space:pre-wrap;overflow-x:auto;margin:0;white-space:pre;overflow-x:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:13px;line-height:1.5"><code>HMACSHA256(
+    base64UrlEncode(header) + "." +
+    base64UrlEncode(payload),
+    secret
+)</code></pre></div></div></div>
+    <div class="intro">
+        <p>The JWT payload is encoded using Base64URL, not encrypted in a typical signed JWT. Anyone possessing the token can decode the header and payload, but they cannot validly modify the signed information without the appropriate signing key.</p>
+        <p class="minor-heading"><strong>2.2 Login and JWT generation</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 310" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ja" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64748b"/></marker></defs><rect x="10" y="5" width="100" height="34" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><rect x="230" y="5" width="100" height="34" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="60" y="26" text-anchor="middle" font-size="12" fill="currentColor" font-weight="600">Browser</text><text x="280" y="26" text-anchor="middle" font-size="12" fill="currentColor" font-weight="600">Server</text><path d="M60 39 V300 M280 39 V300" stroke="#94a3b8" stroke-dasharray="4 4"/><text x="170" y="63" font-size="11" text-anchor="middle" fill="currentColor">POST /login</text><text x="170" y="78" font-size="10" text-anchor="middle" fill="currentColor">Username + Password</text><path d="M60 87 H280" stroke="#64748b" marker-end="url(#ja)"/><rect x="195" y="104" width="140" height="35" rx="5" fill="#64748b" fill-opacity=".08" stroke="#64748b"/><text x="265" y="125" font-size="10" text-anchor="middle" fill="currentColor">Validate credentials</text><rect x="195" y="151" width="140" height="49" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="265" y="170" text-anchor="middle" font-size="11" fill="currentColor" font-weight="600">Generate JWT</text><text x="265" y="185" text-anchor="middle" font-size="10" fill="currentColor">Sign using key</text><text x="170" y="221" font-size="11" text-anchor="middle" fill="currentColor">200 OK + JWT</text><path d="M280 231 H60" stroke="#64748b" marker-end="url(#ja)"/><rect x="6" y="247" width="165" height="47" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="88" y="266" font-size="11" text-anchor="middle" fill="currentColor" font-weight="600">Store JWT</text><text x="88" y="281" font-size="10" text-anchor="middle" fill="currentColor">Cookie / Memory / Storage</text></svg></div>
+    <div class="intro">
+        <p>The server may return the JWT inside the response body:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIi...",
+    "tokenType": "Bearer",
+    "expiresIn": 1800
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Now an important question arises:</p>
+        <p><strong>How does the browser remember this JWT?</strong></p>
+        <p>Unlike <code>Set-Cookie</code>, returning a JWT inside a JSON response does not automatically tell the browser to store it or send it with subsequent requests.</p>
+        <p>The frontend application must decide where to store it and how to transmit it.</p>
+    </div>
+
+    <div class="subheading">3. Where does the browser store a JWT?</div>
+    <div class="intro">
+        <p>There are four common locations.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 350 270" style="max-width:350px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="344" height="262" rx="9" fill="#64748b" fill-opacity=".035" stroke="#94a3b8"/><rect x="3" y="4" width="344" height="30" rx="9" fill="#64748b" fill-opacity=".12"/><circle cx="16" cy="19" r="3.5" fill="#94a3b8"/><circle cx="28" cy="19" r="3.5" fill="#94a3b8"/><circle cx="40" cy="19" r="3.5" fill="#94a3b8"/><text x="175" y="23" font-size="12" font-weight="600" fill="currentColor" text-anchor="middle">Web Browser</text><rect x="13" y="46" width="156" height="97" rx="6" fill="#16a34a" fill-opacity=".07" stroke="#16a34a"/><text x="91" y="68" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Cookies</text><rect x="23" y="79" width="136" height="22" rx="4" fill="#16a34a" fill-opacity=".13"/><text x="91" y="93" font-family="monospace" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGciOi...</text><text x="91" y="116" font-size="9.5" text-anchor="middle" fill="currentColor">Managed by browser</text><text x="91" y="130" font-size="9.5" text-anchor="middle" fill="currentColor">Automatically transmitted</text><rect x="181" y="46" width="156" height="97" rx="6" fill="#3b82f6" fill-opacity=".07" stroke="#3b82f6"/><text x="259" y="68" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Local Storage</text><rect x="191" y="79" width="136" height="22" rx="4" fill="#3b82f6" fill-opacity=".13"/><text x="259" y="93" font-family="monospace" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGciOi...</text><text x="259" y="116" font-size="9.5" text-anchor="middle" fill="currentColor">Persistent storage</text><text x="259" y="130" font-size="9.5" text-anchor="middle" fill="currentColor">JavaScript controlled</text><rect x="13" y="155" width="156" height="97" rx="6" fill="#8b5cf6" fill-opacity=".07" stroke="#8b5cf6"/><text x="91" y="177" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Session Storage</text><rect x="23" y="188" width="136" height="22" rx="4" fill="#8b5cf6" fill-opacity=".13"/><text x="91" y="202" font-family="monospace" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGciOi...</text><text x="91" y="225" font-size="9.5" text-anchor="middle" fill="currentColor">Per-tab storage</text><text x="91" y="239" font-size="9.5" text-anchor="middle" fill="currentColor">JavaScript controlled</text><rect x="181" y="155" width="156" height="97" rx="6" fill="#d97706" fill-opacity=".07" stroke="#d97706"/><text x="259" y="177" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">JavaScript Memory</text><rect x="191" y="188" width="136" height="22" rx="4" fill="#d97706" fill-opacity=".13"/><text x="259" y="202" font-family="monospace" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGciOi...</text><text x="259" y="225" font-size="9.5" text-anchor="middle" fill="currentColor">Variables / application state</text><text x="259" y="239" font-size="9.5" text-anchor="middle" fill="currentColor">Lost on page reload</text></svg></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Storage</th><th>Automatically sent?</th><th>Survives page refresh?</th><th>Survives browser restart?</th></tr></thead><tbody><tr><td>Cookie</td><td>Yes</td><td>Yes</td><td>If persistent</td></tr><tr><td>Local Storage</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Session Storage</td><td>No</td><td>Yes</td><td>Generally no</td></tr><tr><td>JavaScript memory</td><td>No</td><td>No</td><td>No</td></tr></tbody></table></div>
+        <p>Let us understand each mechanism.</p>
+        <p class="minor-heading"><strong>3.1 JWT in Local Storage</strong></p>
+        <p>The frontend receives the token and explicitly stores it.</p>
+        <p class="minor-heading minor-sub"><strong>Login</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">async function login(username, password) {
+
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username,
+            password
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Login failed");
+    }
+
+    const data = await response.json();
+
+    localStorage.setItem(
+        "accessToken",
+        data.accessToken
+    );
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The token is stored in the browser's local storage associated with the application's origin.</p>
+    </div>
+    <div class="gpt-block"><div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;padding-right:12px;padding-bottom:12px;padding-left:12px;margin-top:16px;border-top:1px solid rgba(13, 13, 13, 0.1);border-right:1px solid rgba(13, 13, 13, 0.1);border-bottom:1px solid rgba(13, 13, 13, 0.1);border-left:1px solid rgba(13, 13, 13, 0.1);border-radius:10px;min-width:0"><div style="display:flex;align-items:center;min-width:0"><svg width="1em" height="1em" viewBox="0 0 20 20" data-d-component="icon" data-icon-name="desktop" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd xoqmtmh" style="--x-color: var(--d-inherited-text-color, inherit);" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M15.82813 2.45313c1.40625 0 2.54687 1.14062 2.54687 2.54687v7.07813c0 1.40625-1.14062 2.54687-2.54687 2.54687h-2.03125v1.54688c0 0.75-0.625 1.375-1.375 1.375h-4.84375c-0.75 0-1.375-0.625-1.375-1.375v-1.54688h-2.03125c-1.40625 0-2.54688-1.14062-2.54688-2.54687v-7.07813c0-1.40625 1.14063-2.54687 2.54688-2.54687h11.65625zM7.95313 14.625v1.17188h4.09375v-1.17188h-4.09375zM4.17188 4.20313c-0.4375 0-0.79688 0.35937-0.79688 0.79687v7.07813c0 0.4375 0.35938 0.79687 0.79688 0.79687h11.65625c0.4375 0 0.79687-0.35937 0.79687-0.79687v-7.07813c0-0.4375-0.35937-0.79687-0.79687-0.79687h-11.65625z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><p><span style="font-weight:600">Browser Developer Tools</span></p></div><div style="display:flex;flex-direction:column;padding-top:8px;padding-right:8px;padding-bottom:8px;padding-left:8px;border-radius:6px;background-color:rgb(242, 242, 242);min-width:0"><div style="display:flex;justify-content:space-between;min-width:0"><span style="display:block;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Elements</span><span style="display:block;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Console</span><span style="display:block;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Network</span><p style="color:rgb(59, 130, 246);font-size:14px;font-weight:500;line-height:20px">Application</p></div></div><div style="display:flex;align-items:flex-start;min-width:0"><div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;min-width:0"><span style="display:block;color:rgb(93, 93, 93);font-size:14px;line-height:18.2px">Storage</span><div style="display:flex;min-width:0"><svg width="1em" height="1em" viewBox="0 0 20 20" data-d-component="icon" data-icon-name="chevron-down" aria-hidden="true" focusable="false" class="xdj266r x15eiy0f x15472z4 x1lliihq x2lah0s x15vhz18 x10zu50b xlzyvqe x1ksak5c x35vh8w x1i7a7yx x137lsu3 x12q5b3 x1n7ej6e x14z9mp xs7z7ij xnerc2q   x14rh7hd x1vfkg24" style="--x-color: var(--d-inherited-text-color, inherit);" fill="none"><!--if--><!--comp--><g><!--comp--><!--if--><!--for--><!--it--><!--comp--><path d="M14.375 7.71875c0.34375-0.34375 0.90625-0.34375 1.25 0 0.32813 0.34375 0.32813 0.89063 0 1.23438l-4.71875 4.70312c-0.5 0.5-1.3125 0.5-1.8125 0l-4.71875-4.70312c-0.32812-0.34375-0.32812-0.89063 0-1.23438 0.34375-0.34375 0.90625-0.34375 1.25 0l4.375 4.375 4.375-4.375z" fill="currentColor"><!--comp--><!--if--><!--for--><!--/for--><!--/if--><!--/comp--></path><!--/comp--><!--/it--><!--/for--><!--/if--><!--/comp--></g><!--/comp--><!--/if--><!----></svg><p style="font-size:12px;line-height:16px">Local Storage</p></div><div style="display:flex;flex-direction:column;padding-top:4px;padding-right:4px;padding-bottom:4px;padding-left:4px;border-radius:6px;background-color:rgba(59, 130, 246, 0.082);min-width:0"><p style="font-size:12px;line-height:16px">example.com</p></div><p style="font-size:12px;line-height:16px">Session Storage</p><p style="font-size:12px;line-height:16px">Cookies</p></div><div style="display:flex;flex-direction:column;gap:4px;flex-grow:1;flex-basis:0%;min-width:0"><div style="display:flex;flex-direction:column;min-width:0"><div style="overflow-x:auto"><table style="display:table;width:100%;border-collapse:collapse"><tbody style="display:table-row-group"><tr style="display:table-row;border-bottom:1px solid rgba(13, 13, 13, 0.05)"><td style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;font-size:14px;white-space:normal;line-height:20px"><span style="display:block;color:rgb(93, 93, 93);line-height:18.2px">Key</span></td><td style="display:table-cell;padding-top:8px;padding-bottom:8px;padding-left:8px;font-size:14px;white-space:normal;line-height:20px"><span style="display:block;color:rgb(93, 93, 93);line-height:18.2px">Value</span></td></tr><tr style="display:table-row"><td style="display:table-cell;padding-top:8px;padding-right:8px;padding-bottom:8px;font-size:14px;white-space:normal;line-height:20px"><p style="font-size:10px;line-height:12px">accessToken</p></td><td style="display:table-cell;padding-top:8px;padding-bottom:8px;padding-left:8px;font-size:14px;white-space:normal;line-height:20px"><p style="font-size:10px;line-height:12px">eyJhbGciOi...</p></td></tr></tbody></table></div></div></div></div></div></div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Sending subsequent requests</strong></p>
+        <p>The frontend must retrieve the JWT and explicitly attach it to the HTTP request.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">async function getProfile() {
+
+    const token = localStorage.getItem("accessToken");
+
+    const response = await fetch("/api/profile", {
+        method: "GET",
+        headers: {
+            "Authorization": `Bearer ${token}`
+        }
+    });
+
+    return response.json();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The resulting HTTP request is:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">GET /api/profile HTTP/1.1
+Host: example.com
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Does the browser automatically send tokens from Local Storage?</strong></p>
+        <p><strong>No.</strong> The frontend JavaScript is responsible for adding the <code>Authorization</code> header.</p>
+        <p class="minor-heading minor-sub"><strong>Security problem</strong></p>
+        <p>Any malicious JavaScript executing within the application's origin could potentially access the token.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">localStorage.getItem("accessToken");</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This makes persistent token storage vulnerable to token theft through XSS (Cross-Site Scripting).</p>
+        <p>For sensitive applications, especially financial applications, avoid storing long-lived authentication credentials in Local Storage.</p>
+        <p class="minor-heading"><strong>3.2 JWT in Session Storage</strong></p>
+        <p>Session Storage works similarly to Local Storage.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">sessionStorage.setItem("accessToken", token);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Retrieving the token:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">const token = sessionStorage.getItem("accessToken");</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Sending the token:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">fetch("/api/profile", {
+    headers: {
+        "Authorization": `Bearer ${token}`
+    }
+});</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The primary difference is its lifecycle.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Browser operation</th><th>Local Storage</th><th>Session Storage</th></tr></thead><tbody><tr><td>Refresh page</td><td>Retained</td><td>Retained</td></tr><tr><td>Navigate within same origin</td><td>Retained</td><td>Retained</td></tr><tr><td>Independently open a new tab</td><td>Shared</td><td>Separate</td></tr><tr><td>Close tab</td><td>Retained</td><td>Generally removed</td></tr><tr><td>Restart browser</td><td>Retained</td><td>Generally removed</td></tr><tr><td>JavaScript can read token</td><td>Yes</td><td>Yes</td></tr></tbody></table></div>
+        <p>Session Storage does not mean a server-side HTTP session. They are completely different concepts.</p>
+        <p>Session Storage is a browser storage API, whereas an HTTP session is an application-level mechanism typically maintained by the server.</p>
+        <p class="minor-heading"><strong>3.3 JWT in JavaScript memory</strong></p>
+        <p>The token can be stored in a JavaScript variable or application state.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">let accessToken = null;
+
+async function login(username, password) {
+
+    const response = await fetch("/api/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username,
+            password
+        })
+    });
+
+    if (!response.ok) {
+        throw new Error("Login failed");
+    }
+
+    const data = await response.json();
+
+    accessToken = data.accessToken;
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Subsequent requests:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">fetch("/api/profile", {
+    headers: {
+        "Authorization": `Bearer ${accessToken}`
+    }
+});</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The disadvantage is that refreshing the page destroys the current JavaScript execution context and the token stored inside it.</p>
+        <p>This mechanism is commonly combined with a refresh token stored in an HttpOnly cookie.</p>
+        <p>It reduces persistent token exposure but does not eliminate XSS risks.</p>
+        <p class="minor-heading"><strong>3.4 JWT in an HttpOnly cookie</strong></p>
+        <p>Instead of sending the JWT in the response body, the server can send it using the <code>Set-Cookie</code> header.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">HTTP/1.1 200 OK
+Set-Cookie: access_token=eyJhbGciOi...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=1800</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The browser automatically stores the JWT as a cookie.</p>
+        <p>When another applicable request is made, the browser automatically sends it.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">GET /api/profile HTTP/1.1
+Host: example.com
+Cookie: access_token=eyJhbGciOi...</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>No explicit authorization header is necessary.</p>
+        <p>Frontend code:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">fetch("/api/profile");</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>For a permitted cross-origin credentialed request:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">fetch("https://api.example.com/api/profile", {
+    credentials: "include"
+});</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The backend must also configure credentialed CORS appropriately, and browser cookie policies must permit the cookie to be sent.</p>
+        <p class="minor-heading minor-sub"><strong>Spring Boot: Store JWT in cookie</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-class">ResponseCookie</span> cookie = <span class="code-class">ResponseCookie</span>
+    .from(<span class="code-string">"access_token"</span>, jwt)
+    .httpOnly(<span class="code-keyword">true</span>)
+    .secure(<span class="code-keyword">true</span>)
+    .sameSite(<span class="code-string">"Lax"</span>)
+    .path(<span class="code-string">"/"</span>)
+    .maxAge(<span class="code-class">Duration</span>.ofMinutes(<span class="code-number">30</span>))
+    .build();
+
+<span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.ok()
+    .header(<span class="code-class">HttpHeaders</span>.<span class="code-class">SET_COOKIE</span>, cookie.toString())
+    .body(<span class="code-string">"Login successful"</span>);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Extract JWT from cookie</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@CookieValue</span>(
+    name = <span class="code-string">"access_token"</span>,
+    required = <span class="code-keyword">false</span>
+)
+<span class="code-class">String</span> token</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This demonstrates cookie extraction. For centralized authentication, token extraction and verification should be configured in the Spring Security filter chain rather than in every controller.</p>
+        <p>Spring Security's standard bearer token resolver reads the <code>Authorization</code> header by default, so cookie-based JWT authentication requires additional configuration.</p>
+    </div>
+
+    <div class="subheading">4. Interactive visualization: How the browser passes credentials</div>
+    <div class="intro">
+        <p>Select an authentication mechanism and simulate login, API requests, page refresh and logout.</p>
+    </div>
+    <div class="card interactive" data-widget="auth"></div>
+
+    <div class="subheading">5. How does the browser automatically manage cookies?</div>
+    <div class="intro">
+        <p>Cookies are a built-in HTTP mechanism implemented by the browser itself.</p>
+        <p>The two most important HTTP headers are:</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Header</th><th>Direction</th><th>Purpose</th></tr></thead><tbody><tr><td><code>Set-Cookie</code></td><td>Server → Browser</td><td>Instruct browser to store or update a cookie</td></tr><tr><td><code>Cookie</code></td><td>Browser → Server</td><td>Transmit previously stored cookies</td></tr><tr><td><code>Authorization</code></td><td>Client → Server</td><td>Transmit authentication credentials explicitly</td></tr></tbody></table></div>
+        <p class="minor-heading"><strong>5.1 Cookie attributes</strong></p>
+        <p>Consider the following HTTP response header:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Set-Cookie: access_token=eyJhbGciOi...;
+            HttpOnly;
+            Secure;
+            SameSite=Lax;
+            Path=/;
+            Max-Age=1800</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Attribute</th><th>Purpose</th></tr></thead><tbody><tr><td><code>HttpOnly</code></td><td>Prevents frontend JavaScript from reading the cookie through standard browser cookie APIs</td></tr><tr><td><code>Secure</code></td><td>Restricts cookie transmission to secure connections, normally HTTPS</td></tr><tr><td><code>SameSite=Strict</code></td><td>Restricts cookie transmission in cross-site contexts</td></tr><tr><td><code>SameSite=Lax</code></td><td>Permits same-site requests and certain cross-site top-level navigations</td></tr><tr><td><code>SameSite=None</code></td><td>Permits cross-site use, requires <code>Secure</code> and remains subject to browser policies</td></tr><tr><td><code>Domain</code></td><td>Defines eligible host/domain scope</td></tr><tr><td><code>Path</code></td><td>Defines applicable URL paths</td></tr><tr><td><code>Max-Age</code></td><td>Cookie lifetime in seconds</td></tr><tr><td><code>Expires</code></td><td>Absolute cookie expiration time</td></tr></tbody></table></div>
+        <p class="minor-heading"><strong>5.2 How the browser decides whether to send a cookie</strong></p>
+        <p>Before making an HTTP request, the browser checks the stored cookies against the destination URL and applicable cookie policies.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 388" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="73" y="5" width="194" height="32" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="170" y="25" text-anchor="middle" font-size="12" fill="currentColor">Outgoing HTTP Request</text><path d="M170 37 V53" stroke="#94a3b8"/><rect x="8" y="53" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="73" text-anchor="middle" font-size="11" fill="currentColor">Does the cookie exist?</text><path d="M243 69 H290" stroke="#dc2626" fill="none"/><text x="260" y="64" fill="#dc2626" font-size="9">No</text><path d="M125 85 v13" stroke="#16a34a"/><text x="135" y="95" font-size="8.5" fill="#16a34a">Yes</text><rect x="8" y="98" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="118" text-anchor="middle" font-size="11" fill="currentColor">Has the cookie not expired?</text><path d="M243 114 H290" stroke="#dc2626" fill="none"/><text x="260" y="109" fill="#dc2626" font-size="9">No</text><path d="M125 130 v13" stroke="#16a34a"/><text x="135" y="140" font-size="8.5" fill="#16a34a">Yes</text><rect x="8" y="143" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="163" text-anchor="middle" font-size="11" fill="currentColor">Does the host/domain match?</text><path d="M243 159 H290" stroke="#dc2626" fill="none"/><text x="260" y="154" fill="#dc2626" font-size="9">No</text><path d="M125 175 v13" stroke="#16a34a"/><text x="135" y="185" font-size="8.5" fill="#16a34a">Yes</text><rect x="8" y="188" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="208" text-anchor="middle" font-size="11" fill="currentColor">Does the URL path match?</text><path d="M243 204 H290" stroke="#dc2626" fill="none"/><text x="260" y="199" fill="#dc2626" font-size="9">No</text><path d="M125 220 v13" stroke="#16a34a"/><text x="135" y="230" font-size="8.5" fill="#16a34a">Yes</text><rect x="8" y="233" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="253" text-anchor="middle" font-size="11" fill="currentColor">Secure / SameSite permitted?</text><path d="M243 249 H290" stroke="#dc2626" fill="none"/><text x="260" y="244" fill="#dc2626" font-size="9">No</text><path d="M125 265 v13" stroke="#16a34a"/><text x="135" y="275" font-size="8.5" fill="#16a34a">Yes</text><rect x="8" y="278" width="235" height="32" rx="5" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="125" y="298" text-anchor="middle" font-size="11" fill="currentColor">Browser cookie policy permits?</text><path d="M243 294 H290" stroke="#dc2626" fill="none"/><text x="260" y="289" fill="#dc2626" font-size="9">No</text><path d="M290 69 V337" stroke="#dc2626" stroke-width="1.3" fill="none"/><path d="M125 310 V337" stroke="#16a34a" stroke-width="1.5"/><rect x="8" y="337" width="235" height="40" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="125" y="354" text-anchor="middle" font-size="11" fill="currentColor">Attach Cookie Header</text><text x="125" y="368" text-anchor="middle" font-size="9" fill="currentColor">Send credential to server</text><rect x="251" y="337" width="86" height="40" rx="5" fill="#dc2626" fill-opacity=".1" stroke="#dc2626"/><text x="294" y="354" text-anchor="middle" font-size="10" fill="currentColor">Do not send</text><text x="294" y="367" text-anchor="middle" font-size="10" fill="currentColor">this cookie</text></svg></div>
+    <div class="intro">
+        <p>For example, assume a host-only cookie is set by <code>example.com</code> with <code>Path=/api</code> and <code>Secure</code>.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Request URL</th><th>Cookie sent?</th></tr></thead><tbody><tr><td><code>https://example.com/api/profile</code></td><td>Yes</td></tr><tr><td><code>https://example.com/api/accounts</code></td><td>Yes</td></tr><tr><td><code>https://example.com/home</code></td><td>No</td></tr><tr><td><code>https://google.com/api/profile</code></td><td>No</td></tr><tr><td><code>http://example.com/api/profile</code></td><td>No</td></tr><tr><td><code>https://other.example.com/api/profile</code></td><td>No</td></tr></tbody></table></div>
+        <p>This assumes no additional restrictions from SameSite, request credential mode or browser privacy policies.</p>
+    </div>
+
+    <div class="subheading">6. How frontend applications automatically attach JWTs</div>
+    <div class="intro">
+        <p>If a JWT is stored in Local Storage, developers do not normally want to manually attach the token in every API call.</p>
+        <p>They create a <strong>centralized HTTP interceptor</strong> or API client.</p>
+        <p>This is the client-side equivalent of centralizing authorization in Spring Security, although its responsibility is credential transmission rather than access-control enforcement.</p>
+        <p class="minor-heading"><strong>Axios interceptor example</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">import axios from "axios";
+
+const apiClient = axios.create({
+    baseURL: "https://api.example.com"
+});
+
+apiClient.interceptors.request.use(config =&gt; {
+
+    const token = localStorage.getItem("accessToken");
+
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
+export default apiClient;</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Now the application uses:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">apiClient.get("/api/profile");
+
+apiClient.get("/api/accounts");
+
+apiClient.post("/api/transactions", transaction);</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The interceptor automatically adds the token to requests made through this client.</p>
+        <p>Use a dedicated API client restricted to trusted destinations, so credentials are not accidentally forwarded to unrelated hosts.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 310" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="5" width="106" height="34" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="56" y="26" font-size="10" text-anchor="middle" fill="currentColor">Profile Page</text><rect x="117" y="5" width="106" height="34" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="170" y="26" font-size="10" text-anchor="middle" fill="currentColor">Account Page</text><rect x="231" y="5" width="106" height="34" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="284" y="26" font-size="10" text-anchor="middle" fill="currentColor">Payment Page</text><path d="M56 39 V58 H284 V39 M170 39 V81" stroke="#94a3b8" fill="none"/><rect x="10" y="81" width="192" height="58" rx="6" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="106" y="101" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">HTTP Interceptor</text><text x="106" y="118" font-size="10" text-anchor="middle" fill="currentColor">Read JWT and attach header</text><rect x="223" y="81" width="113" height="58" rx="5" fill="#8b5cf6" fill-opacity=".1" stroke="#8b5cf6"/><text x="279" y="103" font-size="11" text-anchor="middle" fill="currentColor">Token Storage</text><text x="279" y="122" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGciOi...</text><path d="M202 110 H223 M106 139 V158 H170 V173" stroke="#94a3b8" fill="none"/><rect x="14" y="173" width="312" height="43" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="170" y="190" font-size="10" text-anchor="middle" fill="currentColor">HTTP Request</text><text x="170" y="204" font-size="11" text-anchor="middle" font-family="monospace" fill="currentColor">Authorization: Bearer eyJ...</text><path d="M170 216 V237" stroke="#94a3b8"/><rect x="49" y="237" width="242" height="56" rx="6" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="170" y="258" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Spring Boot Backend</text><text x="170" y="276" font-size="10" text-anchor="middle" fill="currentColor">Authentication → RBAC → Controller</text></svg></div>
+
+    <div class="subheading">7. How Spring Boot processes a JWT</div>
+    <div class="intro">
+        <p>When the server receives:</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Authorization: Bearer eyJhbGciOi...</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Spring Security performs authentication and authorization.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 383" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="20" y="5" width="300" height="48" rx="6" fill="#64748b" fill-opacity=".08" stroke="#64748b"/><text x="170" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Incoming HTTP Request</text><text x="170" y="40" text-anchor="middle" font-size="10" fill="currentColor">Authorization: Bearer JWT</text><path d="M170 53 v15" stroke="#94a3b8"/><path d="M166 63 l4 5 4 -5" fill="none" stroke="#94a3b8"/><rect x="20" y="68" width="300" height="48" rx="6" fill="#3b82f6" fill-opacity=".08" stroke="#3b82f6"/><text x="170" y="87" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">BearerTokenAuthenticationFilter</text><text x="170" y="103" text-anchor="middle" font-size="10" fill="currentColor">Extract JWT from request</text><path d="M170 116 v15" stroke="#94a3b8"/><path d="M166 126 l4 5 4 -5" fill="none" stroke="#94a3b8"/><rect x="20" y="131" width="300" height="48" rx="6" fill="#3b82f6" fill-opacity=".08" stroke="#3b82f6"/><text x="170" y="150" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">JwtDecoder / AuthenticationProvider</text><text x="170" y="166" text-anchor="middle" font-size="10" fill="currentColor">Validate signature, expiry, issuer and audience</text><path d="M170 179 v15" stroke="#94a3b8"/><path d="M166 189 l4 5 4 -5" fill="none" stroke="#94a3b8"/><rect x="20" y="194" width="300" height="48" rx="6" fill="#8b5cf6" fill-opacity=".08" stroke="#8b5cf6"/><text x="170" y="213" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">SecurityContext</text><text x="170" y="229" text-anchor="middle" font-size="10" fill="currentColor">Store authenticated identity and authorities</text><path d="M170 242 v15" stroke="#94a3b8"/><path d="M166 252 l4 5 4 -5" fill="none" stroke="#94a3b8"/><rect x="20" y="257" width="300" height="48" rx="6" fill="#16a34a" fill-opacity=".08" stroke="#16a34a"/><text x="170" y="276" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">AuthorizationFilter / RBAC Guard</text><text x="170" y="292" text-anchor="middle" font-size="10" fill="currentColor">Check required permissions for endpoint</text><path d="M170 305 v15" stroke="#94a3b8"/><path d="M166 315 l4 5 4 -5" fill="none" stroke="#94a3b8"/><rect x="20" y="320" width="300" height="48" rx="6" fill="#16a34a" fill-opacity=".08" stroke="#16a34a"/><text x="170" y="339" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Controller / Service</text><text x="170" y="355" text-anchor="middle" font-size="10" fill="currentColor">Process authorized request</text></svg></div>
+    <div class="intro">
+        <p class="minor-heading minor-sub"><strong>Spring Security configuration</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-annotation">@Configuration</span>
+<span class="code-annotation">@EnableWebSecurity</span>
+<span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SecurityConfig</span> {
+
+    <span class="code-annotation">@Bean</span>
+    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
+            <span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
+
+        <span class="code-keyword">return</span> http
+            .csrf(csrf -&gt; csrf.disable())
+
+            .sessionManagement(session -&gt;
+                session.sessionCreationPolicy(
+                    <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
+                )
+            )
+
+            .authorizeHttpRequests(auth -&gt; auth
+
+                .requestMatchers(<span class="code-string">"/api/public/**"</span>)
+                    .permitAll()
+
+                .requestMatchers(<span class="code-string">"/api/admin/**"</span>)
+                    .hasRole(<span class="code-string">"ADMIN"</span>)
+
+                .requestMatchers(<span class="code-string">"/api/profile"</span>)
+                    .authenticated()
+
+                .anyRequest().denyAll()
+            )
+
+            .oauth2ResourceServer(oauth2 -&gt;
+                oauth2.jwt(jwt -&gt;
+                    jwt.jwtAuthenticationConverter(
+                        jwtAuthenticationConverter()
+                    )
+                )
+            )
+
+            .build();
+    }
+
+    <span class="code-annotation">@Bean</span>
+    <span class="code-keyword">public</span> <span class="code-class">JwtAuthenticationConverter</span>
+            jwtAuthenticationConverter() {
+
+        <span class="code-class">JwtGrantedAuthoritiesConverter</span> converter =
+            <span class="code-keyword">new</span> <span class="code-class">JwtGrantedAuthoritiesConverter</span>();
+
+        converter.setAuthoritiesClaimName(<span class="code-string">"roles"</span>);
+        converter.setAuthorityPrefix(<span class="code-string">"ROLE_"</span>);
+
+        <span class="code-class">JwtAuthenticationConverter</span> jwtConverter =
+            <span class="code-keyword">new</span> <span class="code-class">JwtAuthenticationConverter</span>();
+
+        jwtConverter.setJwtGrantedAuthoritiesConverter(
+            converter
+        );
+
+        <span class="code-keyword">return</span> jwtConverter;
+    }
+}</code></pre>
+        </div>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-properties">spring.security.oauth2.resourceserver.jwt.issuer-uri=https://auth.example.com
+
+spring.security.oauth2.resourceserver.jwt.audiences=my-api</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>This configuration assumes bearer tokens passed in the <code>Authorization</code> header, not automatically attached authentication cookies.</p>
+        <p>The <code>STATELESS</code> policy means Spring Security does not use an HTTP session to retain the authenticated security context between requests.</p>
+        <p>Every request must provide valid authentication credentials.</p>
+    </div>
+
+    <div class="subheading">8. Access Token and Refresh Token</div>
+    <div class="intro">
+        <p>In production systems, JWT authentication commonly involves two different tokens.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Property</th><th>Access Token</th><th>Refresh Token</th></tr></thead><tbody><tr><td>Purpose</td><td>Access protected APIs</td><td>Obtain new access tokens</td></tr><tr><td>Example lifetime</td><td>5–15 minutes</td><td>7–30 days</td></tr><tr><td>Sent to</td><td>Resource APIs</td><td>Authorization server's refresh endpoint</td></tr><tr><td>Usage frequency</td><td>Every protected request</td><td>When access token needs renewal</td></tr><tr><td>Format</td><td>Often JWT</td><td>JWT or opaque random token</td></tr><tr><td>Storage</td><td>Preferably memory in browser-based token architectures</td><td>Secure HttpOnly cookie or server-side storage</td></tr></tbody></table></div>
+        <p>Without a refresh token, users would need to enter their credentials every time their access token expires.</p>
+        <p class="minor-heading"><strong>8.1 Refresh token flow</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 350 440" style="max-width:350px" role="img" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ra" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64748b"/></marker></defs><rect x="5" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="50" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Browser</text><path d="M50 37 V430" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="130" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="175" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Auth Server</text><path d="M175 37 V430" stroke="#94a3b8" stroke-dasharray="4 4"/><rect x="255" y="5" width="90" height="32" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#64748b"/><text x="300" y="25" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">API Server</text><path d="M300 37 V430" stroke="#94a3b8" stroke-dasharray="4 4"/><g font-size="10" fill="currentColor" text-anchor="middle"><text x="112" y="59">Login credentials</text><text x="112" y="91">Access token +</text><text x="112" y="103">Refresh cookie</text><text x="175" y="140">API request + Access token</text><text x="175" y="176">200 OK</text><text x="175" y="240">API request + Expired token</text><text x="175" y="274" fill="#dc2626">401 Unauthorized</text><text x="112" y="307">POST /refresh</text><text x="112" y="319">Refresh cookie</text><text x="112" y="351">New access token</text><text x="175" y="388">Retry with new access token</text><text x="175" y="418" fill="#16a34a">200 OK</text></g><g stroke="#64748b" stroke-width="1.3" marker-end="url(#ra)" fill="none"><path d="M50 68 H175"/><path d="M175 110 H50"/><path d="M50 149 H300"/><path d="M300 185 H50"/><path d="M50 249 H300"/><path d="M300 283 H50"/><path d="M50 327 H175"/><path d="M175 360 H50"/><path d="M50 397 H300"/><path d="M300 427 H50"/></g><rect x="60" y="199" width="230" height="24" rx="4" fill="#d97706" fill-opacity=".12" stroke="#d97706"/><text x="175" y="215" font-size="11" text-anchor="middle" fill="currentColor">Access token expires after 15 minutes</text></svg></div>
+    <div class="intro">
+        <p>The user remains logged in without repeatedly entering a username and password.</p>
+        <p>The frontend can call the refresh endpoint when the access token expires or when the application is reloaded and the in-memory access token is lost.</p>
+        <p class="minor-heading"><strong>8.2 Interactive token lifecycle</strong></p>
+        <p>Assume the access token is valid for 15 minutes, and the refresh token is valid for 60 minutes in this simplified simulation.</p>
+    </div>
+    <div class="card interactive" data-widget="lifecycle"></div>
+
+    <div class="subheading">9. What happens when the user logs out?</div>
+    <div class="intro">
+        <p>This is one of the most significant differences between JWT and session-based authentication.</p>
+        <p class="minor-heading"><strong>9.1 Session logout</strong></p>
+        <p>The server invalidates the session.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-java"><span class="code-class">HttpSession</span> session = request.getSession(<span class="code-keyword">false</span>);
+
+<span class="code-keyword">if</span> (session != <span class="code-keyword">null</span>) {
+    session.invalidate();
+}</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The server can also instruct the browser to delete the session cookie.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Set-Cookie: JSESSIONID=; Path=/; Max-Age=0</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Even if someone previously copied the session ID, it can no longer be used once the corresponding server-side session has been invalidated.</p>
+        <p class="minor-heading"><strong>9.2 JWT logout</strong></p>
+        <p>The frontend may remove the token.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">localStorage.removeItem("accessToken");</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>Or the server may instruct the browser to delete the authentication cookie.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Set-Cookie: access_token=; Path=/; Max-Age=0; HttpOnly; Secure</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>However, a copied JWT may remain valid until its expiration time.</p>
+        <p><strong>Deleting a JWT from the browser is not the same as invalidating the JWT on the server.</strong></p>
+    </div>
+    <div class="intro"><p class="minor-heading minor-sub"><strong style="color:rgb(13, 13, 13)"><strong>Session-based logout</strong></strong></p></div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 115" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="8" width="103" height="38" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="54" y="23" font-size="10" text-anchor="middle" fill="currentColor">Session ID</text><text x="54" y="37" font-size="10" text-anchor="middle" fill="currentColor">abc123</text><path d="M106 27 H133" stroke="#94a3b8"/><rect x="133" y="8" width="104" height="38" rx="5" fill="#ef4444" fill-opacity=".1" stroke="#ef4444"/><text x="185" y="23" font-size="10" text-anchor="middle" fill="currentColor">Session Store</text><text x="185" y="37" font-size="10" text-anchor="middle" fill="#ef4444">Deleted</text><path d="M237 27 H262" stroke="#94a3b8"/><rect x="262" y="8" width="75" height="38" rx="5" fill="#ef4444" fill-opacity=".1" stroke="#ef4444"/><text x="299" y="31" font-size="12" text-anchor="middle" fill="#ef4444">401</text><text x="170" y="77" font-size="11" text-anchor="middle" fill="currentColor">Copied session ID becomes invalid</text><text x="170" y="93" font-size="10" text-anchor="middle" fill="#16a34a">Immediate server-side invalidation</text></svg></div>
+    <div class="intro"><p class="minor-heading minor-sub"><strong style="color:rgb(13, 13, 13)"><strong>Stateless JWT logout</strong></strong></p></div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 115" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="8" width="103" height="38" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="54" y="23" font-size="10" text-anchor="middle" fill="currentColor">Copied JWT</text><text x="54" y="37" font-size="10" text-anchor="middle" fill="currentColor">eyJhbGci...</text><path d="M106 27 H133" stroke="#94a3b8"/><rect x="133" y="8" width="104" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="185" y="23" font-size="10" text-anchor="middle" fill="currentColor">JWT Validator</text><text x="185" y="37" font-size="10" text-anchor="middle" fill="#16a34a">Still valid</text><path d="M237 27 H262" stroke="#94a3b8"/><rect x="262" y="8" width="75" height="38" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="299" y="31" font-size="12" text-anchor="middle" fill="#16a34a">200</text><text x="170" y="77" font-size="11" text-anchor="middle" fill="currentColor">Copied JWT may still authenticate</text><text x="170" y="93" font-size="10" text-anchor="middle" fill="#d97706">Until expiry or server-side revocation</text></svg></div>
+    <div class="intro">
+        <p>To support immediate JWT revocation, applications can introduce mechanisms such as a Redis token denylist, token versioning, server-side session tracking or token introspection.</p>
+        <p>These mechanisms introduce some server-side state back into the architecture.</p>
+    </div>
+
+    <div class="subheading">10. Session vs JWT in distributed systems</div>
+    <div class="intro">
+        <p class="minor-heading"><strong>10.1 Session-based authentication with multiple servers</strong></p>
+        <p>Suppose you have three Spring Boot instances behind a load balancer.</p>
+        <p>If each instance stores sessions in its own JVM memory, a user who logs in through Server 1 might subsequently be routed to Server 2, which does not know about that session.</p>
+        <p>One common solution is Spring Session with Redis.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 278" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="105" y="4" width="130" height="30" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="170" y="23" text-anchor="middle" font-size="11" fill="currentColor">Browser</text><path d="M170 34 V62" stroke="#94a3b8"/><text x="179" y="50" font-size="9" fill="currentColor">Session ID</text><rect x="65" y="62" width="210" height="35" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="84" text-anchor="middle" font-size="12" fill="currentColor">Load Balancer</text><path d="M170 97 V115 H55 V136 M170 115 V136 M170 115 H285 V136" stroke="#94a3b8" fill="none"/><rect x="3" y="136" width="104" height="43" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="55" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 1</text><text x="55" y="168" text-anchor="middle" font-size="9" fill="currentColor">Spring Boot</text><rect x="118" y="136" width="104" height="43" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="170" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 2</text><text x="170" y="168" text-anchor="middle" font-size="9" fill="currentColor">Spring Boot</text><rect x="233" y="136" width="104" height="43" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="285" y="153" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 3</text><text x="285" y="168" text-anchor="middle" font-size="9" fill="currentColor">Spring Boot</text><path d="M55 179 V199 H285 V179 M170 179 V219" stroke="#94a3b8" fill="none"/><rect x="57" y="219" width="226" height="48" rx="6" fill="#dc2626" fill-opacity=".08" stroke="#dc2626"/><text x="170" y="238" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Redis — Shared Session Store</text><text x="170" y="253" font-size="10" text-anchor="middle" fill="currentColor">abc123 → User 101, ADMIN</text></svg></div>
+    <div class="intro">
+        <p>All server instances can retrieve the same authenticated session.</p>
+        <p class="minor-heading"><strong>10.2 JWT authentication with multiple servers</strong></p>
+        <p>With stateless JWT authentication, each server can validate the JWT independently using the appropriate verification key.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 278" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="105" y="4" width="130" height="30" rx="5" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/><text x="170" y="23" font-size="11" fill="currentColor" text-anchor="middle">Browser</text><path d="M170 34 V62" stroke="#94a3b8"/><text x="180" y="50" font-size="9" fill="currentColor">Bearer JWT</text><rect x="65" y="62" width="210" height="35" rx="5" fill="#3b82f6" fill-opacity=".1" stroke="#3b82f6"/><text x="170" y="84" font-size="12" text-anchor="middle" fill="currentColor">Load Balancer</text><path d="M170 97 V115 H55 V136 M170 115 V136 M170 115 H285 V136" stroke="#94a3b8" fill="none"/><rect x="3" y="136" width="104" height="91" rx="6" fill="#16a34a" fill-opacity=".07" stroke="#16a34a"/><text x="55" y="155" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 1</text><rect x="10" y="164" width="90" height="24" rx="4" fill="#64748b" fill-opacity=".1"/><text x="55" y="179" text-anchor="middle" font-size="10" fill="currentColor">Public Key</text><text x="55" y="205" text-anchor="middle" font-size="10" fill="#16a34a">Validate JWT</text><text x="55" y="219" text-anchor="middle" font-size="9" fill="currentColor">Local verification</text><rect x="118" y="136" width="104" height="91" rx="6" fill="#16a34a" fill-opacity=".07" stroke="#16a34a"/><text x="170" y="155" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 2</text><rect x="125" y="164" width="90" height="24" rx="4" fill="#64748b" fill-opacity=".1"/><text x="170" y="179" text-anchor="middle" font-size="10" fill="currentColor">Public Key</text><text x="170" y="205" text-anchor="middle" font-size="10" fill="#16a34a">Validate JWT</text><text x="170" y="219" text-anchor="middle" font-size="9" fill="currentColor">Local verification</text><rect x="233" y="136" width="104" height="91" rx="6" fill="#16a34a" fill-opacity=".07" stroke="#16a34a"/><text x="285" y="155" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">Server 3</text><rect x="240" y="164" width="90" height="24" rx="4" fill="#64748b" fill-opacity=".1"/><text x="285" y="179" text-anchor="middle" font-size="10" fill="currentColor">Public Key</text><text x="285" y="205" text-anchor="middle" font-size="10" fill="#16a34a">Validate JWT</text><text x="285" y="219" text-anchor="middle" font-size="9" fill="currentColor">Local verification</text><rect x="26" y="243" width="288" height="27" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="170" y="260" font-size="11" text-anchor="middle" fill="currentColor">No shared session lookup required</text></svg></div>
+    <div class="intro">
+        <p>In this example, asymmetric signing is assumed. The authorization server signs the JWT using its private key, and the resource servers verify it using the corresponding public key.</p>
+    </div>
+
+    <div class="subheading">11. Security: XSS vs CSRF</div>
+    <div class="intro">
+        <p>Choosing where to store authentication credentials involves different security trade-offs.</p>
+        <p class="minor-heading"><strong>XSS — Cross-Site Scripting</strong></p>
+        <p>Malicious JavaScript executes within the application's origin.</p>
+        <p>If a JWT is stored in Local Storage, malicious JavaScript could read it.</p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-javascript">localStorage.getItem("accessToken");</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>An HttpOnly cookie prevents this direct cookie-reading mechanism. However, malicious JavaScript may still make authenticated requests on behalf of the user.</p>
+        <p>HttpOnly mitigates token theft, not all consequences of XSS.</p>
+        <p class="minor-heading"><strong>CSRF — Cross-Site Request Forgery</strong></p>
+        <p>Because browsers automatically attach eligible cookies, a malicious website may attempt to cause a victim's browser to send an unwanted authenticated request.</p>
+        <p>Cookie-based authentication therefore requires appropriate CSRF protection.</p>
+        <p>This applies whether the cookie contains a session ID or a JWT.</p>
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Storage mechanism</th><th>Direct JS token theft</th><th>Traditional CSRF risk</th></tr></thead><tbody><tr><td>Local Storage + Bearer header</td><td>Vulnerable to XSS</td><td>Generally lower</td></tr><tr><td>Session Storage + Bearer header</td><td>Vulnerable to XSS</td><td>Generally lower</td></tr><tr><td>Memory + Bearer header</td><td>Reduced persistence, still XSS risk</td><td>Generally lower</td></tr><tr><td>HttpOnly JWT cookie</td><td>Direct cookie reading blocked</td><td>Requires protection</td></tr><tr><td>HttpOnly session cookie</td><td>Direct cookie reading blocked</td><td>Requires protection</td></tr></tbody></table></div>
+        <p>For cookie-based authentication, use appropriate SameSite attributes, CSRF tokens, origin validation where applicable, HTTPS and robust XSS prevention.</p>
+        <p>Do not disable Spring Security's CSRF protection simply because your application uses JWTs. The important distinction is <strong>how the credentials are transmitted</strong>, not whether the credential is a JWT.</p>
+    </div>
+
+    <div class="subheading">12. Complete comparison: Session vs JWT</div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Feature</th><th>Session-based</th><th>Stateless JWT-based</th></tr></thead><tbody><tr><td>Browser carries</td><td>Session ID</td><td>JWT</td></tr><tr><td>Server stores per-login session</td><td>Yes</td><td>Not necessarily</td></tr><tr><td>Authentication information</td><td>Server-side session</td><td>Signed JWT claims</td></tr><tr><td>Server-side lookup</td><td>Generally required</td><td>Not required for basic validation</td></tr><tr><td>Automatically sent by browser</td><td>Typically yes, via cookie</td><td>Yes if cookie; no if Bearer header</td></tr><tr><td>Horizontal scaling</td><td>Shared session store or sticky sessions</td><td>Independent token validation</td></tr><tr><td>Immediate logout invalidation</td><td>Straightforward</td><td>Requires additional mechanism</td></tr><tr><td>Permission changes</td><td>Can be applied by updating or invalidating sessions</td><td>Existing token claims may become stale</td></tr><tr><td>Credential size</td><td>Usually small</td><td>Generally larger</td></tr><tr><td>Common architecture</td><td>Stateful</td><td>Stateless</td></tr><tr><td>Browser refresh</td><td>Cookie retained if valid</td><td>Depends on storage</td></tr><tr><td>Common Spring implementation</td><td>Spring Security + Spring Session</td><td>Spring Security OAuth2 Resource Server</td></tr></tbody></table></div>
+    </div>
+
+    <div class="subheading">13. Recommended production architecture</div>
+    <div class="intro">
+        <p>There are two particularly useful architectures for browser-based Spring Boot applications.</p>
+        <p class="minor-heading"><strong>Option A: Server-side session with BFF</strong></p>
+        <p>BFF stands for Backend for Frontend.</p>
+        <p>The browser only holds a secure session cookie. The backend handles access tokens and refresh tokens, if required, on the server side.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 255" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="32" y="5" width="276" height="48" rx="6" fill="#3b82f6" fill-opacity=".08" stroke="#3b82f6"/><text x="170" y="24" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Browser / SPA</text><text x="170" y="40" font-size="10" text-anchor="middle" fill="currentColor">HttpOnly session cookie only</text><path d="M170 53 V80" stroke="#94a3b8"/><text x="181" y="69" font-size="9" fill="currentColor">Cookie</text><rect x="5" y="80" width="198" height="66" rx="6" fill="#16a34a" fill-opacity=".08" stroke="#16a34a"/><text x="104" y="100" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Spring Boot BFF</text><text x="104" y="116" font-size="10" text-anchor="middle" fill="currentColor">Session Authentication</text><text x="104" y="130" font-size="10" text-anchor="middle" fill="currentColor">RBAC + Token Management</text><path d="M203 113 H222" stroke="#94a3b8"/><rect x="222" y="80" width="113" height="66" rx="6" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="278" y="100" font-size="11" text-anchor="middle" fill="currentColor">Session Store</text><text x="278" y="117" font-size="10" text-anchor="middle" fill="currentColor">Access token</text><text x="278" y="131" font-size="10" text-anchor="middle" fill="currentColor">Refresh token</text><path d="M104 146 V184 H170 V197" stroke="#94a3b8" fill="none"/><text x="180" y="176" font-size="10" fill="currentColor">Bearer JWT</text><rect x="22" y="197" width="296" height="47" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/><text x="170" y="216" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Downstream Microservices</text><text x="170" y="232" font-size="10" text-anchor="middle" fill="currentColor">JWT Validation + Authorization</text></svg></div>
+    <div class="intro">
+        <p>This is particularly attractive for sensitive browser-based financial applications because tokens can remain inaccessible to frontend JavaScript, and user sessions can be centrally invalidated.</p>
+        <p class="minor-heading"><strong>Option B: Access token in memory and refresh token in HttpOnly cookie</strong></p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 273" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="5" width="332" height="118" rx="8" fill="#64748b" fill-opacity=".04" stroke="#94a3b8"/><text x="170" y="23" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Browser</text><rect x="13" y="36" width="149" height="72" rx="6" fill="#3b82f6" fill-opacity=".09" stroke="#3b82f6"/><text x="87" y="55" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">JavaScript Memory</text><text x="87" y="74" font-size="11" text-anchor="middle" fill="currentColor">Access Token</text><text x="87" y="91" font-size="10" text-anchor="middle" fill="currentColor">Short-lived: 15 min</text><rect x="178" y="36" width="149" height="72" rx="6" fill="#16a34a" fill-opacity=".09" stroke="#16a34a"/><text x="252" y="55" font-size="11" text-anchor="middle" font-weight="600" fill="currentColor">HttpOnly Cookie</text><text x="252" y="74" font-size="11" text-anchor="middle" fill="currentColor">Refresh Token</text><text x="252" y="91" font-size="10" text-anchor="middle" fill="currentColor">Longer-lived: 7 days</text><path d="M87 123 V194 M252 123 V194" stroke="#94a3b8"/><rect x="7" y="142" width="160" height="34" rx="4" fill="#3b82f6" fill-opacity=".09"/><text x="87" y="155" font-size="10" text-anchor="middle" fill="currentColor">Authorization header</text><text x="87" y="168" font-size="9" text-anchor="middle" fill="currentColor">GET /api/profile</text><rect x="172" y="142" width="161" height="34" rx="4" fill="#16a34a" fill-opacity=".09"/><text x="252" y="155" font-size="10" text-anchor="middle" fill="currentColor">Cookie header</text><text x="252" y="168" font-size="9" text-anchor="middle" fill="currentColor">POST /auth/refresh</text><rect x="5" y="194" width="163" height="65" rx="6" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="86" y="215" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Resource Server</text><text x="86" y="233" font-size="10" text-anchor="middle" fill="currentColor">JWT validation</text><text x="86" y="247" font-size="10" text-anchor="middle" fill="currentColor">Central RBAC guard</text><rect x="177" y="194" width="158" height="65" rx="6" fill="#64748b" fill-opacity=".07" stroke="#94a3b8"/><text x="256" y="215" font-size="12" text-anchor="middle" font-weight="600" fill="currentColor">Auth Server</text><text x="256" y="233" font-size="10" text-anchor="middle" fill="currentColor">Validate refresh token</text><text x="256" y="247" font-size="10" text-anchor="middle" fill="currentColor">Issue new access token</text></svg></div>
+    <div class="intro">
+        <p>This architecture should also include refresh token rotation, reuse detection, revocation and CSRF protection for the cookie-authenticated refresh endpoint.</p>
+        <p>The token lifetimes shown are illustrative, not universal security requirements. The Spring Boot code examples demonstrate the mechanisms and are not a complete, tested authentication application.</p>
+    </div>
+
+    <div class="subheading">14. Final conceptual understanding</div>
+    <div class="intro">
+        <p>The most important thing to understand is that <strong>JWT, Session and Cookie are not three competing authentication mechanisms.</strong></p>
+        <p>They belong to different categories.</p>
+    </div>
+    <div class="svg-diagram"><svg class="diagram" viewBox="0 0 340 251" style="max-width:340px" role="img" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="5" width="330" height="112" rx="7" fill="#3b82f6" fill-opacity=".05" stroke="#94a3b8"/><text x="170" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Authentication State / Credential</text><rect x="14" y="36" width="150" height="66" rx="5" fill="#3b82f6" fill-opacity=".12" stroke="#3b82f6"/><text x="89" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">Session ID</text><text x="89" y="75" text-anchor="middle" font-size="10" fill="currentColor">Reference to server state</text><text x="89" y="89" text-anchor="middle" font-size="10" fill="currentColor">abc123</text><rect x="176" y="36" width="150" height="66" rx="5" fill="#8b5cf6" fill-opacity=".12" stroke="#8b5cf6"/><text x="251" y="58" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">JWT</text><text x="251" y="75" text-anchor="middle" font-size="10" fill="currentColor">Verifiable signed claims</text><text x="251" y="89" text-anchor="middle" font-size="10" fill="currentColor">eyJhbGciOi...</text><path d="M89 102 V167 M251 102 V167 M251 135 H89" stroke="#94a3b8" stroke-width="1.5" fill="none"/><rect x="5" y="151" width="330" height="94" rx="7" fill="#16a34a" fill-opacity=".035" stroke="#94a3b8"/><rect x="14" y="167" width="150" height="49" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="89" y="187" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Cookie Header</text><text x="89" y="203" text-anchor="middle" font-size="10" fill="currentColor">Browser-managed</text><rect x="176" y="167" width="150" height="49" rx="5" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/><text x="251" y="187" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Bearer Header</text><text x="251" y="203" text-anchor="middle" font-size="10" fill="currentColor">Application-managed</text><text x="170" y="235" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">HTTP Credential Transportation</text></svg></div>
+    <div class="intro">
+        <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Concept</th><th>What it actually is</th></tr></thead><tbody><tr><td>Session</td><td>A mechanism for maintaining authentication state across requests</td></tr><tr><td>Session ID</td><td>An identifier referencing server-side session data</td></tr><tr><td>JWT</td><td>A token format containing claims that can be cryptographically verified</td></tr><tr><td>Cookie</td><td>A browser-managed storage and HTTP transportation mechanism</td></tr><tr><td>Local Storage</td><td>A persistent browser storage mechanism</td></tr><tr><td>Session Storage</td><td>A per-tab browser storage mechanism</td></tr><tr><td>Authorization header</td><td>An HTTP mechanism for transmitting authentication credentials</td></tr><tr><td>RBAC</td><td>An authorization mechanism for determining permitted operations</td></tr></tbody></table></div>
+        <p>Remember these three scenarios:</p>
+        <p><strong>Session + Cookie</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Cookie: JSESSIONID=abc123</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The server retrieves authentication information from the session store.</p>
+        <p><strong>JWT + Cookie</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Cookie: access_token=eyJhbGciOi...</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The browser automatically sends the JWT. The server validates it.</p>
+        <p><strong>JWT + Authorization Header</strong></p>
+    </div>
+    <div class="section code-section">
+        <div class="code-wrapper">
+<pre><code class="language-http">Authorization: Bearer eyJhbGciOi...</code></pre>
+        </div>
+    </div>
+    <div class="intro">
+        <p>The frontend application explicitly sends the JWT. The server validates it.</p>
+        <p>In all three scenarios, once authentication is established, Spring Security's centralized RBAC guard determines whether the authenticated user is authorized to access the requested endpoint.</p>
+    </div>
+</div>
+<script>
+const DATA = {"auth": {"initialMsg": "Select Login to begin.", "mechs": {"Session cookie": {"storage": "Cookie Storage", "stored": "JSESSIONID=abc123", "server": "Session Store", "srvIdle": "No active session", "srvIn": "abc123 → User 101", "srvSub": "Server-side state", "header": "Cookie: JSESSIONID=abc123", "value": "session"}, "JWT cookie": {"storage": "Cookie Storage", "stored": "access_token=eyJ...", "server": "JWT Validator", "srvIdle": "Signing / verification key", "srvIn": "Signing / verification key", "srvSub": "No session lookup required", "header": "Cookie: access_token=eyJ..."}, "JWT Local Storage": {"storage": "Local Storage", "stored": "eyJhbGciOi...", "server": "JWT Validator", "srvIdle": "Signing / verification key", "srvIn": "Signing / verification key", "srvSub": "No session lookup required", "header": "Authorization: Bearer eyJ..."}, "JWT Session Storage": {"storage": "Session Storage", "stored": "eyJhbGciOi...", "server": "JWT Validator", "srvIdle": "Signing / verification key", "srvIn": "Signing / verification key", "srvSub": "No session lookup required", "header": "Authorization: Bearer eyJ..."}, "JWT memory": {"storage": "JavaScript Memory", "stored": "eyJhbGciOi...", "server": "JWT Validator", "srvIdle": "Signing / verification key", "srvIn": "Signing / verification key", "srvSub": "No session lookup required", "header": "Authorization: Bearer eyJ..."}}, "messages": {"changed": "Mechanism changed. Select Login to begin.", "loginCookie": "Login successful. Browser processed Set-Cookie.", "loginJs": "Login successful. JavaScript stored the JWT.", "okCookie": "Browser automatically attached the cookie. Server authorized the request.", "okJs": "JavaScript attached the Bearer token. Server authorized the request.", "denied": "401 Unauthorized: missing or invalid credentials.", "refresh": "Page refreshed. Stored credential remains available.", "refreshMemory": "Page refreshed. In-memory JWT was lost.", "logoutSession": "Cookie cleared and server session invalidated.", "logoutJwt": "JWT removed from browser. A copied JWT could remain valid until expiry."}}, "lifecycle": {"access": 15, "refresh": 60, "max": 75, "ticks": ["0m", "15m", "30m", "60m", "75m"], "messages": {"initial": "Both tokens are valid.", "moved": "Simulated time advanced.", "callOk": "200 OK — Access token accepted.", "callFail": "401 Unauthorized — No valid access token.", "refreshOk": "New access token issued, valid for another 15 minutes.", "refreshFail": "Refresh failed. User must log in again.", "logout": "Browser credentials cleared and refresh token revoked. Previously copied access tokens may still be valid.", "reset": "New login. Both tokens issued."}, "labels": {"expired": "Expired", "removed": "Removed", "revoked": "Revoked"}}, "rbac": {"roles": ["ADMIN", "MANAGER", "EMPLOYEE", "ANONYMOUS"], "roleLabels": {"ANONYMOUS": "Unauthenticated user"}, "endpoints": ["GET /api/employees", "GET /api/employees/101", "POST /api/employees", "PUT /api/employees/101", "DELETE /api/employees/101", "GET /api/audit-logs", "GET /api/public/status", "GET /api/new-feature"], "allowed": {"GET /api/employees": "ADMIN, MANAGER, EMPLOYEE", "GET /api/employees/101": "ADMIN, MANAGER, EMPLOYEE", "POST /api/employees": "ADMIN, MANAGER", "PUT /api/employees/101": "ADMIN, MANAGER", "DELETE /api/employees/101": "ADMIN", "GET /api/audit-logs": "ADMIN", "GET /api/public/status": "Everyone", "GET /api/new-feature": "None — deny by default"}, "outcome": {"ADMIN|GET /api/employees": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|GET /api/employees/101": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|POST /api/employees": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|PUT /api/employees/101": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|DELETE /api/employees/101": ["204", "Authorization successful", "The request proceeds to the controller."], "ADMIN|GET /api/audit-logs": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|GET /api/public/status": ["200", "Authorization successful", "The request proceeds to the controller."], "ADMIN|GET /api/new-feature": ["403", "Forbidden", "The user's role does not permit this request."], "MANAGER|GET /api/employees": ["200", "Authorization successful", "The request proceeds to the controller."], "MANAGER|GET /api/employees/101": ["200", "Authorization successful", "The request proceeds to the controller."], "MANAGER|POST /api/employees": ["200", "Authorization successful", "The request proceeds to the controller."], "MANAGER|PUT /api/employees/101": ["200", "Authorization successful", "The request proceeds to the controller."], "MANAGER|DELETE /api/employees/101": ["403", "Forbidden", "The user's role does not permit this request."], "MANAGER|GET /api/audit-logs": ["403", "Forbidden", "The user's role does not permit this request."], "MANAGER|GET /api/public/status": ["200", "Authorization successful", "The request proceeds to the controller."], "MANAGER|GET /api/new-feature": ["403", "Forbidden", "The user's role does not permit this request."], "EMPLOYEE|GET /api/employees": ["200", "Authorization successful", "The request proceeds to the controller."], "EMPLOYEE|GET /api/employees/101": ["200", "Authorization successful", "The request proceeds to the controller."], "EMPLOYEE|POST /api/employees": ["403", "Forbidden", "The user's role does not permit this request."], "EMPLOYEE|PUT /api/employees/101": ["403", "Forbidden", "The user's role does not permit this request."], "EMPLOYEE|DELETE /api/employees/101": ["403", "Forbidden", "The user's role does not permit this request."], "EMPLOYEE|GET /api/audit-logs": ["403", "Forbidden", "The user's role does not permit this request."], "EMPLOYEE|GET /api/public/status": ["200", "Authorization successful", "The request proceeds to the controller."], "EMPLOYEE|GET /api/new-feature": ["403", "Forbidden", "The user's role does not permit this request."], "ANONYMOUS|GET /api/employees": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|GET /api/employees/101": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|POST /api/employees": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|PUT /api/employees/101": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|DELETE /api/employees/101": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|GET /api/audit-logs": ["401", "Unauthorized", "Authentication is required."], "ANONYMOUS|GET /api/public/status": ["200", "Authorization successful", "The request proceeds to the controller."], "ANONYMOUS|GET /api/new-feature": ["401", "Unauthorized", "Authentication is required."]}, "init": {"role": "EMPLOYEE", "ep": "DELETE /api/employees/101"}}};
+'use strict';
+// The chat's four interactive demonstrations, rebuilt without network APIs from what the live answer shows
+// (every role/endpoint outcome, every mechanism/action state and message, the token timings). DATA is filled in by
+// rbac_build.py. Drawings use the answer's own SVG templates.
+const $w = name => document.querySelector('[data-widget="' + name + '"]');
+const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const FONT = '-apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif';
+const svgOpen = (h, label) => '<svg class="diagram" font-family="' + FONT + '" font-weight="400" fill="currentColor" viewBox="0 0 340 ' + h + '" role="img" aria-label="' + escH(label) + '" xmlns="http://www.w3.org/2000/svg">';
+
+// 5. Interactive RBAC simulation: role and endpoint -> the central guard's decision
+(() => {
+  const host = $w('rbac'); if (!host) return;
+  const R = DATA.rbac;
+  let role = R.init.role, ep = R.init.ep;
+  host.innerHTML = '<span class="label">Authenticated user\'s role</span>' +
+    '<div class="segments" role="radiogroup" aria-label="Authenticated user\'s role">' +
+    R.roles.map(r => '<button type="button" role="radio" data-role="' + r + '">' + escH(R.roleLabels[r] || r) + '</button>').join('') + '</div>' +
+    '<label for="rbac-endpoint">Requested endpoint</label><select id="rbac-endpoint">' + R.endpoints.map(e => '<option>' + escH(e) + '</option>').join('') + '</select>' +
+    '<div data-out="svg"></div><div class="rbac-status" aria-live="polite"><div class="big" data-out="code"></div><div><strong data-out="label"></strong><span data-out="msg"></span></div></div>';
+  const select = host.querySelector('select');
+  const draw = () => {
+    const [code, label, msg] = R.outcome[role + '|' + ep];
+    const ok = code[0] === '2';
+    host.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.role === role)));
+    select.value = ep;
+    const g = '#16a34a', r = '#dc2626', grey = '#8491a3';
+    host.querySelector('[data-out=svg]').innerHTML = svgOpen(238, ep + ' as ' + role + ': ' + code + ' ' + label) +
+      '<rect x="20" y="6" width="300" height="42" rx="6" fill="#64748b" fill-opacity=".1" stroke="#8491a3"/>' +
+      '<text x="170" y="23" text-anchor="middle" font-size="11" fill="currentColor">' + escH(ep) + '</text>' +
+      '<text x="170" y="38" text-anchor="middle" font-size="10" fill="currentColor">User: ' + role + '</text>' +
+      '<path d="M170 48 V70" stroke="#8491a3" stroke-width="1.5"/><circle cx="170" cy="59" r="4" fill="#3b82f6"/>' +
+      '<rect x="20" y="70" width="300" height="65" rx="6" fill="#3b82f6" fill-opacity=".09" stroke="#3b82f6"/>' +
+      '<text x="170" y="90" font-size="12" font-weight="600" text-anchor="middle" fill="currentColor">Central RBAC Guard</text>' +
+      '<text x="170" y="108" font-size="10" text-anchor="middle" fill="currentColor">Allowed roles:</text>' +
+      '<text x="170" y="123" font-size="9.5" text-anchor="middle" fill="currentColor">' + escH(R.allowed[ep]) + '</text>' +
+      '<path d="M170 135 V157 H85 V176 M170 157 H255 V176" stroke="#8491a3" stroke-opacity=".4" fill="none"/>' +
+      (ok ? '<path d="M170 135 V157 H85 V176" stroke="' + g + '" stroke-width="2.5" fill="none"/>' : '<path d="M170 135 V157 H255 V176" stroke="' + r + '" stroke-width="2.5" fill="none"/>') +
+      '<rect x="8" y="176" width="154" height="48" rx="6" fill="' + g + '" fill-opacity="' + (ok ? '0.15' : '0.025') + '" stroke="' + g + '" stroke-opacity="' + (ok ? '1' : '0.3') + '"/>' +
+      '<text x="85" y="196" font-size="12" font-weight="600" text-anchor="middle" fill="' + (ok ? g : grey) + '">Access Granted</text>' +
+      '<text x="85" y="211" font-size="10" text-anchor="middle" fill="currentColor">Invoke Controller</text>' +
+      '<rect x="178" y="176" width="154" height="48" rx="6" fill="' + r + '" fill-opacity="' + (ok ? '0.025' : '0.15') + '" stroke="' + r + '" stroke-opacity="' + (ok ? '0.3' : '1') + '"/>' +
+      '<text x="255" y="196" font-size="12" font-weight="600" text-anchor="middle" fill="' + (ok ? grey : r) + '">Access Denied</text>' +
+      '<text x="255" y="211" font-size="10" text-anchor="middle" fill="currentColor">Block Request</text></svg>';
+    const c = host.querySelector('[data-out=code]');
+    c.textContent = code; c.className = 'big ' + (ok ? 'ok' : 'bad');
+    host.querySelector('[data-out=label]').textContent = label;
+    host.querySelector('[data-out=msg]').textContent = msg;
+  };
+  host.addEventListener('click', e => { const b = e.target.closest('[data-role]'); if (b) { role = b.dataset.role; draw(); } });
+  select.addEventListener('change', () => { ep = select.value; draw(); });
+  draw();
+})();
+
+// 11. VAPT remediation checklist
+(() => {
+  const host = $w('checklist'); if (!host) return;
+  const items = [...host.querySelectorAll('li')].map(li => li.textContent);
+  host.innerHTML = '<div class="row"><span class="value">' + escH(host.dataset.title) + '</span><span class="label" data-out="count"></span></div><ul class="checklist">' +
+    items.map(t => '<li><label><input type="checkbox"><span>' + escH(t) + '</span></label></li>').join('') + '</ul>' +
+    '<div class="toolbar"><button type="button" class="wide" data-act="copy">Copy checklist</button></div>';
+  const boxes = [...host.querySelectorAll('input')];
+  const draw = () => host.querySelector('[data-out=count]').textContent = boxes.filter(b => b.checked).length + ' / ' + boxes.length + ' completed';
+  host.addEventListener('change', draw);
+  host.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const value = host.dataset.title + '\n' + items.map((t, i) => (boxes[i].checked ? '[x] ' : '[ ] ') + t).join('\n');
+    try { await navigator.clipboard.writeText(value); } catch (err) { const a = document.createElement('textarea'); a.value = value; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+    b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy checklist', 1400);
+  });
+  draw();
+})();
+
+// 4. How the browser passes credentials: mechanism, login, API request, refresh, logout
+(() => {
+  const host = $w('auth'); if (!host) return;
+  const A = DATA.auth, M = A.messages, names = Object.keys(A.mechs);
+  let mech = names[0], loggedIn = false, last = 'idle', msg = A.initialMsg;
+  host.innerHTML = '<label for="auth-mech">Authentication mechanism</label><select id="auth-mech">' + names.map(n => '<option>' + escH(n) + '</option>').join('') + '</select>' +
+    '<div class="toolbar"><button type="button" data-act="login">Login</button><button type="button" data-act="send">Send API request</button>' +
+    '<button type="button" data-act="refresh">Refresh page</button><button type="button" data-act="logout">Logout</button></div>' +
+    '<div data-out="svg"></div><div class="message" aria-live="polite" data-out="msg"></div>';
+  const select = host.querySelector('select');
+  const cookie = () => /cookie/i.test(mech);
+  const draw = () => {
+    const d = A.mechs[mech];
+    const arrow = last === 'denied' ? '#ef4444' : last === 'ok' ? '#16a34a' : '#94a3b8';
+    const status = last === 'denied' ? ['401 Unauthorized', '#ef4444'] : last === 'ok' ? ['200 OK', '#16a34a'] : ['Ready', '#94a3b8'];
+    host.querySelector('[data-out=svg]').innerHTML = svgOpen(250, mech + ': ' + status[0]) +
+      '<defs><marker id="rbac-simar" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#64748b"/></marker></defs>' +
+      '<rect x="5" y="8" width="145" height="105" rx="7" fill="#3b82f6" fill-opacity=".07" stroke="#64748b"/>' +
+      '<text x="77" y="27" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Browser</text>' +
+      '<text x="77" y="45" text-anchor="middle" font-size="10" fill="currentColor">' + escH(d.storage) + '</text>' +
+      (loggedIn ? '<rect x="13" y="56" width="129" height="42" rx="4" fill="#16a34a" fill-opacity=".1" stroke="#16a34a"/>' : '<rect x="13" y="56" width="129" height="42" rx="4" fill="#64748b" fill-opacity=".1" stroke="#94a3b8"/>') +
+      '<text x="77" y="74" text-anchor="middle" font-size="10" fill="currentColor">' + escH(loggedIn ? d.stored : 'Empty') + '</text>' +
+      '<text x="77" y="88" text-anchor="middle" font-size="9" fill="currentColor">' + (loggedIn ? 'Credential stored' : 'Not logged in') + '</text>' +
+      '<rect x="190" y="8" width="145" height="105" rx="7" fill="#64748b" fill-opacity=".05" stroke="#64748b"/>' +
+      '<text x="262" y="27" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">Server</text>' +
+      '<text x="262" y="45" text-anchor="middle" font-size="10" fill="currentColor">' + escH(d.server) + '</text>' +
+      '<rect x="198" y="56" width="129" height="42" rx="4" fill="#64748b" fill-opacity=".1"/>' +
+      '<text x="262" y="74" text-anchor="middle" font-size="10" fill="currentColor">' + escH(loggedIn ? d.srvIn : d.srvIdle) + '</text>' +
+      '<text x="262" y="88" text-anchor="middle" font-size="9" fill="currentColor">' + escH(d.srvSub) + '</text>' +
+      '<path d="M77 113 V135 H262 V113" stroke="' + arrow + '" stroke-width="2" fill="none" marker-end="url(#rbac-simar)"/>' +
+      '<rect x="16" y="147" width="308" height="53" rx="5" fill="#64748b" fill-opacity=".08" stroke="#94a3b8"/>' +
+      '<text x="170" y="164" text-anchor="middle" font-size="10" fill="currentColor">GET /api/profile</text>' +
+      '<text x="170" y="182" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor">' + escH(loggedIn ? d.header : 'No authentication credential') + '</text>' +
+      '<text x="170" y="230" font-size="15" text-anchor="middle" font-weight="600" fill="' + status[1] + '">' + status[0] + '</text></svg>';
+    host.querySelector('[data-out=msg]').textContent = msg;
+  };
+  select.addEventListener('change', () => { mech = select.value; loggedIn = false; last = 'idle'; msg = M.changed; draw(); });
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'login') { loggedIn = true; last = 'idle'; msg = cookie() ? M.loginCookie : M.loginJs; }
+    else if (act === 'send') { if (loggedIn) { last = 'ok'; msg = cookie() ? M.okCookie : M.okJs; } else { last = 'denied'; msg = M.denied; } }
+    else if (act === 'refresh') { last = 'idle'; if (mech === 'JWT memory') { loggedIn = false; msg = M.refreshMemory; } else msg = M.refresh; }
+    else if (act === 'logout') { loggedIn = false; last = 'idle'; msg = mech === 'Session cookie' ? M.logoutSession : M.logoutJwt; }
+    draw();
+  });
+  draw();
+})();
+
+// 8.2 Interactive token lifecycle: access token 15 min, refresh token 60 min after login
+(() => {
+  const host = $w('lifecycle'); if (!host) return;
+  const L = DATA.lifecycle, M = L.messages;
+  let t = 0, issued = 0, out = false, msg = M.initial;
+  host.innerHTML = '<div class="row"><div><span class="label">Time since login</span><div class="big" data-out="t"></div></div><button type="button" data-act="reset">Reset login</button></div>' +
+    '<input class="range" type="range" min="0" max="' + L.max + '" step="1" value="0" aria-label="Time since login">' +
+    '<div class="ticks" aria-hidden="true">' + [0, 15, 30, 60, 75].map(v => '<span style="left:' + (v / L.max * 100) + '%">' + v + 'm</span>').join('') + '</div>' +
+    '<div class="token"><div class="row"><strong>Access Token</strong><span data-out="a"></span></div><div class="track"><div class="fill" data-out="ab" style="background:#3b82f6"></div></div></div>' +
+    '<div class="token"><div class="row"><strong>Refresh Token</strong><span data-out="r"></span></div><div class="track"><div class="fill" data-out="rb" style="background:#16a34a"></div></div></div>' +
+    '<div class="toolbar"><button type="button" data-act="call">Call API</button><button type="button" data-act="refresh">Refresh token</button><button type="button" class="wide" data-act="logout">Logout</button></div>' +
+    '<div class="message" aria-live="polite" data-out="msg"></div><p class="note-text">Simulation uses a fixed refresh-token expiration and does not model token rotation.</p>';
+  const range = host.querySelector('.range');
+  const aRem = () => out ? 0 : Math.max(0, Math.min(L.access, L.access - (t - issued)));
+  const rRem = () => out ? 0 : Math.max(0, L.refresh - t);
+  const show = (key, rem, total, gone) => {
+    const el = host.querySelector('[data-out=' + key + ']');
+    el.textContent = out ? gone : rem > 0 ? rem + ' min remaining' : L.labels.expired;
+    el.className = rem > 0 ? 'ok' : 'bad';
+    host.querySelector('[data-out=' + key + 'b]').style.width = (rem / total * 100) + '%';
+  };
+  const draw = () => {
+    host.querySelector('[data-out=t]').textContent = t + ' min';
+    range.value = t;
+    show('a', aRem(), L.access, L.labels.removed);
+    show('r', rRem(), L.refresh, L.labels.revoked);
+    host.querySelector('[data-out=msg]').textContent = msg;
+  };
+  range.addEventListener('input', () => { t = +range.value; msg = M.moved; draw(); });
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'call') msg = aRem() > 0 ? M.callOk : M.callFail;
+    else if (act === 'refresh') { if (rRem() > 0) { issued = t; msg = M.refreshOk; } else msg = M.refreshFail; }
+    else if (act === 'logout') { out = true; msg = M.logout; }
+    else if (act === 'reset') { t = 0; issued = 0; out = false; msg = M.reset; }
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
