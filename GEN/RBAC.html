@@ -95,6 +95,12 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
 @media (prefers-reduced-motion: reduce) {
     .interactive .fill { transition: none; }
 }
+
+/* compact code: tighter lines and box padding */
+.code-wrapper pre { line-height: 1.45; }
+.code-section > .code-wrapper { padding: 12px 18px; }
+.code-section > .code-label { padding: 8px 18px 0; }
+.code-section > .code-label + .code-wrapper { padding-top: 4px; }
 </style>
 </head>
 <body>
@@ -177,27 +183,19 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
 <pre><code class="language-java"><span class="code-annotation">@Configuration</span>
 <span class="code-annotation">@EnableWebSecurity</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SecurityConfig</span> {
-
     <span class="code-annotation">@Bean</span>
-    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
-            <span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
-
+    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(<span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
         http
             .csrf(csrf -&gt; csrf.disable())
 
             .sessionManagement(session -&gt;
-                session.sessionCreationPolicy(
-                    <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
-                )
+                session.sessionCreationPolicy(<span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>)
             )
 
             .authorizeHttpRequests(auth -&gt; auth
 
                 <span class="code-comment">// Public endpoints</span>
-                .requestMatchers(
-                    <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
-                    <span class="code-string">"/api/public/status"</span>
-                ).permitAll()
+                .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>, <span class="code-string">"/api/public/status"</span>).permitAll()
 
                 <span class="code-comment">// Read employees</span>
                 .requestMatchers(
@@ -209,10 +207,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
                 )
 
                 <span class="code-comment">// Create employees</span>
-                .requestMatchers(
-                    <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
-                    <span class="code-string">"/api/employees"</span>
-                ).hasAnyRole(<span class="code-string">"ADMIN"</span>, <span class="code-string">"MANAGER"</span>)
+                .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>, <span class="code-string">"/api/employees"</span>).hasAnyRole(<span class="code-string">"ADMIN"</span>, <span class="code-string">"MANAGER"</span>)
 
                 <span class="code-comment">// Update employees</span>
                 .requestMatchers(
@@ -227,10 +222,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
                 ).hasRole(<span class="code-string">"ADMIN"</span>)
 
                 <span class="code-comment">// Audit logs</span>
-                .requestMatchers(
-                    <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
-                    <span class="code-string">"/api/audit-logs"</span>
-                ).hasRole(<span class="code-string">"ADMIN"</span>)
+                .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>, <span class="code-string">"/api/audit-logs"</span>).hasRole(<span class="code-string">"ADMIN"</span>)
 
                 <span class="code-comment">// Default security policy</span>
                 .anyRequest().denyAll()
@@ -238,9 +230,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
 
             .oauth2ResourceServer(oauth2 -&gt;
                 oauth2.jwt(jwt -&gt;
-                    jwt.jwtAuthenticationConverter(
-                        jwtAuthenticationConverter()
-                    )
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
                 )
             );
 
@@ -250,7 +240,6 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
     <span class="code-annotation">@Bean</span>
     <span class="code-keyword">public</span> <span class="code-class">JwtAuthenticationConverter</span>
             jwtAuthenticationConverter() {
-
         <span class="code-class">JwtGrantedAuthoritiesConverter</span> converter =
             <span class="code-keyword">new</span> <span class="code-class">JwtGrantedAuthoritiesConverter</span>();
 
@@ -260,9 +249,7 @@ svg.diagram { display: block; width: 100%; height: auto; margin: 0 auto; overflo
         <span class="code-class">JwtAuthenticationConverter</span> jwtConverter =
             <span class="code-keyword">new</span> <span class="code-class">JwtAuthenticationConverter</span>();
 
-        jwtConverter.setJwtGrantedAuthoritiesConverter(
-            converter
-        );
+        jwtConverter.setJwtGrantedAuthoritiesConverter(converter);
 
         <span class="code-keyword">return</span> jwtConverter;
     }
@@ -336,12 +323,9 @@ spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
 <pre><code class="language-java"><span class="code-annotation">@RestController</span>
 <span class="code-annotation">@RequestMapping</span>(<span class="code-string">"/api/employees"</span>)
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">EmployeeController</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">EmployeeService</span> employeeService;
 
-    <span class="code-keyword">public</span> <span class="code-class">EmployeeController</span>(
-            <span class="code-class">EmployeeService</span> employeeService) {
-
+    <span class="code-keyword">public</span> <span class="code-class">EmployeeController</span>(<span class="code-class">EmployeeService</span> employeeService) {
         <span class="code-keyword">this</span>.employeeService = employeeService;
     }
 
@@ -351,31 +335,22 @@ spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
     }
 
     <span class="code-annotation">@GetMapping</span>(<span class="code-string">"/{id}"</span>)
-    <span class="code-keyword">public</span> <span class="code-class">Employee</span> getEmployee(
-            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
-
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> getEmployee(<span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
         <span class="code-keyword">return</span> employeeService.findById(id);
     }
 
     <span class="code-annotation">@PostMapping</span>
-    <span class="code-keyword">public</span> <span class="code-class">Employee</span> createEmployee(
-            <span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
-
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> createEmployee(<span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
         <span class="code-keyword">return</span> employeeService.create(employee);
     }
 
     <span class="code-annotation">@PutMapping</span>(<span class="code-string">"/{id}"</span>)
-    <span class="code-keyword">public</span> <span class="code-class">Employee</span> updateEmployee(
-            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id,
-            <span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
-
+    <span class="code-keyword">public</span> <span class="code-class">Employee</span> updateEmployee(<span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id, <span class="code-annotation">@RequestBody</span> <span class="code-class">Employee</span> employee) {
         <span class="code-keyword">return</span> employeeService.update(id, employee);
     }
 
     <span class="code-annotation">@DeleteMapping</span>(<span class="code-string">"/{id}"</span>)
-    <span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;<span class="code-class">Void</span>&gt; deleteEmployee(
-            <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
-
+    <span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;<span class="code-class">Void</span>&gt; deleteEmployee(<span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
         employeeService.delete(id);
 
         <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.noContent().build();
@@ -419,9 +394,7 @@ spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@DeleteMapping</span>(<span class="code-string">"/api/transactions/{id}"</span>)
-<span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteTransaction(
-        <span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
-
+<span class="code-keyword">public</span> <span class="code-keyword">void</span> deleteTransaction(<span class="code-annotation">@PathVariable</span> <span class="code-class">Long</span> id) {
     transactionService.delete(id);
 }</code></pre>
         </div>
@@ -484,10 +457,7 @@ spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
         <span class="code-string">"/api/invoices/{id}"</span>
     ).hasAuthority(<span class="code-string">"INVOICE_READ"</span>)
 
-    .requestMatchers(
-        <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
-        <span class="code-string">"/api/invoices"</span>
-    ).hasAuthority(<span class="code-string">"INVOICE_CREATE"</span>)
+    .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>, <span class="code-string">"/api/invoices"</span>).hasAuthority(<span class="code-string">"INVOICE_CREATE"</span>)
 
     .requestMatchers(
         <span class="code-class">HttpMethod</span>.<span class="code-class">POST</span>,
@@ -499,10 +469,7 @@ spring.security.oauth2.resourceserver.jwt.audiences=employee-api</code></pre>
         <span class="code-string">"/api/invoices/{id}"</span>
     ).hasAuthority(<span class="code-string">"INVOICE_DELETE"</span>)
 
-    .requestMatchers(
-        <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
-        <span class="code-string">"/api/audit-logs"</span>
-    ).hasAuthority(<span class="code-string">"AUDIT_READ"</span>)
+    .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>, <span class="code-string">"/api/audit-logs"</span>).hasAuthority(<span class="code-string">"AUDIT_READ"</span>)
 
     .anyRequest().denyAll()
 )</code></pre>
@@ -540,12 +507,9 @@ converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
 <pre><code class="language-java"><span class="code-annotation">@Component</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">RbacAuthorizationManager</span> <span class="code-keyword">implements</span>
         <span class="code-class">AuthorizationManager</span>&lt;<span class="code-class">RequestAuthorizationContext</span>&gt; {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">RoutePolicyService</span> policyService;
 
-    <span class="code-keyword">public</span> <span class="code-class">RbacAuthorizationManager</span>(
-            <span class="code-class">RoutePolicyService</span> policyService) {
-
+    <span class="code-keyword">public</span> <span class="code-class">RbacAuthorizationManager</span>(<span class="code-class">RoutePolicyService</span> policyService) {
         <span class="code-keyword">this</span>.policyService = policyService;
     }
 
@@ -553,22 +517,18 @@ converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
     <span class="code-keyword">public</span> <span class="code-class">AuthorizationDecision</span> authorize(
             <span class="code-class">Supplier</span>&lt;? <span class="code-keyword">extends</span> <span class="code-class">Authentication</span>&gt; authentication,
             <span class="code-class">RequestAuthorizationContext</span> context) {
-
         <span class="code-class">Authentication</span> user = authentication.get();
 
         <span class="code-comment">// 1. Verify authenticated user</span>
         <span class="code-keyword">if</span> (user == <span class="code-keyword">null</span>
                 || !user.isAuthenticated()
                 || user <span class="code-keyword">instanceof</span> <span class="code-class">AnonymousAuthenticationToken</span>) {
-
             <span class="code-keyword">return</span> <span class="code-keyword">new</span> <span class="code-class">AuthorizationDecision</span>(<span class="code-keyword">false</span>);
         }
 
         <span class="code-comment">// 2. Resolve the policy for this HTTP request</span>
         <span class="code-class">Optional</span>&lt;<span class="code-class">RoutePolicy</span>&gt; policy =
-            policyService.findMatchingPolicy(
-                context.getRequest()
-            );
+            policyService.findMatchingPolicy(context.getRequest());
 
         <span class="code-comment">// 3. Deny unregistered endpoints</span>
         <span class="code-keyword">if</span> (policy.isEmpty()) {
@@ -610,27 +570,19 @@ converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@Bean</span>
-<span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
-        <span class="code-class">HttpSecurity</span> http,
-        <span class="code-class">RbacAuthorizationManager</span> rbacManager)
+<span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(<span class="code-class">HttpSecurity</span> http, <span class="code-class">RbacAuthorizationManager</span> rbacManager)
         <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
-
     <span class="code-keyword">return</span> http
 
         .csrf(csrf -&gt; csrf.disable())
 
         .sessionManagement(session -&gt;
-            session.sessionCreationPolicy(
-                <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
-            )
+            session.sessionCreationPolicy(<span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>)
         )
 
         .authorizeHttpRequests(auth -&gt; auth
 
-            .requestMatchers(
-                <span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>,
-                <span class="code-string">"/api/public/status"</span>
-            ).permitAll()
+            .requestMatchers(<span class="code-class">HttpMethod</span>.<span class="code-class">GET</span>, <span class="code-string">"/api/public/status"</span>).permitAll()
 
             <span class="code-comment">// All remaining routes use the same RBAC guard</span>
             .anyRequest().access(rbacManager)
@@ -638,9 +590,7 @@ converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
 
         .oauth2ResourceServer(oauth2 -&gt;
             oauth2.jwt(jwt -&gt;
-                jwt.jwtAuthenticationConverter(
-                    jwtAuthenticationConverter()
-                )
+                jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
             )
         )
 
@@ -701,17 +651,13 @@ converter.setAuthorityPrefix(<span class="code-string">""</span>);</code></pre>
         <div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@Service</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">AccountService</span> {
-
     <span class="code-keyword">private</span> <span class="code-keyword">final</span> <span class="code-class">AccountRepository</span> repository;
 
     <span class="code-keyword">public</span> <span class="code-class">AccountService</span>(<span class="code-class">AccountRepository</span> repository) {
         <span class="code-keyword">this</span>.repository = repository;
     }
 
-    <span class="code-keyword">public</span> <span class="code-class">Account</span> getAccount(
-            <span class="code-class">Long</span> accountId,
-            <span class="code-class">Authentication</span> authentication) {
-
+    <span class="code-keyword">public</span> <span class="code-class">Account</span> getAccount(<span class="code-class">Long</span> accountId, <span class="code-class">Authentication</span> authentication) {
         <span class="code-class">String</span> userId = authentication.getName();
 
         <span class="code-keyword">return</span> repository
@@ -888,15 +834,9 @@ Cookie: JSESSIONID=abc123</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@PostMapping</span>(<span class="code-string">"/login"</span>)
-<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; login(
-        <span class="code-annotation">@RequestBody</span> <span class="code-class">LoginRequest</span> request,
-        <span class="code-class">HttpServletRequest</span> httpRequest) {
-
+<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; login(<span class="code-annotation">@RequestBody</span> <span class="code-class">LoginRequest</span> request, <span class="code-class">HttpServletRequest</span> httpRequest) {
     <span class="code-comment">// Must validate credentials securely.</span>
-    <span class="code-class">User</span> user = authService.authenticate(
-        request.getUsername(),
-        request.getPassword()
-    );
+    <span class="code-class">User</span> user = authService.authenticate(request.getUsername(), request.getPassword());
 
     <span class="code-class">HttpSession</span> session = httpRequest.getSession(<span class="code-keyword">true</span>);
 
@@ -918,20 +858,15 @@ Cookie: JSESSIONID=abc123</code></pre>
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-java"><span class="code-annotation">@GetMapping</span>(<span class="code-string">"/profile"</span>)
-<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; profile(
-        <span class="code-class">HttpServletRequest</span> request) {
-
+<span class="code-keyword">public</span> <span class="code-class">ResponseEntity</span>&lt;?&gt; profile(<span class="code-class">HttpServletRequest</span> request) {
     <span class="code-class">HttpSession</span> session = request.getSession(<span class="code-keyword">false</span>);
 
     <span class="code-keyword">if</span> (session == <span class="code-keyword">null</span> ||
             session.getAttribute(<span class="code-string">"USER_ID"</span>) == <span class="code-keyword">null</span>) {
-
         <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.status(<span class="code-number">401</span>).build();
     }
 
-    <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.ok(
-        session.getAttribute(<span class="code-string">"USERNAME"</span>)
-    );
+    <span class="code-keyword">return</span> <span class="code-class">ResponseEntity</span>.ok(session.getAttribute(<span class="code-string">"USERNAME"</span>));
 }</code></pre>
         </div>
     </div>
@@ -1003,7 +938,6 @@ Content-Type: application/json
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-javascript">async function login(username, password) {
-
     const response = await fetch("/api/login", {
         method: "POST",
         headers: {
@@ -1021,10 +955,7 @@ Content-Type: application/json
 
     const data = await response.json();
 
-    localStorage.setItem(
-        "accessToken",
-        data.accessToken
-    );
+    localStorage.setItem("accessToken", data.accessToken);
 }</code></pre>
         </div>
     </div>
@@ -1039,7 +970,6 @@ Content-Type: application/json
     <div class="section code-section">
         <div class="code-wrapper">
 <pre><code class="language-javascript">async function getProfile() {
-
     const token = localStorage.getItem("accessToken");
 
     const response = await fetch("/api/profile", {
@@ -1118,7 +1048,6 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...</code></pre>
 <pre><code class="language-javascript">let accessToken = null;
 
 async function login(username, password) {
-
     const response = await fetch("/api/login", {
         method: "POST",
         headers: {
@@ -1220,10 +1149,7 @@ Cookie: access_token=eyJhbGciOi...</code></pre>
     </div>
     <div class="section code-section">
         <div class="code-wrapper">
-<pre><code class="language-java"><span class="code-annotation">@CookieValue</span>(
-    name = <span class="code-string">"access_token"</span>,
-    required = <span class="code-keyword">false</span>
-)
+<pre><code class="language-java"><span class="code-annotation">@CookieValue</span>(name = <span class="code-string">"access_token"</span>, required = <span class="code-keyword">false</span>)
 <span class="code-class">String</span> token</code></pre>
         </div>
     </div>
@@ -1284,7 +1210,6 @@ const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use(config =&gt; {
-
     const token = localStorage.getItem("accessToken");
 
     if (token) {
@@ -1336,18 +1261,13 @@ apiClient.post("/api/transactions", transaction);</code></pre>
 <pre><code class="language-java"><span class="code-annotation">@Configuration</span>
 <span class="code-annotation">@EnableWebSecurity</span>
 <span class="code-keyword">public</span> <span class="code-keyword">class</span> <span class="code-class">SecurityConfig</span> {
-
     <span class="code-annotation">@Bean</span>
-    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(
-            <span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
-
+    <span class="code-keyword">public</span> <span class="code-class">SecurityFilterChain</span> securityFilterChain(<span class="code-class">HttpSecurity</span> http) <span class="code-keyword">throws</span> <span class="code-class">Exception</span> {
         <span class="code-keyword">return</span> http
             .csrf(csrf -&gt; csrf.disable())
 
             .sessionManagement(session -&gt;
-                session.sessionCreationPolicy(
-                    <span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>
-                )
+                session.sessionCreationPolicy(<span class="code-class">SessionCreationPolicy</span>.<span class="code-class">STATELESS</span>)
             )
 
             .authorizeHttpRequests(auth -&gt; auth
@@ -1366,9 +1286,7 @@ apiClient.post("/api/transactions", transaction);</code></pre>
 
             .oauth2ResourceServer(oauth2 -&gt;
                 oauth2.jwt(jwt -&gt;
-                    jwt.jwtAuthenticationConverter(
-                        jwtAuthenticationConverter()
-                    )
+                    jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
                 )
             )
 
@@ -1378,7 +1296,6 @@ apiClient.post("/api/transactions", transaction);</code></pre>
     <span class="code-annotation">@Bean</span>
     <span class="code-keyword">public</span> <span class="code-class">JwtAuthenticationConverter</span>
             jwtAuthenticationConverter() {
-
         <span class="code-class">JwtGrantedAuthoritiesConverter</span> converter =
             <span class="code-keyword">new</span> <span class="code-class">JwtGrantedAuthoritiesConverter</span>();
 
@@ -1388,9 +1305,7 @@ apiClient.post("/api/transactions", transaction);</code></pre>
         <span class="code-class">JwtAuthenticationConverter</span> jwtConverter =
             <span class="code-keyword">new</span> <span class="code-class">JwtAuthenticationConverter</span>();
 
-        jwtConverter.setJwtGrantedAuthoritiesConverter(
-            converter
-        );
+        jwtConverter.setJwtGrantedAuthoritiesConverter(converter);
 
         <span class="code-keyword">return</span> jwtConverter;
     }

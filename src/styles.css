@@ -64,7 +64,7 @@ br {
     text-transform: uppercase;
     margin: 18px calc(-1 * var(--note-pad-x, 0px)) 12px;
     padding: 14px var(--note-pad-x, 0px) 0;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid #f1f2f4;   /* a faint section line, lighter than the site's #e5e7eb borders */
 }
 
 .intro p {
